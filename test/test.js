@@ -1,0 +1,74 @@
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const RealDate = Date; let shift = 0;
+class D extends RealDate { constructor(...a) { a.length ? super(...a) : super(RealDate.now() + shift); } static now() { return RealDate.now() + shift; } }
+const ctx = vm.createContext({ console: { ...console, error: (...a) => { errs.push(a.join(' ')); } }, Date: D, Math, JSON }); const errs = [];
+const run = f => vm.runInContext(fs.readFileSync(__dirname + '/' + f, 'utf8'), ctx);
+run('fake.js'); run('../install/Code.gs');
+const F = ctx.FAKE; let n = 0, tok = {};
+const as = (u, a, d, o = {}) => { F.user = u; const r = JSON.parse(JSON.stringify(ctx.api(a, d, tok[u] || '', !!o.preview, o.rid || 'r' + ++n))); if (r.token) tok[u] = r.token; return r; };
+const T = (a, d, o) => as('teacher', a, d, o), ok = r => { assert(r.ok, r.msg); return r; }, no = (r, re) => { assert(!r.ok, '막혀야 함: ' + r.msg); if (re) assert(re.test(r.msg), r.msg); };
+let issued = 0; const total = () => { const s = ok(T('state')).state; assert.equal(s.treasury + s.wallets, issued, '코인 총량'); assert(s.treasury >= 0); return s; };
+
+no(as('kid1', 'setup', { town: 'x', count: 3, start: 1 }), /선생님만/);
+assert.equal(as('kid1', 'state').state.reason, 'closed');
+let r = ok(T('setup', { town: '무지개 마을', count: 24, start: 5000 })); issued = 5000; const pin = Object.fromEntries(r.extra.pins.map(p => [p.no, p.pin])); total();
+assert.equal(F.triggers.length, 2); no(T('setup', { town: 'x', count: 3, start: 1 }));
+/* 로그인과 계정 묶기 */
+for (let i = 0; i < 5; i++) assert(as('kid2', 'login', { no: 1, pin: 'xxxx' }).extra.loginFail);
+no(as('kid1', 'login', { no: 1, pin: pin[1] }), /잠겼/); shift += 11 * 60000;
+ok(as('kid1', 'login', { no: 1, pin: pin[1] })); no(as('kid2', 'login', { no: 1, pin: pin[1] }), /다른 구글 계정/); no(as('kid1', 'login', { no: 2, pin: pin[2] }), /이미 다른 번호/);
+for (let i = 2; i <= 24; i++) ok(as('kid' + i, 'login', { no: i, pin: pin[i] }));
+tok = {}; assert.equal(as('kid5', 'state').state.me.no, 5, '토큰 없이 계정만으로 들어옴');
+assert(!JSON.stringify(Object.values(F.sheets).map(s => s.d)).includes('kid5'), '계정 원문이 저장되면 안 됨');
+assert(!JSON.stringify(F.sheets['학생'].d).includes('"' + pin[5] + '"'), 'PIN 원문 저장 금지');
+/* 별명 */
+no(as('kid1', 'rename', { name: '&"x' })); no(as('kid1', 'rename', { name: '=1+1' })); ok(as('kid1', 'rename', { name: '번개토끼' })); no(as('kid2', 'rename', { name: '번개토끼' }), /이미/); ok(as('kid2', 'rename', { name: '1e5' })); assert.equal(as('kid2', 'state').state.me.name, '1e5'); ok(as('kid3', 'rename', { name: 'true' })); assert.equal(as('kid3', 'state').state.me.name, 'true');
+/* 권한: 학생은 선생님·매점 기능을 못 씀 */
+for (const a of ['grant', 'issue', 'approve', 'payday', 'reset', 'pins', 'job', 'item', 'undo', 'report', 'student', 'settings', 'leave']) no(as('kid1', a, { nos: [1], amount: 100, memo: 'x', confirm: '새 학년' }), /선생님만/);
+no(as('kid1', 'sell', { id: 'x' }), /매점 주인만/); no(as('kid1', 'constructor', {})); no(as('kid1', '__proto__', {}));
+F.user = 'kid1'; ctx.autoPayday({ triggerUid: 'zz' }); ctx.autoDaily({}); ctx.autoPayday(); total();
+/* 직업, 미션, 주급 */
+let s = total(); const shop = s.jobs.find(j => j.perm === 'shop'), post = s.jobs.find(j => j.name === '우체부');
+ok(T('student', { no: 1, name: '번개토끼', job: shop.id })); ok(T('student', { no: 2, name: '1e5', job: shop.id })); no(T('student', { no: 3, name: 'x', job: shop.id }), /다 찼/); ok(T('student', { no: 4, name: '', job: post.id }));
+const day = 86400000; const task = (u, k, i = 0) => as(u, 'state').state.tasks.filter(t => t.kind === k)[i];
+let t = task('kid1', 'job'); ok(as('kid1', 'check', t)); assert.equal(task('kid1', 'job').state, '대기'); ok(as('kid1', 'check', t)); assert.equal(task('kid1', 'job').state, ''); ok(as('kid1', 'check', t));
+t = task('kid1', 'mission'); ok(as('kid1', 'check', t)); s = total(); assert.equal(s.checks.length, 2);
+const ids = s.checks.map(c => c.id); ok(T('approve', { ids })); no(T('approve', { ids }), /이미/); s = total(); assert.equal(s.students[0].wallet, 10); no(as('kid1', 'check', t), /이미 확인/);
+t = task('kid4', 'mission'); ok(as('kid4', 'check', t)); s = total(); ok(T('reject', { id: s.checks[0].id })); assert.equal(task('kid4', 'mission').state, '다시'); ok(as('kid4', 'check', t)); assert.equal(task('kid4', 'mission').state, '대기');
+ok(T('payday')); s = total(); assert.equal(s.students[0].wallet, 10 + Math.round(50 / 3)); assert.equal(s.students[3].wallet, 0); assert.equal(s.students[10].wallet, 20); no(T('payday'), /이미/);
+/* 같은 요청 두 번 */
+ok(T('grant', { nos: [1, 2], amount: 100, memo: '=SUM' }, { rid: 'dup' })); ok(T('grant', { nos: [1, 2], amount: 100, memo: '=SUM' }, { rid: 'dup' })); s = total(); assert.equal(s.students[1].wallet, 100);
+no(T('grant', { nos: [1], amount: -99999, memo: 'x' }), /모자라/); no(T('grant', { nos: [1, 3], amount: 4900, memo: 'x' }), /금고/); no(T('grant', { nos: [1], amount: 1.5, memo: 'x' })); total();
+/* 매점 */
+const item = s.items.find(i => i.name === '음악 신청권'); no(as('kid1', 'order', { id: item.id, qty: -3 })); no(as('kid1', 'order', { id: item.id, qty: 6 }), /모자라/);
+ok(as('kid1', 'order', { id: item.id, qty: 1 })); ok(as('kid1', 'order', { id: item.id, qty: 1 })); let st = as('kid1', 'state').state; const o1 = st.orders[0].id;
+no(as('kid1', 'sell', { id: o1, ok: 1 }), /내 주문/); ok(as('kid2', 'sell', { id: o1, ok: 1 })); no(as('kid2', 'sell', { id: o1, ok: 1 }), /이미 처리/); s = total(); assert.equal(s.items.find(i => i.id === item.id).stock, 4);
+assert(!JSON.stringify(as('kid2', 'state').state.shop).includes('wallet'), '매점 주인에게 지갑이 보이면 안 됨'); assert(!('students' in as('kid2', 'state').state));
+no(T('itemDel', { id: item.id }), /기다리는/); ok(as('kid1', 'cancelOrder', { id: st.orders[1].id }));
+let tx = total().tx.find(x => x.type === '매점'); ok(T('undo', { id: tx.id })); no(T('undo', { id: tx.id })); s = total(); assert.equal(s.items.find(i => i.id === item.id).stock, 5);
+/* 꾸미기 */
+no(as('kid1', 'dress', { z: 3, c: 0, o: 8, h: 0, f: 0, l: 0, b: 0, p: 0, k: 0, a: 0 }), /모자라/); no(as('kid1', 'dress', { z: 99 })); no(as('kid1', 'dress', { z: 0, c: 0, o: 0, h: -1, f: 0, l: 0, b: 0, p: 0, k: 0, a: 0 }));
+const look = { z: 3, c: 0, o: 0, h: 10, f: 1, l: 0, b: 0, p: 0, k: 0, a: 0, names: { h: '새싹', f: '동글 안경' } }; const w0 = as('kid1', 'state').state.me.wallet; ok(as('kid1', 'dress', look)); ok(as('kid1', 'dress', look)); st = as('kid1', 'state').state; assert.equal(st.me.wallet, w0 - 45); assert.deepEqual(st.me.own, ['h10', 'f1']);
+tx = total().tx.find(x => x.memo === '새싹'); ok(T('undo', { id: tx.id })); st = as('kid1', 'state').state; assert.equal(st.me.avatar.h, 0); assert.equal(st.me.avatar.f, 1); assert.deepEqual(st.me.own, ['f1']); total();
+/* 집 꾸미기 */
+{ const base = { S: 0, W: 1, R: 2, T: 0, Y: 0, G: 0, F: 0, P: 0 }; no(as('kid1', 'house', { ...base, S: 7 }), /모자라/); no(as('kid1', 'house', { ...base, F: 99 })); no(as('kid1', 'house', { S: 0 })); const w = as('kid1', 'state').state.me.wallet; ok(as('kid1', 'house', { ...base, T: 1, names: { T: '깃발' } })); let m = as('kid1', 'state').state.me; assert.equal(m.wallet, w - 20); assert.equal(m.house.T, 1); assert.equal(m.avatar.z, 3, '캐릭터는 그대로'); ok(T('undo', { id: total().tx.find(x => x.memo === '깃발').id })); m = as('kid1', 'state').state.me; assert.equal(m.house.T, 0); assert.equal(m.house.R, 2); assert.equal(m.wallet, w); assert(!m.own.includes('T1')); F.sheets['학생'].d[2].length = 10; assert.equal(ok(as('kid2', 'state')).state.me.house.S, 0, '이전 버전 시트'); }
+/* 마을 건설 */
+s = total(); assert.equal(s.fund, 25, '되돌린 거래는 기금에서 빠짐'); no(as('kid1', 'build', { id: 'track' }), /선생님만/); no(T('build', { id: 'track' }), /모자라/); no(T('build', { id: 'constructor' })); no(as('kid1', 'donate', { amount: -5 })); no(as('kid1', 'donate', { amount: 99999 }), /모자라/);
+ok(as('kid1', 'donate', { amount: 5 })); s = total(); assert.equal(s.fund, 30); ok(T('grant', { nos: [1], amount: 1200, memo: '시험' })); ok(as('kid1', 'donate', { amount: 1200 })); const tr = total().treasury; ok(T('build', { id: 'track' })); s = total(); assert.equal(s.fund, 30); assert.equal(s.treasury, tr, '건설은 금고를 줄이지 않음'); assert.deepEqual(s.built, ['track']); assert.equal(s.target, 'fountain'); no(T('build', { id: 'track' }), /이미/);
+ok(T('unbuild', { id: 'track' })); assert.equal(total().fund, 1230); ok(T('build', { id: 'track' })); ok(T('target', { id: 'arcade' })); assert.equal(as('kid1', 'state').state.target, 'arcade'); assert(!JSON.stringify(as('kid1', 'state').state.town_).includes('wallet'));
+/* 이전 버전에서 올라온 시트: 기금 칸이 없어도 거래에서 이어짐 */
+{ const d = F.sheets['설정'].d, i = d.findIndex(x => x[0] === '건설기금'), old = d.splice(i, 1)[0]; ctx.cfgCache_ = null; assert.equal(T('state').state.fund, 1230); d.push(old); ctx.cfgCache_ = null; }
+/* 자동 주급: 다음 주 */
+shift += 7 * day; F.user = ''; const trg = fn => ({ triggerUid: F.triggers.find(x => x.fn === fn).getUniqueId() }); let before = total().wallets; F.user = ''; ctx.autoPayday(trg('autoPayday')); let after = total().wallets; assert(after > before); F.user = ''; ctx.autoPayday(trg('autoPayday')); assert.equal(total().wallets, after);
+/* 금고가 빌 때 */
+s = total(); const each = Math.floor(s.treasury / 24); ok(T('grant', { nos: s.students.map(x => x.no), amount: each, memo: '비우기' })); shift += 7 * day; F.user = ''; ctx.autoPayday(trg('autoPayday')); s = total(); assert(/모자라/.test(s.notice), s.notice); ok(T('dismiss')); ok(T('issue', { amount: 3000 })); issued += 3000; total(); ok(T('payday')); total();
+/* 자리 비우기, PIN, 미리 보기 */
+ok(T('leave', { no: 24 })); s = total(); assert.equal(s.students.length, 23); assert.equal(as('kid24', 'state').state.role, 'guest'); const p5 = ok(T('pins', { nos: [5] })).extra.pins[0].pin;
+r = ok(as('teacher', 'login', { no: 5, pin: p5 }, { preview: true })); assert.equal(r.state.me.no, 5); assert.equal(as('kid5', 'state').state.me.no, 5); tok = {};
+ok(T('seats', { count: 1 })); assert.equal(total().students.length, 24); ok(T('report'));
+F.locked = 1; assert(T('issue', { amount: 5 }).retry); F.locked = 0; total();
+/* 3월 1일 */
+const target = RealDate.UTC(2027, 1, 28, 16, 10); shift = target - 40 * day - RealDate.now(); F.user = ''; ctx.autoDaily(trg('autoDaily')); assert(total().students.length === 24, '3월 1일 전에는 안 지워짐');
+shift = RealDate.UTC(2027, 1, 28, 14, 50) - RealDate.now(); F.user = ''; ctx.autoDaily(trg('autoDaily')); assert.equal(total().students.length, 24, '2월 28일 밤에는 안 지워짐'); assert.equal(T('state').state.daysLeft, 1);
+shift = target - RealDate.now(); F.user = ''; ctx.autoDaily(trg('autoDaily')); s = T('state').state; assert.equal(s.students.length, 0); assert.equal(s.treasury, 5000); assert.equal(s.jobs.length, 5); assert.equal(s.tx.length, 1); assert.equal(s.fund, 0); assert.deepEqual(s.built, []); issued = 5000; ok(T('seats', { count: 20 })); F.user = ''; ctx.autoDaily(trg('autoDaily')); assert.equal(total().students.length, 20);
+assert.deepEqual(errs, []); console.log('모든 검사 통과,', n, '번 요청');

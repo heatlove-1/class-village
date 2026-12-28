@@ -1,0 +1,209 @@
+const $ = s => document.querySelector(s), app = $('#app');
+const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => Number(n || 0).toLocaleString('ko-KR');
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#world')) e.preventDefault(); });
+let S = null, preview = false, token = '', busy = 0, timer = 0;
+const ui = { view: '', slot: 'h', rslot: 'S', draft: null, room: null, spot: null, sel: new Set(), pins: null };
+try { token = sessionStorage.getItem('town') || ''; } catch (e) { }
+
+/* ── 서버와 이야기하기: 붐비면 스스로 다시 시도 ── */
+function call(action, data = {}, quiet = false) {
+  if (busy && !quiet) return Promise.resolve(null);
+  if (quiet && busy) return Promise.resolve(null);
+  busy++; if (!quiet) document.body.classList.add('busy');
+  const rid = action === 'state' ? '' : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const send = n => new Promise(res => {
+    const again = () => n < 5 ? setTimeout(() => send(n + 1).then(res), 500 * 2 ** n + Math.random() * 900) : res({ ok: false, msg: '연결이 잘 안 돼요. 잠시 뒤에 다시 해 보세요.' });
+    google.script.run.withSuccessHandler(r => r && !r.retry ? res(r) : again()).withFailureHandler(again).api(action, data, token, preview, rid);
+  });
+  return send(0).then(r => {
+    busy--; document.body.classList.remove('busy');
+    if (r.token) { token = r.token; try { sessionStorage.setItem('town', token); } catch (e) { } }
+    if (r.state) {
+      const before = S && S.me ? S.me.wallet : null; S = r.state;
+      if (S.me && before !== null && S.me.wallet > before) { setTimeout(() => window.Village && Village.rain(), 300); if (quiet) toast((S.me.wallet - before) + ' 코인이 들어왔어요!'); }
+    }
+    if (!quiet || r.state) if (r.msg && !quiet) toast(r.msg, !r.ok || (r.extra && r.extra.loginFail));
+    if (r.state) render();
+    return r;
+  });
+}
+let tt; function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; clearTimeout(tt); tt = setTimeout(() => t.textContent = '', bad ? 5000 : 3000); }
+
+/* ── 작은 부품 ── */
+const face = a => { let src = ''; try { src = CHX.pic(a, 'bust'); } catch (e) { } return src ? `<img class="face" alt="" src="${src}">` : '<span class="face"></span>'; };
+const who = (no, name) => `${no}번 ${h(name || '(별명 없음)')}`;
+const btn = (label, act, data = {}, cls = '') => `<button type="button" class="btn ${cls}" data-a="${act}" ${Object.entries(data).map(([k, v]) => `data-${k}="${h(v)}"`).join(' ')}>${label}</button>`;
+const X = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const panel = (title, body, extra = '', foot = '') => `<section class="panel" aria-label="${title}"><header><h2>${title}</h2>${extra}<button type="button" class="x" data-a="go" data-v="home" aria-label="닫기">${X}</button></header>${body}${foot ? `<div class="foot">${foot}</div>` : ''}</section>`;
+const txRow = (t, withName) => `<div class="line"><div class="grow"><b>${withName && t.no ? who(t.no, t.name) + ' · ' : ''}${h(t.type)}</b><span class="sub">${h(t.memo)} · ${h(t.at.slice(5))}</span></div><span class="j ${t.amt > 0 ? 'plus' : ''} ${t.undone ? 'off' : ''}">${t.amt > 0 ? '+' : ''}${won(t.amt)}</span></div>`;
+const ph = f => { try { return `<img alt="" src="${f()}">`; } catch (e) { return '<span class="ph"></span>'; } };
+const place = id => S.places.find(p => p.id === id);
+
+/* ── 그리기 ── */
+const guests = () => Array.from({ length: 24 }, (x, i) => ({ no: i + 1, name: '', avatar: { z: [2, 5, 3, 4, 11, 7, 0, 1, 6, 8, 9, 10][i % 12], o: [1, 0, 3, 6, 2, 5, 0, 1][i % 8], c: i % 9, h: [12, 0, 2, 9, 1, 4, 10, 13][i % 8] }, house: { S: i % 8, W: (i * 4 + 7) % 9, R: (i * 2) % 9, T: i % 7, Y: (i + 1) % 10, G: (i + 5) % 10, F: i % 6, P: i % 5 } }));
+let was = '';
+function render() {
+  const t = S.role === 'teacher', desk = t && S.installed && (ui.pins || ui.view !== 'town'), keep = [...document.querySelectorAll('.wear,.body,.tabs')].map(e => [e.className, e.scrollTop, e.scrollLeft]), pan = !!$('.panel');
+  document.body.className = document.body.className.replace(/\b(desk|game|has)\b/g, '').trim() + (desk ? ' desk' : ' game');
+  let html = '';
+  if (S.role === 'guest') html = S.reason === 'closed' ? closed() : login();
+  else if (t) html = !S.installed ? setup() : ui.pins ? pins() : teacher();
+  else html = !S.me.name ? naming() : student();
+  app.innerHTML = html;
+  keep.forEach(([c, y, x]) => { const e = [...document.querySelectorAll('.wear,.body,.tabs')].find(q => q.className === c); if (e) { e.scrollTop = y; e.scrollLeft = x; } });
+  const P = $('.panel'); document.body.classList.toggle('has', !!P); if (P && pan) P.style.animation = 'none';
+  if (window.Village) try { scene(desk, P); } catch (e) { console.warn(e); window.Village = null; }
+  clearTimeout(timer);
+  const live = t && S.installed && !ui.pins ? 45 : S.shop ? 30 : S.role === 'student' ? 90 : 0;
+  if (live) timer = setTimeout(poll, (live + Math.random() * live * .4) * 1000);
+}
+function scene(desk, P) {
+  const V = Village, w = $('#world'); if (!$('.world-cv')) V.mount(w, onPick);
+  V.show(!desk); if (desk) { was = ''; return; }
+  const small = innerWidth <= 760, gate = $('.gate'); P ? small ? V.inset(0, P.offsetHeight + 90) : V.inset(P.offsetWidth + 18, 40) : gate ? small ? V.inset(0, gate.offsetHeight) : V.inset(gate.offsetWidth + 60, 0) : V.inset(0, small ? 90 : 60);
+  const me = S.role === 'student' && S.me.name ? S.me.no : null, list = S.role === 'teacher' && S.installed ? S.students : me ? S.town_ : null;
+  V.set(list ? { students: list, me, built: S.built, target: S.target } : { students: guests(), me: null, built: ['fountain', 'playground', 'track', 'arcade', 'quiz', 'pond', 'library', 'wheel'], title: 1 });
+  const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town'].includes(ui.view) ? ui.view : 'home';
+  if (m === 'dress') V.dress(ui.draft); if (m === 'house') V.preview(ui.room);
+  const key = m + (m === 'town' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' ? ui.spot ?? undefined : undefined); was = key; }
+}
+function onPick(p) {
+  if (S.role === 'guest' || !S.installed) return; const st = S.role === 'student';
+  if (p.no) { if (st && p.no === S.me.no) { if (ui.view === 'town') { ui.view = 'home'; render(); } return; } const s = (st ? S.town_ : S.students).find(x => x.no === p.no); toast(s.name ? `${s.name}의 집` : `${s.no}번 친구의 자리`); if (ui.view === 'town') { ui.spot = p.no; render(); } return; }
+  if (ui.view === 'dress' || ui.view === 'house') return; if (st && p.place === 'shop') { ui.view = 'store'; ui.spot = null; return render(); } ui.view = 'town'; ui.spot = p.place; render(); const e = $(`[data-spot="${p.place}"]`); if (e) e.scrollIntoView({ block: 'nearest' });
+}
+function poll() {
+  const f = document.activeElement;
+  if (document.hidden || $('dialog[open]') || busy || (f && /INPUT|SELECT/.test(f.tagName))) { timer = setTimeout(poll, 15000); return; }
+  call('state', {}, true);
+}
+const closed = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2>아직 문을 열지 않았어요</h2><p style="margin:10px 0 18px">선생님이 마을을 열면 들어올 수 있어요.</p>${btn('다시 확인하기', 'refresh', {}, 'g')}</div>`;
+const login = () => `<div class="logo l">${h(S.town)}</div><div class="gate"><h2 style="margin-bottom:16px">마을에 들어가기</h2><form data-f="login"><label>내 번호<input name="no" type="number" inputmode="numeric" min="1" max="99" required autocomplete="off"></label><label>PIN 네 자리<input class="pin" name="pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label><button class="btn g">들어가기</button><p class="sub">한 번 들어오면 다음부터는 바로 열려요.</p></form></div>`;
+const naming = () => `<div class="logo l">${h(S.town)}</div><div class="gate"><h2 style="margin-bottom:16px">마을에서 쓸 별명을 정해요</h2><form data-f="rename"><label>별명<input name="name" maxlength="8" required autocomplete="off"></label><p class="sub">진짜 이름은 쓰지 않아요. 8글자까지 쓸 수 있고, 정한 뒤에는 선생님만 바꿀 수 있어요.</p><button class="btn g">이 별명으로 할래요</button></form></div>`;
+
+/* ── 학생 ── */
+function goal() { const p = S.target && place(S.target); if (!p || S.built.includes(p.id)) return ''; const k = Math.min(100, S.fund / p.cost * 100), done = S.fund >= p.cost; return `<button type="button" class="chip goal" data-a="spot" data-id="${p.id}"><span><b>${h(p.name)}</b>${done ? '이제 지을 수 있어요!' : `${won(S.fund)} / ${won(p.cost)}`}</span><div class="bar" role="progressbar" aria-label="${h(p.name)} 건설 기금" aria-valuenow="${Math.round(k)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${k}%"></i></div></button>`; }
+function student() {
+  const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '통장', () => Village.icon('book')]];
+  if (S.shop) D.splice(2, 0, ['till', '계산대', () => Village.icon('till'), S.shop.waiting.length]);
+  if (ui.view !== 'home' && !D.some(d => d[0] === ui.view)) ui.view = 'home';
+  return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="home">${face(m.avatar)}<span><b>${h(m.name)}</b><small>${m.no}번 · ${m.job ? h(m.job.name) : '직업 찾는 중'}</small></span></button>${goal()}<div class="chip purse" aria-label="내 지갑 ${won(m.wallet)} 코인">${won(m.wallet)}</div></div>`
+    + (ui.view === 'home' && S.tasks.length ? `<section class="note1"><h2>오늘 할 일</h2>${S.tasks.slice(0, 4).map(t => taskRow(t, 1)).join('')}</section>` : '')
+    + (ui.view === 'home' ? '' : { tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
+    + (ui.view === 'town' ? zoomer() : '')
+    + `<nav class="dock" aria-label="메뉴">${D.map(([v, n, p, b]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${ph(p)}${n}${b ? `<em aria-label="${b}개">${b}</em>` : ''}</button>`).join('')}</nav>`;
+}
+const zoomer = () => `<div class="zoom"><button type="button" data-a="zoom" data-k="0.75" aria-label="가까이">+</button><button type="button" data-a="zoom" data-k="1.33" aria-label="멀리">−</button></div>`;
+const WAIT = { '대기': '선생님 확인을 기다려요', '승인': '확인받았어요', '다시': '다시 한번 해 볼까요?', '': '' };
+function taskRow(t, small) {
+  const on = t.state === '대기' || t.state === '승인', ok = t.state === '승인';
+  return `<button type="button" class="task ${small ? '' : on ? 'on' : t.state === '다시' ? 'again' : ''}" data-a="check" data-kind="${t.kind}" data-ref="${h(t.ref)}" ${ok ? 'disabled' : ''} aria-pressed="${on}"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${on ? 17 : 15.5}" fill="${ok ? '#1F8357' : on ? '#FFC83D' : '#fff'}" ${on ? '' : 'stroke="#7E9C8B" stroke-width="3"'}/>${on ? `<path d="M10.5 18.500l5.5 5.5 10-11" fill="none" stroke="${ok ? '#fff' : '#4A3300'}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}</svg><span class="grow"><b>${h(t.name)}</b><span class="sub">${WAIT[t.state] || (t.kind === 'job' ? '내 직업' : t.cycle + ' 미션')}</span></span>${small && on ? '' : `<span class="j">${t.kind === 'job' ? '주급' : '+' + won(t.pay)}</span>`}</button>`;
+}
+const tasks = () => panel('오늘 할 일', `<div class="body"><div class="stack">${S.tasks.map(t => taskRow(t)).join('') || '<p class="empty">오늘은 할 일이 없어요.</p>'}</div><p class="sub" style="margin-top:16px">다 한 일을 누르면 선생님께 알려요. ${S.me.job ? `주급 ${won(S.me.job.pay)} 코인은 한 주에 ${S.need}번 확인받으면 다 받아요.` : `직업이 없는 동안에는 한 주 ${won(S.me.basic)} 코인을 받아요.`}</p></div>`);
+const store = () => panel('매점', `<div class="body">${S.orders.length ? `<h3 style="font-size:19px">기다리는 주문</h3>${S.orders.map(o => `<div class="line"><div class="grow"><b>${h(o.item)} ${o.qty}개</b><span class="sub">${won(o.cost)} 코인 · 매점 주인에게 말해요</span></div>${btn('취소', 'cancelOrder', { id: o.id }, 's')}</div>`).join('')}` : ''}<div class="goods">${S.items.map(i => `<div class="good"><span class="j">${h(i.name)}</span><span>${won(i.price)} 코인<br><span class="sub">${i.stock ? i.stock + '개 남음' : '다 팔렸어요'}</span></span><button type="button" class="btn g s" data-a="order" data-id="${h(i.id)}" ${i.stock < 1 || S.me.wallet < i.price ? 'disabled' : ''}>${i.stock < 1 ? '품절' : S.me.wallet < i.price ? '코인 부족' : '주문하기'}</button></div>`).join('') || '<p class="empty">아직 물건이 없어요.</p>'}</div><p class="sub" style="margin-top:14px">코인은 물건을 받을 때 나가요.</p></div>`);
+/* 내 모습과 우리 집은 같은 틀로 꾸밈 */
+const KIT = { dress: { act: 'dress', title: '내 모습 꾸미기', draft: 'draft', slot: 'slot', price: () => S.wear, slots: () => CHX.SLOTS, now: () => S.me.avatar }, house: { act: 'house', title: '우리 집 꾸미기', draft: 'room', slot: 'rslot', price: () => S.home, slots: () => Build.SLOTS, now: () => S.me.house } };
+function need(k) { const w = k.price(), d = ui[k.draft], out = []; for (const s in w) { const p = w[s][d[s]]; if (p > 0 && !S.me.own.includes(s + d[s])) out.push([s, p]); } return out; }
+function kit(k) {
+  if (!ui[k.draft]) ui[k.draft] = { ...k.now() };
+  if (!window.CHX || !window.Build) return panel(k.title, '<div class="body"><p>이 기기에서는 3D 화면을 보여 줄 수 없어요. 다른 기기로 들어와 보세요.</p></div>');
+  const d = ui[k.draft], s = ui[k.slot], W = k.price(), L = k.slots(), n = need(k), cost = n.reduce((a, x) => a + x[1], 0), same = JSON.stringify(d) === JSON.stringify(k.now()), short = cost - S.me.wallet, col = s === 'c' ? CH.COLORS : L[s].color ? Build.PAL : null;
+  const pic = i => k.act === 'house' ? Village.homePic({ ...d, [s]: i }, 1) : CHX.pic({ z: d.z, c: d.c, o: 'klp'.includes(s) ? 0 : d.o, [s]: i }, L[s].v);
+  return panel(k.title, `<div class="tabs" role="group" aria-label="종류">${Object.entries(L).map(([q, x]) => `<button type="button" data-a="slot" data-k="${k.act}" data-v="${q}" aria-pressed="${q === s}">${x.n}</button>`).join('')}</div><div class="wear">${L[s].list.map((x, i) => i).sort((a, b) => W[s][a] - W[s][b] || a - b).map(i => { const p = W[s][i], own = !p || S.me.own.includes(s + i); return `<button type="button" data-a="pick" data-k="${k.act}" data-v="${i}" aria-pressed="${d[s] === i}">${col ? `<span class="sw" style="background:${col[i]}"></span>` : ph(() => pic(i))}<b>${h(L[s].list[i][0])}</b>${own ? p ? '내 것' : '무료' : won(p) + ' 코인'}</button>`; }).join('')}</div>`, '', `<span class="sub grow">${short > 0 ? `<b>${won(short)} 코인이 더 필요해요</b>` : cost ? h(n.map(([q]) => L[q].list[d[q]][0]).join(', ')) : same ? '사기 전에 마음껏 바꿔 봐요' : '모두 가지고 있어요'}</span><span class="acts">${same ? '' : btn('처음대로', 'revert', { k: k.act }, 'plain s')}<button type="button" class="btn g" data-a="buy" data-k="${k.act}" ${same || short > 0 ? 'disabled' : ''}>${cost ? won(cost) + ' 코인' : '이대로 하기'}</button></span>`);
+}
+const dress = () => kit(KIT.dress), house = () => kit(KIT.house);
+function town() {
+  const t = S.role === 'teacher', sort = [...S.places].sort((a, b) => S.built.includes(a.id) - S.built.includes(b.id) || (b.id === S.target) - (a.id === S.target) || a.cost - b.cost);
+  const row = p => { const done = S.built.includes(p.id), now = p.id === S.target, can = S.fund >= p.cost; return `<div class="spot ${done ? 'done' : now ? 'now' : ''}" data-spot="${p.id}"><button type="button" class="go" data-a="spot" data-id="${p.id}">${ph(() => Village.placePic(p.id))}<span class="grow"><b>${h(p.name)}</b><span class="sub">${done ? '다 지었어요' : now ? `다음 목표 · ${won(Math.min(S.fund, p.cost))} / ${won(p.cost)}` : won(p.cost) + ' 코인'}</span></span></button>${!t ? '' : done ? btn('취소', 'unbuildAsk', { id: p.id }, 'plain s') : can ? btn('짓기', 'buildAsk', { id: p.id }, 'g s') : now ? '' : btn('목표로', 'target', { id: p.id }, 's')}</div>`; };
+  return panel(t ? '마을 짓기' : '우리 마을', `<div class="body"><div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
+}
+const book = () => panel('내 통장', `<div class="body"><div class="j" style="font-size:38px;margin-bottom:6px">${won(S.me.wallet)} <span style="font-size:20px">코인</span></div>${S.tx.map(t => txRow(t)).join('') || '<p class="empty">아직 코인이 오간 적이 없어요.</p>'}</div>`);
+function till(t) {
+  const s = S.shop, A = `<h3 style="font-size:21px">기다리는 손님 ${s.waiting.length}명</h3><div>${s.waiting.map(o => `<div class="line" style="flex-wrap:wrap">${face(o.avatar)}<div class="grow" style="min-width:150px"><b>${who(o.no, o.name)}</b><span>${h(o.item)} ${o.qty}개 · ${won(o.cost)} 코인</span></div>${!t && o.no === S.me.no ? '<span class="sub">내 주문은 다른 사람이 처리해요</span>' : btn('돌려보내기', 'sell', { id: o.id }, 's') + btn('물건 줬어요', 'sell', { id: o.id, ok: 1 }, 's g')}</div>`).join('') || '<p class="empty">기다리는 손님이 없어요.</p>'}</div>${t ? '' : '<p class="sub" style="margin:4px 0 22px">손님의 지갑에 얼마가 있는지는 보이지 않아요.</p>'}`;
+  const L = `<div class="head"><h3 style="font-size:21px">판매 장부</h3><span class="sub">오늘 <b>${won(s.today)} 코인</b></span></div><div>${s.ledger.map(o => `<div class="line"><div class="grow"><b>${who(o.no, o.name)}</b><span class="sub">${h(o.item)} ${o.qty}개 · ${h(o.at.slice(5))}</span></div><span class="j">${won(o.cost)}</span></div>`).join('') || '<p class="empty">아직 판 물건이 없어요.</p>'}</div>`;
+  return t ? `<div class="row"><section class="card" style="flex:1.3 1 460px">${A}</section><section class="card" style="flex:1 1 340px">${L}</section></div>` : A + L;
+}
+
+/* ── 선생님 ── */
+const setup = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2 style="margin-bottom:6px">선생님, 마을을 열어 볼까요?</h2><p class="sub" style="margin-bottom:16px">직업 5개, 미션 2개, 매점 물건 4개가 예시로 들어가요. 나중에 모두 바꿀 수 있어요.</p><form data-f="setup"><label>마을 이름<input name="town" value="무지개 마을" maxlength="12" required></label><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><label>학급금고에 넣을 시작 코인<input name="start" type="number" min="0" value="5000" required></label><button class="btn g">마을 열기</button></form></div>`;
+const T_MENU = [['today', '오늘'], ['town', '마을'], ['kids', '학생'], ['jobs', '직업·미션'], ['shopT', '매점'], ['log', '거래 기록'], ['set', '설정']];
+function teacher() {
+  if (!T_MENU.some(m => m[0] === ui.view)) ui.view = 'today';
+  if (ui.view === 'town') return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="today" style="padding-left:20px"><span><b>${h(S.town)}</b><small>담임 화면으로 돌아가기</small></span></button>${goal()}</div>` + town().replace('data-v="home"', 'data-v="today"') + zoomer();
+  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && S.checks.length ? `<em>${S.checks.length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, set }[ui.view]() + '</div>';
+}
+function today() {
+  const all = Math.max(1, S.treasury + S.wallets);
+  return `<section class="money" aria-label="학급 화폐 상황"><div class="row"><div style="flex:1 1 220px">학급금고<div class="j huge">${won(S.treasury)} <span style="font-size:23px">코인</span></div></div><div>학생 지갑<div class="j">${won(S.wallets)}</div></div><div>마을 전체 코인<div class="j">${won(S.treasury + S.wallets)}</div></div></div><div class="mix" aria-hidden="true"><i style="flex:${S.treasury / all};background:#FFC93C"></i><i style="flex:${S.wallets / all};background:#8ED0FF"></i></div><div class="key"><span style="--k:#FFC93C">학급금고</span><span style="--k:#8ED0FF">학생 지갑</span><span style="--k:transparent;margin-left:auto">이번 주 금고에 들어온 돈 ${won(S.week.in)}, 나간 돈 ${won(S.week.out)}</span></div></section>
+  <div class="row"><section class="card" style="flex:1.25 1 460px"><div class="head"><h2>확인할 일 ${S.checks.length}건</h2>${S.checks.length ? btn('모두 승인', 'approveAll', {}, 'g s') : ''}</div>${S.checks.map(c => `<div class="line" style="flex-wrap:wrap"><div class="grow" style="min-width:170px"><b>${who(c.no, c.name)}</b><span class="sub">${h(c.what)}${c.day !== S.today ? ' · ' + c.day.slice(5) : ''}</span></div><span class="j">${c.kind === 'job' ? '직업' : '+' + won(c.pay)}</span>${btn('다시', 'reject', { id: c.id }, 's')}${btn('승인', 'approve', { id: c.id }, 's g')}</div>`).join('') || '<p class="empty">지금은 확인할 일이 없어요.</p>'}</section>
+  <div class="col" style="flex:1 1 340px"><section class="card"><h2>이번 주 주급</h2><p style="margin:8px 0 14px">${S.paid ? '이번 주 주급을 이미 줬어요.' : `지금 주면 모두 <b>${won(S.payNow)} 코인</b>이 나가요. 직업이 있는 학생은 승인받은 횟수만큼 받아요.`}${S.auto ? '<br><span class="sub">금요일 오후 3시쯤 자동으로 나가요.</span>' : ''}${S.treasury < S.payFull && !S.paid ? '<br><b>학급금고가 모자랄 수 있어요.</b>' : ''}</p>${S.paid ? '' : btn('지금 주기', 'payday')}</section>
+  <section class="card"><h2>매점 주문 ${S.shop.waiting.length}건</h2><p style="margin:8px 0 14px">${S.shop.waiting.length ? '매점 주인이 처리하지만, 선생님도 할 수 있어요.' : '기다리는 주문이 없어요.'}</p>${btn('매점 보기', 'go', { v: 'shopT' })}</section></div></div>`;
+}
+function kids() {
+  const jobs = Object.fromEntries(S.jobs.map(j => [j.id, j.name])), n = ui.sel.size;
+  return `<section class="card"><div class="head"><h2>학생</h2><div class="acts">${btn(n ? `고른 ${n}명에게 코인 주기` : '모두 고르기', n ? 'grantOpen' : 'selAll', {}, 's' + (n ? ' g' : ''))}${n ? btn('고르기 풀기', 'selNone', {}, 's') : ''}${btn(n ? '고른 학생 PIN 새로 만들기' : '전체 PIN 새로 만들기', 'pinsAsk', {}, 's')}${btn('학생 늘리기', 'seatsOpen', {}, 's')}</div></div><div class="scroll"><table><thead><tr><th style="width:44px"><span style="position:absolute;clip-path:inset(50%)">고르기</span></th><th style="width:70px"></th><th>번호와 별명</th><th>직업</th><th class="n">지갑</th><th>구글 계정</th><th></th></tr></thead><tbody>${S.students.map(s => `<tr><td><input type="checkbox" data-a="sel" data-no="${s.no}" aria-label="${s.no}번 고르기" ${ui.sel.has(s.no) ? 'checked' : ''}></td><td>${face(s.avatar)}</td><td><b>${who(s.no, s.name)}</b></td><td>${h(jobs[s.job] || '없음')}</td><td class="n">${won(s.wallet)}</td><td>${s.locked ? 'PIN 잠김' : s.linked ? '연결됨' : '아직'}</td><td class="n">${btn('고치기', 'kidOpen', { no: s.no }, 's')}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+const editRow = (title, sub, right, act, id) => `<div class="line"><div class="grow"><b>${h(title)}</b><span class="sub">${sub}</span></div><span class="j">${right}</span>${btn('고치기', act, { id }, 's')}</div>`;
+const jobs = () => `<div class="row"><section class="card" style="flex:1.2 1 460px"><div class="head"><h2>직업</h2>${btn('직업 만들기', 'jobOpen', {}, 's g')}</div>${S.jobs.map(j => editRow(j.name, `${h(j.desc)} · ${j.used}/${j.seats}명${j.perm === 'shop' ? ' · 매점 계산대 사용' : ''}`, `주급 ${won(j.pay)}`, 'jobOpen', j.id)).join('')}<p class="sub" style="margin-top:12px">누가 맡을지는 학생 화면의 고치기에서 정해요. 직업이 없으면 한 주 ${won(S.settings.basic)} 코인을 받아요.</p></section><section class="card" style="flex:1 1 380px"><div class="head"><h2>미션</h2>${btn('미션 만들기', 'missionOpen', {}, 's g')}</div>${S.missions.map(m => editRow(m.name, `${m.cycle}마다`.replace('한 번마다', '한 번만').replace('매일마다', '매일').replace('매주마다', '매주'), '+' + won(m.pay), 'missionOpen', m.id)).join('') || '<p class="empty">미션이 없어요.</p>'}</section></div>`;
+const shopT = () => `<section class="card" style="margin-bottom:20px"><div class="head"><h2>매점 물건</h2>${btn('물건 만들기', 'itemOpen', {}, 's g')}</div>${S.items.map(i => editRow(i.name, `${i.stock}개 남음`, won(i.price) + ' 코인', 'itemOpen', i.id)).join('') || '<p class="empty">물건이 없어요.</p>'}</section>` + till(true);
+const log = () => `<section class="card"><div class="head"><h2>거래 기록</h2><span class="sub">최근 200건 · 잘못된 거래는 되돌리면 반대 기록이 남아요</span></div><div class="scroll"><table><thead><tr><th>시각</th><th>학생</th><th>종류</th><th>내용</th><th class="n">학생 코인</th><th>처리</th><th></th></tr></thead><tbody>${S.tx.map(t => `<tr><td>${h(t.at.slice(5))}</td><td>${t.no ? who(t.no, t.name) : '학급금고'}</td><td>${h(t.type)}</td><td>${h(t.memo)}</td><td class="n ${t.undone ? 'off' : ''}">${t.no ? (t.amt > 0 ? '+' : '') + won(t.amt) : '금고 +' + won(t.vault)}</td><td>${h(t.by)}</td><td class="n">${t.undone ? '되돌림' : t.no && t.type !== '되돌림' && t.type !== '정리' ? btn('되돌리기', 'undoAsk', { id: t.id }, 's') : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
+const set = () => `<div class="row"><section class="card" style="flex:1 1 400px"><h2 style="margin-bottom:14px">마을 규칙</h2><form data-f="settings"><label>마을 이름<input name="town" maxlength="12" required value="${h(S.town)}"></label><label>직업이 없는 학생의 한 주 기본 소득<input name="basic" type="number" min="0" required value="${S.settings.basic}"></label><label>주급을 다 받는 데 필요한 확인 횟수<input name="need" type="number" min="1" max="5" required value="${S.settings.need}"></label><label>마을 건설비<select name="scale">${[['0.5', '반값으로 (빨리 지어요)'], ['1', '보통'], ['2', '두 배로 (천천히 지어요)']].map(([v, n]) => `<option value="${v}" ${v === S.settings.scale ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button class="btn g">저장하기</button></form></section>
+  <div class="col" style="flex:1 1 400px"><section class="card"><h2>학급금고 채우기</h2><p style="margin:8px 0 14px">코인을 새로 만들어 금고에 넣어요. 너무 자주 하면 코인의 가치가 떨어져요.</p>${btn('코인 만들기', 'issueOpen')}</section><section class="card"><h2>자동 실행</h2><p style="margin:8px 0 14px">${S.auto ? '켜져 있어요. 금요일 오후 3시쯤 주급을 주고, 3월 1일 새벽에 학생 기록을 비워요.' : '꺼져 있어요. 켜야 주급과 3월 1일 리셋이 저절로 돼요.'}</p>${btn(S.auto ? '다시 맞추기' : '자동 실행 켜기', 'auto', {}, S.auto ? '' : 'g')}</section><section class="card"><h2>새 학년 리셋</h2><p style="margin:8px 0 14px">3월 1일까지 ${S.daysLeft}일 남았어요. 별명, PIN, 코인, 거래, 캐릭터, 집, 마을 건물을 지우고 직업, 미션, 매점 물건, 규칙은 남겨요.</p><div class="acts" style="justify-content:flex-start">${btn('결산 파일 받기', 'report', {}, 'g')}${btn('지금 리셋하기', 'resetOpen')}</div></section>${S.url ? `<section class="card"><h2>학생 화면 미리 보기</h2><p style="margin:8px 0 14px">학생 번호와 PIN으로 들어가 볼 수 있어요. 학생 계정과는 연결되지 않아요.</p>${btn('학생 화면 열기', 'preview')}</section>` : ''}</div></div>`;
+function pins() {
+  const qr = u => { try { const q = qrcode(0, 'M'); q.addData(u); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch (e) { return ''; } };
+  const pic = S.url ? qr(S.url) : '';
+  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>학생 카드 나눠 주기</p></aside><div class="main"><section class="card"><div class="noprint"><div class="head"><h2>학생 카드</h2><div class="acts">${btn('인쇄하기', 'print', {}, 'g')}${btn('다 나눠 줬어요', 'pinsDone')}</div></div><p style="margin-top:8px"><b>이 화면을 닫으면 PIN을 다시 볼 수 없어요.</b> 잘라서 나눠 주세요. 잃어버리면 새로 만들 수 있어요.</p></div><div class="pins">${ui.pins.map(p => `<div class="pcard">${pic}<div><div class="j">${p.no}번</div><div class="j">PIN ${p.pin}</div><span class="sub">${h(S.town)}</span></div></div>`).join('')}</div></section></div>`;
+}
+
+/* ── 입력 창 ── */
+const dlg = $('dialog');
+function form(title, fields, onOk, o = {}) {
+  dlg.innerHTML = `<h2>${title}</h2>${o.text ? `<p style="margin-bottom:14px">${o.text}</p>` : ''}<form method="dialog">${fields.map(f => `<label>${f.label}${f.opts ? `<select name="${f.name}">${f.opts.map(([v, n]) => `<option value="${h(v)}" ${v === f.value ? 'selected' : ''}>${h(n)}</option>`).join('')}</select>` : `<input name="${f.name}" type="${f.type || 'text'}" value="${h(f.value ?? '')}" ${f.max ? `maxlength="${f.max}"` : ''} ${f.opt ? '' : 'required'} autocomplete="off">`}</label>`).join('')}<div class="acts">${(o.extra || []).map(([n, k]) => `<button type="button" class="btn plain" data-x="${k}">${n}</button>`).join('')}<button type="button" class="btn" data-x="close">닫기</button><button class="btn g">${o.ok || '저장하기'}</button></div></form>`;
+  dlg.onclick = e => { const x = e.target.closest('[data-x]'); if (!x) return; dlg.close(); if (x.dataset.x !== 'close') o.on(x.dataset.x); };
+  dlg.querySelector('form').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); dlg.close(); onOk(d); };
+  dlg.showModal();
+}
+const ask = (title, text, ok, go) => form(title, [], go, { text, ok });
+const showPins = r => { if (r && r.ok && r.extra && r.extra.pins) { ui.pins = r.extra.pins; render(); scrollTo(0, 0); } };
+const by = (list, id) => list.find(x => x.id === id);
+
+const ACT = {
+  refresh: () => call('state'), go: d => { ui.view = d.v; ui.draft = ui.room = null; ui.spot = null; render(); if (document.body.classList.contains('desk')) scrollTo(0, 0); }, zoom: d => Village.zoom(Number(d.k)),
+  spot: d => { const same = ui.view === 'town' && ui.spot === d.id; ui.view = 'town'; ui.spot = same ? null : d.id; render(); }, target: d => call('target', { id: d.id }),
+  buildAsk: d => { const p = place(d.id); ask(`${h(p.name)}을(를) 지을까요?`, `건설 기금 <b>${won(p.cost)} 코인</b>을 써요. 학급금고의 코인은 그대로예요.`, '짓기', () => { ui.spot = d.id; was = ''; call('build', { id: d.id }); }); },
+  unbuildAsk: d => { const p = place(d.id); ask(`${h(p.name)} 짓기를 취소할까요?`, `건물이 사라지고 기금 ${won(p.cost)} 코인이 돌아와요.`, '취소하기', () => call('unbuild', { id: d.id })); },
+  donateOpen: () => form('마을에 기부하기', [{ name: 'amount', label: '기부할 코인', type: 'number', value: Math.min(5, S.me.wallet) }], f => call('donate', { amount: Number(f.amount) }), { text: `내 지갑에 ${won(S.me.wallet)} 코인이 있어요. 하고 싶은 만큼만 하면 돼요. 누가 얼마를 했는지는 친구들에게 보이지 않아요.`, ok: '기부하기' }),
+  check: d => call('check', { kind: d.kind, ref: d.ref }), cancelOrder: d => call('cancelOrder', { id: d.id }),
+  order: d => { const i = by(S.items, d.id); form(h(i.name), [{ name: 'qty', label: '몇 개를 살까요?', opts: Array.from({ length: Math.max(1, Math.min(10, i.stock, Math.floor(S.me.wallet / i.price))) }, (x, n) => [String(n + 1), `${n + 1}개, ${won(i.price * (n + 1))} 코인`]) }], f => call('order', { id: i.id, qty: Number(f.qty) }), { ok: '주문하기' }); },
+  slot: d => { ui[KIT[d.k].slot] = d.v; render(); $('.wear').scrollTop = 0; }, pick: d => { const k = KIT[d.k]; ui[k.draft][ui[k.slot]] = Number(d.v); render(); const b = $(`.wear [data-v="${d.v}"]`); b && b.focus({ preventScroll: true }); }, revert: d => { ui[KIT[d.k].draft] = { ...KIT[d.k].now() }; render(); },
+  buy: d => { const k = KIT[d.k], dr = ui[k.draft], L = k.slots(), names = {}; for (const q in dr) names[q] = L[q].list[dr[q]][0]; const n = need(k), c = n.reduce((a, x) => a + x[1], 0), go = () => call(k.act, { ...dr, names }).then(r => r && r.ok && window.Village && Village.play()); c ? ask('살까요?', `${n.map(([q]) => h(names[q])).join(', ')}<br><b>${won(c)} 코인</b>을 쓰면 ${won(S.me.wallet - c)} 코인이 남아요.`, '살래요', go) : go(); },
+  sell: d => call('sell', { id: d.id, ok: !!d.ok }),
+  approve: d => call('approve', { ids: [d.id] }), approveAll: () => call('approve', { ids: S.checks.map(c => c.id) }), reject: d => call('reject', { id: d.id }),
+  payday: () => ask('지금 주급을 줄까요?', `모두 <b>${won(S.payNow)} 코인</b>이 학급금고에서 나가요. 아직 승인하지 않은 일은 다음 주로 넘어가요.`, '주급 주기', () => call('payday')),
+  dismiss: () => call('dismiss'), auto: () => call('auto'),
+  sel: (d, el) => { const n = Number(d.no); el.checked ? ui.sel.add(n) : ui.sel.delete(n); render(); const c = $(`[data-a=sel][data-no="${n}"]`); c && c.focus(); }, selAll: () => { S.students.forEach(s => ui.sel.add(s.no)); render(); }, selNone: () => { ui.sel.clear(); render(); },
+  grantOpen: () => form(`${ui.sel.size}명에게 코인 주기`, [{ name: 'amount', label: '코인 (빼려면 앞에 -를 붙여요)', type: 'number' }, { name: 'memo', label: '까닭', max: 20 }], f => call('grant', { nos: [...ui.sel], amount: Number(f.amount), memo: f.memo }).then(r => { if (r && r.ok) { ui.sel.clear(); render(); } }), { ok: '처리하기' }),
+  pinsAsk: () => ask('PIN을 새로 만들까요?', `${ui.sel.size ? '고른 ' + ui.sel.size + '명' : '모든 학생'}의 이전 PIN은 쓸 수 없게 돼요.`, '새로 만들기', () => call('pins', { nos: [...ui.sel] }).then(showPins)),
+  seatsOpen: () => form('학생 늘리기', [{ name: 'count', label: '몇 명을 늘릴까요?', type: 'number', value: 1 }], f => call('seats', { count: Number(f.count) }).then(showPins), { ok: '늘리기' }),
+  kidOpen: d => { const s = S.students.find(x => x.no === Number(d.no)); form(who(s.no, s.name), [{ name: 'name', label: '별명 (비우면 학생이 다시 정해요)', value: s.name, max: 8, opt: 1 }, { name: 'job', label: '직업', value: s.job, opts: [['', '없음'], ...S.jobs.map(j => [j.id, `${j.name} (${j.used}/${j.seats}명)`])] }], f => call('student', { no: s.no, ...f }), { extra: [['계정 연결 풀기', 'unlink'], ['자리 비우기', 'leave']], on: k => k === 'unlink' ? call('unlink', { no: s.no }) : setTimeout(() => ask(`${s.no}번 자리를 비울까요?`, `지갑에 있는 ${won(s.wallet)} 코인은 학급금고로 돌아가고, 캐릭터와 집, 별명은 지워져요. 되돌릴 수 없어요.`, '비우기', () => call('leave', { no: s.no }))) }); },
+  jobOpen: d => { const j = by(S.jobs, d.id) || { seats: 1, pay: 40 }; form(j.id ? '직업 고치기' : '직업 만들기', [{ name: 'name', label: '직업 이름', value: j.name, max: 10 }, { name: 'desc', label: '날마다 하는 일', value: j.desc, max: 24 }, { name: 'pay', label: '한 주 주급', type: 'number', value: j.pay }, { name: 'seats', label: '인원', type: 'number', value: j.seats }, { name: 'perm', label: '쓸 수 있는 화면', value: j.perm, opts: [['', '기본 화면만'], ['shop', '매점 계산대']] }], f => call('job', { id: j.id, ...f }), { extra: j.id ? [['지우기', 'del']] : [], on: () => call('jobDel', { id: j.id }) }); },
+  missionOpen: d => { const m = by(S.missions, d.id) || { cycle: '매주', pay: 5 }; form(m.id ? '미션 고치기' : '미션 만들기', [{ name: 'name', label: '미션', value: m.name, max: 24 }, { name: 'pay', label: '코인', type: 'number', value: m.pay }, { name: 'cycle', label: '얼마나 자주', value: m.cycle, opts: [['매일', '매일'], ['매주', '매주'], ['한 번', '한 번만']] }], f => call('mission', { id: m.id, ...f }), { extra: m.id ? [['지우기', 'del']] : [], on: () => call('missionDel', { id: m.id }) }); },
+  itemOpen: d => { const i = by(S.items, d.id) || { price: 20, stock: 10 }; form(i.id ? '물건 고치기' : '물건 만들기', [{ name: 'name', label: '물건 이름', value: i.name, max: 14 }, { name: 'price', label: '값 (코인)', type: 'number', value: i.price }, { name: 'stock', label: '남은 개수', type: 'number', value: i.stock }], f => call('item', { id: i.id, ...f }), { extra: i.id ? [['지우기', 'del']] : [], on: () => call('itemDel', { id: i.id }) }); },
+  undoAsk: d => { const t = by(S.tx, d.id); ask('이 거래를 되돌릴까요?', `${who(t.no, t.name)} · ${h(t.type)} ${h(t.memo)}<br><b>${won(Math.abs(t.amt))} 코인</b>이 ${t.amt > 0 ? '학생에게서 학급금고로' : '학급금고에서 학생에게'} 돌아가요.`, '되돌리기', () => call('undo', { id: t.id })); },
+  issueOpen: () => form('학급금고 채우기', [{ name: 'amount', label: '새로 만들 코인', type: 'number', value: 500 }], f => call('issue', { amount: Number(f.amount) }), { ok: '만들기' }),
+  resetOpen: () => form('지금 새 학년으로 리셋할까요?', [{ name: 'confirm', label: "확인을 위해 '새 학년'이라고 적어 주세요" }], f => call('reset', f), { text: `학생 ${S.students.length}명의 별명, 코인, 거래 기록, 캐릭터, 집, 지은 건물이 모두 지워져요. 되돌릴 수 없으니 결산 파일을 먼저 받아 두세요.`, ok: '리셋하기' }),
+  print: () => print(), pinsDone: () => { ui.pins = null; ui.view = 'today'; render(); }, preview: () => open(S.url + '?view=student', '_blank'),
+  report: () => call('report').then(r => { if (!r || !r.ok) return; const R = r.extra.report, q = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v) && isNaN(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, rows = [['학생 결산'], ['번호', '별명', '지갑', '직업'], ...R.students, [], ['거래 기록'], ['시각', '번호', '종류', '금액', '내용', '처리', '되돌림'], ...R.tx]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `${S.town} ${R.year}학년도 결산.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('결산 파일을 만들었어요.'); })
+};
+app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && b.type !== 'checkbox') ACT[b.dataset.a](b.dataset, b); });
+app.addEventListener('change', e => { if (e.target.dataset.a) ACT[e.target.dataset.a](e.target.dataset, e.target); });
+app.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.f, d = Object.fromEntries(new FormData(e.target)); document.activeElement && document.activeElement.blur();
+  if (f === 'login') call('login', { no: Number(d.no), pin: d.pin }); else if (f === 'setup' || f === 'seats') call(f, d).then(showPins); else call(f, d);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && S.role !== 'guest' && !ui.pins && !$('dialog[open]')) poll(); });
+function boot() { (document.fonts ? Promise.all([document.fonts.load('20px Jua', '가'), document.fonts.load('20px Jua', 'A')]).catch(() => 0) : Promise.resolve()).then(() => call('state')).then(r => { if (r && !r.state) app.innerHTML = `<div class="card" style="max-width:480px;margin:12vh auto"><h2>연결하지 못했어요</h2><p style="margin:10px 0 16px">${h(r.msg)}</p><button type="button" class="btn g" onclick="location.reload()">다시 하기</button></div>`;  }); }
+if (window.google && google.script.url) google.script.url.getLocation(l => { preview = !!(l.parameter && l.parameter.view === 'student'); boot(); }); else boot();
+
+addEventListener('resize', () => { clearTimeout(window.rz); window.rz = setTimeout(() => { if (S && window.Village && !$('dialog[open]')) try { scene(document.body.classList.contains('desk'), $('.panel')); } catch (e) { } }, 200); });
