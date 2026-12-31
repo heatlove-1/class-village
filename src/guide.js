@@ -8,6 +8,7 @@ const Guide = (() => {
   /* 지금 이 학생에게 맞는 다음 할 일 하나 */
   const next = S => {
     const k = left(S), p = goal(S);
+    if (S.me.gifts && S.me.gifts.some(g => !g.open)) return ['아직 열지 않은 선물이 있어요. 열어 볼까요?', ['선물 상자 보기', 'go', { v: 'gift' }]];
     if (S.shop && S.shop.waiting.length) return [`매점에 기다리는 손님이 ${S.shop.waiting.length}명 있어요. 계산대부터 가 볼까요?`, ['계산대 보기', 'go', { v: 'till' }]];
     if (S.tasks.some(t => t.state === '다시')) return ['선생님이 다시 해 보자고 한 일이 있어요. 할 일을 확인해 봐요.', ['할 일 보기', 'go', { v: 'tasks' }]];
     if (k) return [`아직 안 한 일이 ${k}개 있어요. 다 했으면 할 일에서 눌러 선생님께 알려요.`, ['할 일 보기', 'go', { v: 'tasks' }]];
@@ -34,6 +35,10 @@ const Guide = (() => {
       ['물건은 어떻게 사요?', () => '물건을 골라 주문하고, 매점 주인 친구에게 가서 받으면 돼요.', ['물건 보기', 'go', { v: 'store' }]],
       ['코인은 언제 나가요?', () => '주문할 때가 아니라 물건을 받을 때 나가요. 받기 전에는 주문을 취소할 수 있어요.'],
       ['매점 주인은 무슨 일을 해요?', S => S.shop ? '바로 여러분 일이에요! 계산대에서 주문을 보고, 물건을 준 다음 물건 줬어요를 눌러요.' : '주문을 받고 물건을 내주는 직업이에요. 직업은 선생님이 정해 줘요.']] },
+    gift: { name: '총총', job: '선물 가게 직원', at: 'gift', look: { z: 3, c: 0, o: 2, h: 11, l: 1 }, hi: S => { const b = S.town_.filter(x => x.bday && x.no !== S.me.no); return S.me.bday ? '생일 축하해요! 선물 상자를 열어 볼까요?' : b.length ? `지금 ${b.map(x => x.name || '새 친구').join(', ')} 친구의 생일을 축하하고 있어요!` : '여기는 선물 가게예요. 지금은 생일인 친구가 없어요.'; }, ask: [
+      ['선물은 어떻게 해요?', S => `생일인 친구에게 ${n(S.giftMax)} 코인까지 선물할 수 있어요. 한 친구에게 한 번이에요. 비싼 선물보다 마음이 중요해요.`, ['선물 가게 열기', 'go', { v: 'gift' }]],
+      ['코인을 선물해도 돼요?', () => '코인은 선물할 수 없어요. 대신 꾸미기 물건을 골라 카드와 함께 보내요.'],
+      ['내 생일에는요?', () => '선생님이 생일 축하를 열어 주면 우리 반이 케이크와 축하금을 줘요. 친구들이 보낸 선물은 나와 선생님만 볼 수 있어요.', ['선물 상자 보기', 'go', { v: 'gift' }]]] },
     playground: { name: '끼끼', job: '놀이터 지킴이', at: 'playground', look: { z: 8, c: 2, o: 1, h: 11 }, hi: () => '여기는 놀이터예요. 미끄럼틀, 그네, 시소가 있어요!', ask: [
       ['몸짓은 어떻게 해요?', () => '화면 오른쪽 몸짓 단추를 누르면 인사, 춤, 앉기를 할 수 있어요. 여기에서는 신나게 놀기도 할 수 있어요.', ['신나게 놀기', 'pose', { p: 'spin' }]],
       ['친구를 만나려면요?', () => '마을 지도에서 친구 집을 찾아가요. 친구가 접속해 있으면 똑똑 두드리고, 문을 열어 주면 집 안에 들어갈 수 있어요.', ['마을 지도 보기', 'go', { v: 'town' }]]] },
@@ -53,7 +58,7 @@ const Guide = (() => {
   /* 지금 마을에 나와 있는 주민과 서 있는 곳. 시설을 지어야 그곳 주민이 이사 온다 */
   function list(S) {
     const g = goal(S), out = [];
-    for (const id in WHO) { const w = WHO[id]; if (id === 'chief') out.push({ id, place: 'fountain', dx: -2.7 }); else if (id === 'build') out.push(g ? { id, place: g.id, dx: 2.5 } : { id, place: 'fountain', dx: 2.7 }); else if (w.at === 'vault' || w.at === 'shop' || on(S, w.at)) out.push({ id, place: w.at, dx: w.at === 'track' ? -4.4 : -2.5 }); }
+    for (const id in WHO) { const w = WHO[id]; if (id === 'chief') out.push({ id, place: 'fountain', dx: -2.7 }); else if (id === 'build') out.push(g ? { id, place: g.id, dx: 2.5 } : { id, place: 'fountain', dx: 2.7 }); else if (['vault', 'shop', 'gift'].includes(w.at) || on(S, w.at)) out.push({ id, place: w.at, dx: w.at === 'track' ? -4.4 : -2.5 }); }
     return out.map(o => ({ ...o, look: WHO[o.id].look, label: `${WHO[o.id].job} ${WHO[o.id].name}` }));
   }
   const at = (S, p) => list(S).filter(o => o.place === p).map(o => o.id);

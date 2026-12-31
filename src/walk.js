@@ -3,13 +3,13 @@ const Walk = (() => {
   const Q = .5; // 한 칸 크기
   /* 시설이 막는 자리: [왼쪽, 오른쪽, 뒤, 앞] (시설 가운데 기준) */
   const BLOCK = {
-    vault: [[-2.6, 2.6, -1.9, 2.2]], shop: [[-2, 2, -1.5, 2]], fountain: [[-2.3, 2.3, -1.4, 1.4], [-1.4, 1.4, -2.3, 2.3], [-1.9, 1.9, -1.9, 1.9]],
+    vault: [[-2.6, 2.6, -1.9, 2.2]], shop: [[-2, 2, -1.5, 2]], gift: [[-2, 2, -1.6, 1.8]], fountain: [[-2.3, 2.3, -1.4, 1.4], [-1.4, 1.4, -2.3, 2.3], [-1.9, 1.9, -1.9, 1.9]],
     playground: [[-2.9, 1.4, -.9, .9], [.5, 3, -2, -.6], [.3, 2.5, 1.1, 1.7]], track: [[-5.4, 5.4, -7.1, -4.6], [5.5, 5.9, -.8, .8], [-5.9, -5.5, -.8, .8]],
     arcade: [[-3, 3, -2.7, 2.6]], quiz: [[-3, 3, -2.3, -1.4], [-2.2, 2.2, .1, .9]], pond: [[-3.4, 3.4, -1.6, 1.6], [-2.4, 2.4, -2.2, 2.2]],
     camp: [[-3, -.6, -2, .5], [.6, 3, -2, .5], [-.5, .5, .4, 1.4]], library: [[-2.3, 2.3, -1.8, 2.1]], wheel: [[-2.6, 2.6, -1.6, 1.6]]
   };
   /* 시설 앞에 서는 자리까지의 거리 */
-  const FRONT = { vault: 3.2, shop: 3, fountain: 3.2, playground: 3.2, track: 5.1, arcade: 3.6, quiz: 3.8, pond: 3.2, camp: 3, library: 3.1, wheel: 2.6 };
+  const FRONT = { vault: 3.2, shop: 3, gift: 3, fountain: 3.2, playground: 3.2, track: 5.1, arcade: 3.6, quiz: 3.8, pond: 3.2, camp: 3, library: 3.1, wheel: 2.6 };
 
   /* 막힌 칸 지도(wall)만 있으면 되는 길 찾기. 마을과 집 안이 함께 씀 */
   function grid(W, H, Q, wall) {
@@ -54,7 +54,7 @@ const Walk = (() => {
       box(x - 1.9, x + 1.9, z - 2.4, z + .6);
       if (fences[n]) { box(x - 2.95, x + 2.95, z - 2.75, z - 2.25); box(x - 2.95, x - 2.45, z - 2.5, z + 2.5); box(x + 2.45, x + 2.95, z - 2.5, z + 2.5); box(x - 2.95, x - .8, z + 2.25, z + 2.75); box(x + .8, x + 2.95, z + 2.25, z + 2.75); }
     });
-    for (const k in places) if (k === 'vault' || k === 'shop' || built.includes(k)) BLOCK[k].forEach(b => box(places[k].x + b[0], places[k].x + b[1], places[k].z + b[2], places[k].z + b[3]));
+    for (const k in places) if (k === 'vault' || k === 'shop' || k === 'gift' || built.includes(k)) BLOCK[k].forEach(b => box(places[k].x + b[0], places[k].x + b[1], places[k].z + b[2], places[k].z + b[3]));
     trees.forEach(([x, z]) => box(x - .45, x + .45, z - .45, z + .45));
 
     return grid(W, H, Q, wall);

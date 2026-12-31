@@ -6,24 +6,25 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.5';
+var VERSION = '1.6';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
-  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명'],
+  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일'],
   '직업': ['id', '이름', '하는일', '권한', '주급', '정원'],
   '미션': ['id', '이름', '보상', '주기'],
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
   '물건': ['id', '이름', '값', '재고'],
   '주문': ['id', '시각', '번호', '물건', '이름', '수량', '금액', '상태', '처리'],
-  '거래': ['id', '시각', '번호', '종류', '금액', '금고', '메모', '처리', '취소', '참조']
+  '거래': ['id', '시각', '번호', '종류', '금액', '금고', '메모', '처리', '취소', '참조'],
+  '선물': ['id', '시각', '받는이', '보낸이', '아이템', '이름', '값', '말', '상태']
 };
-var NUMERIC = { '번호': 1, '지갑': 1, '실패': 1, '잠금': 1, '주급': 1, '정원': 1, '보상': 1, '값': 0, '재고': 1, '수량': 1, '금액': 1, '금고': 1 };
+var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑': 1, '실패': 1, '잠금': 1, '주급': 1, '정원': 1, '보상': 1, '값': 0, '재고': 1, '수량': 1, '금액': 1, '금고': 1 };
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': ''
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -62,8 +63,11 @@ var INSIDE = {
   A: [0, 0, 40, 40, 50, 60, 60, 70],                      // 벽지
   B: [0, 0, 40, 40, 50, 60, 70, 80],                      // 바닥
   C: [0, 250, 600],                                       // 방 크기
-  Q: [0, 0, 0, 0, 60, 30, 50, 60, 40, 80, 90, 80, 150, 70, 15, 40, 30, 40, 30, 35, 90, 70, 100, 120, 130, 110, 90, 60, 80, 30, 40, 50, 20, 25, 30, 25, 30, 35, 40, 60] // 가구
+  Q: [0, 0, 0, 0, 60, 30, 50, 60, 40, 80, 90, 80, 150, 70, 15, 40, 30, 40, 30, 35, 90, 70, 100, 120, 130, 110, 90, 60, 80, 30, 40, 50, 20, 25, 30, 25, 30, 35, 40, 60, 10, 20, 25] // 가구
 };
+/** 선물로만 받을 수 있는 가구 (생일 케이크, 풍선 다발, 선물 더미). 케이크는 생일마다 우리 반이 줌 */
+var GIFT_ONLY = ['Q40', 'Q41', 'Q42'], CAKE = 'Q40', GIFT_MAX = 10;
+var CARDS = ['생일 축하해!', '늘 고마워!', '태어나 줘서 고마워!', '행복한 하루 보내!', '앞으로도 친하게 지내자!'];
 /** 친구에게 줄 수 있는 응원 스티커. 직접 쓰는 글은 없음 */
 var CHEERS = ['집이 멋져요', '반가워요', '고마워요', '오늘도 힘내요', '다음에 같이 놀아요', '참 잘했어요'];
 
@@ -343,6 +347,27 @@ function built_() { return json_(cfg_('건물'), []).filter(function (id) { retu
 function cost_(id) { return Math.round(BUILDINGS[id][1] * (Number(cfg_('건설비')) || 1)); }
 function place_(id) { if (!has_(BUILDINGS, id)) fail_('지을 수 없는 곳이에요.'); return BUILDINGS[id][0]; }
 
+/* ───────── 선물 ───────── */
+
+function gifts_() { return read_('선물'); }
+/** 이전 버전에서 올라온 반에는 '선물' 시트가 없으므로 처음 쓸 때 만듦 */
+function putGift_(to, from, id, name, price, k) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!sheet_('선물')) { var sh = ss.insertSheet('선물'); sh.getRange(1, 1, 1, SCHEMA['선물'].length).setValues([SCHEMA['선물']]).setFontWeight('bold').setBackground('#D6ECFF'); sh.setFrozenRows(1); }
+  append_('선물', [{ id: id_('G'), '시각': stamp_(), '받는이': to, '보낸이': from, '아이템': id, '이름': name, '값': price, '말': k, '상태': '새것' }]);
+}
+function price_(id) { var t = WEAR[id.charAt(0)] || HOUSE[id.charAt(0)] || INSIDE[id.charAt(0)]; return t ? t[Number(id.slice(1))] : undefined; }
+/** 지금 축하하는 중이면 {f 시작, u 끝} */
+function bday_(s) { var b = json_(s['생일'], {}); return b.u && b.u >= day_() ? b : null; }
+function bdayKid_(no, me) { var s = find_(read_('학생'), '번호', no); if (!s || !bday_(s)) fail_('지금은 생일을 축하하는 기간이 아니에요.'); if (no === me) fail_('내 선물은 친구들이 준비해 줄 거예요!'); return s; }
+function giftIds_(s) {
+  var max = Number(cfg_('선물한도')), own = json_(s['보유'], []), wait = gifts_().filter(function (g) { return g['받는이'] === s['번호'] && g['상태'] === '새것'; }).map(function (g) { return g['아이템']; }), out = [];
+  [WEAR, HOUSE, INSIDE].forEach(function (t) { Object.keys(t).forEach(function (k) { t[k].forEach(function (p, i) { var id = k + i; if (p > 0 && p <= max && id !== CAKE && own.indexOf(id) < 0 && wait.indexOf(id) < 0) out.push(id); }); }); });
+  return out;
+}
+/** 지난 축하 기간은 지우고, 올해 축하했다는 표시만 남김 */
+function tidyBday_() { read_('학생').forEach(function (s) { var b = json_(s['생일'], {}); if (b.u && b.u < day_()) { s['생일'] = JSON.stringify({ y: b.y }); write_('학생', s); } }); }
+
 function by_(who) { return who.role === 'teacher' ? '선생님' : tag_(who.no); }
 
 /* ───────── 누구나: 로그인 ───────── */
@@ -442,6 +467,7 @@ var STUDENT_ = {
     want.forEach(function (w) {
       var n = Number(w[1]), price = INSIDE[w[0]][n], id = w[0] + n;
       if (Math.floor(n) !== n || price === undefined) fail_('고를 수 없는 모습이에요.');
+      if (GIFT_ONLY.indexOf(id) >= 0 && own.indexOf(id) < 0) fail_('선물로만 받을 수 있는 가구예요.');
       if (price > 0 && own.indexOf(id) < 0) { list.push({ no: who.no, amt: -price, type: '집 안 꾸미기', memo: String(names[id] || '가구').replace(/[<>=]/g, '').slice(0, 12), ref: id }); own.push(id); }
     });
     move_(list, by_(who));
@@ -449,6 +475,27 @@ var STUDENT_ = {
     s['방'] = JSON.stringify({ A: Number(d.A), B: Number(d.B), C: Number(d.C), i: items }); s['보유'] = JSON.stringify(own);
     write_('학생', s);
     return { msg: '집 안이 새로워졌어요!' };
+  },
+
+  gift: function (d, who) {
+    var s = bdayKid_(Number(d.no), who.no), id = String(d.id), k = int_(d.k, 0, CARDS.length - 1, '카드'), from = bday_(s).f, all = gifts_().filter(function (g) { return g['받는이'] === s['번호'] && g['시각'].slice(0, 10) >= from; });
+    if (all.some(function (g) { return g['보낸이'] === who.no; })) fail_('이 친구에게는 이미 선물했어요. 마음이 잘 전해질 거예요!');
+    if (all.filter(function (g) { return g['보낸이']; }).length >= GIFT_MAX) fail_('선물 상자가 가득 찼어요. 대신 응원 스티커를 보내 보세요.');
+    if (giftIds_(s).indexOf(id) < 0) fail_('이미 가지고 있거나 다른 친구가 고른 선물이에요. 다른 것을 골라 주세요.');
+    var price = price_(id), name = String(d.name || '선물').replace(/[<>=]/g, '').slice(0, 12);
+    move_([{ no: who.no, amt: -price, type: '선물', memo: name, ref: id }], by_(who));
+    putGift_(s['번호'], who.no, id, name, price, k);
+    return { msg: '선물을 예쁘게 포장해서 보냈어요!' };
+  },
+  /** 선물 열기: 그사이 스스로 산 물건이면 값만큼 코인으로 바꿔 받음 */
+  openGift: function (d, who) {
+    var g = find_(gifts_(), 'id', d.id);
+    if (!g || g['받는이'] !== who.no || g['상태'] !== '새것') fail_('열 수 없는 선물이에요.');
+    var s = find_(read_('학생'), '번호', who.no), own = json_(s['보유'], []), dup = own.indexOf(g['아이템']) >= 0;
+    if (dup) move_([{ no: who.no, amt: Number(g['값']), type: '선물 바꿈', memo: g['이름'], ref: g.id }], by_(who));
+    else { own.push(g['아이템']); s['보유'] = JSON.stringify(own); write_('학생', s); }
+    g['상태'] = '열음'; write_('선물', g);
+    return { msg: dup ? '이미 가지고 있어서 ' + g['값'] + ' 코인으로 받았어요!' : '선물을 열었어요!', extra: { item: g['아이템'], dup: dup } };
   },
 
   /** 용돈 기입장 전체 (인쇄용) */
@@ -477,6 +524,11 @@ function cacheAll_(keys, life) {
 function cachePut_(key, val, life) { CacheService.getScriptCache().put(key, now_().getTime() + ':' + val, Math.ceil(life / 1000)); }
 
 var DOOR_ = {
+  /** 생일인 친구에게 줄 수 있는 선물: 한도 안에서, 아직 없는 것만 */
+  giftList: function (d, who) {
+    var s = bdayKid_(Number(d.no), who.no);
+    return { ok: true, extra: { no: s['번호'], ids: giftIds_(s), sent: gifts_().some(function (g) { return g['받는이'] === s['번호'] && g['보낸이'] === who.no && g['시각'].slice(0, 10) >= bday_(s).f; }) } };
+  },
   knock: function (d, who) {
     var no = Number(d.no), students = read_('학생'), s = find_(students, '번호', no);
     if (!s || no === who.no) fail_('갈 수 없는 집이에요.');
@@ -678,6 +730,21 @@ var TEACHER_ = {
     return { msg: d.ok ? '별명 ' + k + '개를 확인했어요.' : '별명을 다시 정하게 했어요.' };
   },
 
+  /** 생일 축하 열기: 생일 날짜는 적지 않고, 축하하는 기간만 잠깐 기억했다가 지움 */
+  bday: function (d) {
+    var nos = (d.nos || []).map(Number), days = int_(d.days, 1, 7, '날수'), cash = Number(cfg_('생일축하금')), until = day_(new Date(now_().getTime() + (days - 1) * 86400000)), year = String(cfg_('학년도')), list = read_('학생').filter(function (s) { return nos.indexOf(s['번호']) >= 0; });
+    if (!list.length) fail_('학생을 골라 주세요.');
+    var first = list.filter(function (s) { return String(json_(s['생일'], {}).y) !== year; });
+    if (cash) move_(first.map(function (s) { return { no: s['번호'], amt: cash, type: '생일 축하', memo: '우리 반이 주는 축하금' }; }), '선생님');
+    read_('학생').filter(function (s) { return nos.indexOf(s['번호']) >= 0; }).forEach(function (s) {
+      var isFirst = String(json_(s['생일'], {}).y) !== year;
+      s['생일'] = JSON.stringify({ y: year, f: day_(), u: until }); write_('학생', s);
+      if (isFirst && json_(s['보유'], []).indexOf(CAKE) < 0) putGift_(s['번호'], 0, CAKE, '생일 케이크', 0, 0);
+    });
+    return { msg: list.length + '명의 생일 축하를 시작했어요!' };
+  },
+  bdayEnd: function (d) { var s = find_(read_('학생'), '번호', Number(d.no)); if (s) { s['생일'] = JSON.stringify({ y: json_(s['생일'], {}).y || '' }); write_('학생', s); } return { msg: '생일 축하를 마쳤어요.' }; },
+
   grant: function (d) {
     var amt = int_(d.amount, -100000, 100000, '코인'), memo = text_(d.memo, 20, '까닭');
     if (!amt) fail_('0이 아닌 숫자를 적어 주세요.');
@@ -787,7 +854,7 @@ var TEACHER_ = {
   },
 
   settings: function (d) {
-    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1 };
+    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
     Object.keys(v).forEach(function (k) { setCfg_(k, v[k]); });
     return { msg: '저장했어요.' };
   },
@@ -881,9 +948,9 @@ function payday_() {
 }
 
 function reset_() {
-  ['학생', '확인', '주문', '거래'].forEach(function (name) {
+  ['학생', '확인', '주문', '거래', '선물'].forEach(function (name) {
     var sh = sheet_(name);
-    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEMA[name].length).clearContent();
+    if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEMA[name].length).clearContent();
   });
   setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
   issue_(Number(cfg_('시작금고')), '시작 코인');
@@ -921,7 +988,7 @@ function auto_(e, job) {
 function autoPayday(e) { auto_(e, function () { if (cfg_('마지막주급') !== 'W' + monday_()) payday_(); }); }
 
 /** 매일 새벽 1시쯤: 학년도가 바뀌었으면(3월 1일) 학생 기록을 비움 */
-function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); }); }
+function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); }); }
 
 /* ───────── 화면에 보낼 내용 ───────── */
 
@@ -961,7 +1028,7 @@ function state_(who) {
 
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
-  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, today: day_() };
+  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
   out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
@@ -969,13 +1036,15 @@ function state_(who) {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
     out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
     out.need = Number(cfg_('확인횟수'));
+    out.me.bday = !!bday_(s);
+    out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
     out.tasks = tasks_(who.no);
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
     var on = online_(students);
-    out.town_ = students.map(function (x) { return { on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
+    out.town_ = students.map(function (x) { return { bday: !!bday_(x), on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
     if (j && j['권한'] === 'shop') out.shop = shop_(orders, names, students);
     return out;
   }
@@ -985,14 +1054,15 @@ function state_(who) {
   out.wallets = students.reduce(function (a, s) { return a + s['지갑']; }, 0);
   out.week = { in: 0, out: 0 };
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
-  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
+  var got = {}; gifts_().forEach(function (g) { if (g['보낸이']) got[g['받는이']] = (got[g['받는이']] || 0) + 1; });
+  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
   out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], seats: j['정원'], used: count[j.id] || 0 }; });
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);
   out.checks = read_('확인').filter(function (c) { return c['상태'] === '대기'; }).map(function (c) { return { id: c.id, day: c['날짜'].slice(1), no: c['번호'], name: names[c['번호']] || '', kind: c['종류'], what: c['이름'], pay: c['종류'] === 'mission' ? c['보상'] : 0 }; });
   out.shop = shop_(orders, names, students);
   out.tx = tx.slice(-200).reverse().map(function (t) { return txOut_(t, names); });
-  out.settings = { basic: Number(cfg_('기본소득')), need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1) };
+  out.settings = { basic: Number(cfg_('기본소득')), need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1), gift: Number(cfg_('선물한도')), cash: Number(cfg_('생일축하금')) };
   out.paid = cfg_('마지막주급') === 'W' + week;
   out.payNow = plan.list.reduce(function (a, x) { return a + x.amt; }, 0);
   out.payFull = plan.full;

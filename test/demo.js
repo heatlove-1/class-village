@@ -24,15 +24,16 @@
     var set = function (no, room, own) { var s = find_(read_('학생'), '번호', no); s['방'] = JSON.stringify(room); s['보유'] = JSON.stringify(json_(s['보유'], []).concat(own)); write_('학생', s); };
     set(1, { A: 2, B: 3, C: 0, i: [[0, -5, -3, 0], [4, 3, -4, 0], [30, 2, 0, 0], [17, 6, 1, 3], [14, -2, -5, 0], [38, 1, 4, 0], [16, 7, -5, 0]] }, ['A2', 'B3', 'Q4', 'Q30', 'Q17', 'Q14', 'Q38', 'Q16']);
     [3, 5, 8, 9, 11, 13, 14, 15, 17, 19].forEach(function (no, i) { var s = find_(read_('학생'), '번호', no), o = json_(s['집'], {}); o.S = 8 + i % 8; o.N = i % 5; o.D = i % 7; s['집'] = JSON.stringify(o); write_('학생', s); });
+    T('bday', { nos: [12], days: 3 }); T('bday', { nos: [7], days: 1 }); as('kid1', 'gift', { no: 7, id: 'Q41', name: '풍선 다발', k: 0 }); T('bdayEnd', { no: 7 });
     as('kid3', 'cheer', { no: 7, k: 0 }); as('kid12', 'cheer', { no: 7, k: 3 });
   })();
   FAKE.user = 'kid7';
-  var chain = function (o) { return { withSuccessHandler: function (f) { o.s = f; return chain(o); }, withFailureHandler: function (f) { o.f = f; return chain(o); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
+  var chain = function (o) { return { withSuccessHandler: function (f) { return chain({ s: f, f: o.f }); }, withFailureHandler: function (f) { return chain({ s: o.s, f: f }); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
   setInterval(function () { var u = FAKE.user; for (var k in FAKE.cache) { var m = /^KN(\d+)\.(\d+)$/.exec(k); if (m && 'kid' + m[1] !== u && Date.now() - parseInt(FAKE.cache[k]) > 2500) { FAKE.user = 'kid' + m[1]; api('answer', { no: Number(m[2]), ok: true }, '', false, ''); FAKE.user = u; FAKE.cache['ON' + m[1]] = String(Date.now() + 1e9); } } }, 1000);
   FAKE.come = function () { var u = FAKE.user; FAKE.user = 'kid3'; api('knock', { no: 7 }, '', false, ''); FAKE.user = u; FAKE.cache.ON3 = String(Date.now() + 1e9); }; setTimeout(function () { if (FAKE.user === 'kid7') FAKE.come(); }, 45000);
   window.google = { script: { run: chain({}) } };
   var paint = function () { document.querySelectorAll('.demo button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === FAKE.user || (b.dataset.u === 'new' && FAKE.user === 'kid23'))); }); };
-  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; ui.inn = ui.wait = null; ui.guests = []; ui.knocks = []; bellBox(); S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });
+  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; ui.inn = ui.wait = null; ui.guests = []; ui.glist = null; ui.knocks = []; bellBox(); S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });
   try { sessionStorage.removeItem('town'); } catch (e) { }
   paint();
   document.addEventListener('DOMContentLoaded', function () {
