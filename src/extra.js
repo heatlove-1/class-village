@@ -86,7 +86,7 @@ const CHX = (() => {
     if (o.f) face(U.head, o.f);
     if (o.l) hand(hip.children[2], o.l, CH.COLORS[o.c]);
     if (o.k) { const f = floor(o.k); g.add(f); U.floor = f; }
-    let P = null; if (o.p) { P = pet(o.p); P.position.set(-.68, P.userData.fly, .22); P.scale.setScalar(.95); P.rotation.y = .25; g.add(P); }
+    let P = null; if (o.p && !(o.q < 0)) { P = pet(o.p); P.position.set(-.68, P.userData.fly, .22); P.scale.setScalar(.95 * [.62, .8, 1][o.q === undefined ? 2 : o.q]); P.rotation.y = .25; g.add(P); }
     const held = o.l ? hip.children[2].children.find(x => x.userData.up) : null;
     U.tick = (dt, q) => {
       base(dt, q);
@@ -111,7 +111,8 @@ const CHX = (() => {
     o: { n: '옷', list: CH.OUT, v: 'full' }, h: { n: '모자', list: CH.HAT.concat(HAT), v: 'hat' }, f: { n: '얼굴', list: FACE, v: 'bust' }, l: { n: '손', list: HAND, v: 'hand' },
     b: { n: '등', list: CH.BACK, v: 'back' }, p: { n: '펫', list: PET, v: 'pet' }, k: { n: '발밑', list: FLOOR, v: 'floor' }, a: { n: '효과', list: CH.AURA, v: 'full' }
   };
+  const petPic = n => shot('pet' + n, () => { const g = pet(n); if (g.userData.fly) g.position.y = .2; return g; }, [.4, .5, 1.95], [0, .27, 0]);
   /* 집·시설을 작은 그림으로 */
   function shot(key, build, pos, look = [0, .8, 0]) { if (pics[key]) return pics[key]; cam(); const g = build(); S0.add(g); C0.position.set(...pos); C0.lookAt(...look); R0.render(S0, C0); S0.remove(g); return pics[key] = R0.domElement.toDataURL('image/webp', .9); }
-  return { make, pic, shot, SLOTS };
+  return { petPic, make, pic, shot, SLOTS };
 })();

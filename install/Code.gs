@@ -6,12 +6,12 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.7';
+var VERSION = '1.8';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
-  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일'],
+  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일', '펫'],
   '직업': ['id', '이름', '하는일', '권한', '주급', '정원'],
   '미션': ['id', '이름', '보상', '주기'],
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
@@ -24,7 +24,7 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -368,6 +368,10 @@ function giftIds_(s) {
 /** 지난 축하 기간은 지우고, 올해 축하했다는 표시만 남김 */
 function tidyBday_() { read_('학생').forEach(function (s) { var b = json_(s['생일'], {}); if (b.u && b.u < day_()) { s['생일'] = JSON.stringify({ y: b.y }); write_('학생', s); } }); }
 
+/** 친구에게 보이는 펫: 확인받은 이름과, 소개했을 때만 소개말 */
+function petCard_(s) { var v = petView_(s); return v ? { k: v.k, s: v.stage, cen: v.cen, on: v.on, name: v.on ? v.name : '', a: v.on ? v.a : 0, b: v.on ? v.b : 0, days: v.on ? v.days : 0 } : null; }
+function petWaits_(s) { var all = pets_(s); return Object.keys(all).map(function (k) { return all[k].nw; }).filter(Boolean).join(', '); }
+
 function by_(who) { return who.role === 'teacher' ? '선생님' : tag_(who.no); }
 
 /* ───────── 누구나: 로그인 ───────── */
@@ -452,8 +456,57 @@ var STUDENT_ = {
     return { msg: '고마워요! 건설 기금에 ' + n + ' 코인이 더해졌어요.' };
   },
 
-  dress: function (d, who) { wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); return { msg: '멋지게 갈아입었어요!' }; },
+  dress: function (d, who) { var b = avatar_(find_(read_('학생'), '번호', who.no)).p; wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); var s = find_(read_('학생'), '번호', who.no), a = avatar_(s).p; if (a !== b) { petSwap_(s, b, a); write_('학생', s); } return { msg: '멋지게 갈아입었어요!' }; },
   house: function (d, who) { wear_(d, who, HOUSE, ROOMS, '집', '집 꾸미기'); return { msg: '우리 집이 새로워졌어요!' }; },
+
+  /** 펫 돌보기: 먹이, 놀기, 씻기는 무료. 간식과 병원은 코인이 듦 */
+  petCare: function (d, who) {
+    var v = myPet_(who), now = petClock_(), k = String(d.k), say = { f: '냠냠! 배가 불러요.', p: '신나게 놀았어요!', w: '보송보송 깨끗해졌어요!' };
+    if (v.cen) fail_('지금은 돌봄 센터에 있어요.');
+    if (k === 'heal') {
+      if (!v.sick) fail_('아픈 곳이 없어요.');
+      move_([{ no: who.no, amt: -PET.heal, type: '펫 병원', memo: '치료' }], by_(who));
+      petSave_(who.no, v.k, function (r) { r.f = r.p = r.w = now; r.j = now; }); return { msg: '치료를 받고 다 나았어요!' };
+    }
+    if (v.sick) fail_('펫이 아파요. 병원에 가거나 돌봄 센터에 맡겨 주세요.');
+    if (/^t[0-9]$/.test(k)) {
+      var t = PET.treat[Number(k.slice(1))]; if (!t) fail_('없는 간식이에요.');
+      if (v.joy) fail_('오늘은 이미 아주 행복해요. 내일 또 사 주세요.');
+      move_([{ no: who.no, amt: -t[1], type: '펫 간식', memo: t[0] }], by_(who)); petSave_(who.no, v.k, function (r) { r.j = now; }); return { msg: t[0] + ' 덕분에 아주 행복해해요!' };
+    }
+    if (!has_(say, k)) fail_('할 수 없는 일이에요.');
+    var before = v.stage;
+    petSave_(who.no, v.k, function (r) { r[k] = now; if (r.d !== now) { r.d = now; r.g++; } });
+    return { msg: myPet_(who).stage > before ? '와! 펫이 쑥 자랐어요!' : say[k] };
+  },
+  petName: function (d, who) { var v = myPet_(who), n = text_(d.name, 8, '이름'); if (!/^[가-힣a-zA-Z0-9 ]+$/.test(n)) fail_('이름에는 한글, 영어, 숫자만 쓸 수 있어요.'); petSave_(who.no, v.k, function (r) { r.nw = n; }); return { msg: n + '! 멋진 이름이에요. 선생님이 확인하면 친구들에게 보여요.' }; },
+  petAuto: function (d, who) {
+    var v = myPet_(who);
+    if (!d.on) { petSave_(who.no, v.k, function (r) { r.auto = 0; }); return { msg: '자동 먹이를 껐어요. 이번 주까지는 저절로 먹어요.' }; }
+    if (v.cen || v.sick) fail_('펫이 건강하게 집에 있을 때 켤 수 있어요.');
+    var s = find_(read_('학생'), '번호', who.no), r = pets_(s)[v.k] || {}, paid = r.u !== undefined && r.u >= petClock_();
+    if (!paid && s['지갑'] < PET.min) fail_('지갑에 ' + PET.min + ' 코인이 있어야 켤 수 있어요. 먹이는 언제나 무료로 직접 줄 수 있어요.');
+    if (paid) petSave_(who.no, v.k, function (q) { q.auto = monday_(); }); else petPay_(who.no, v.k, by_(who));
+    return { msg: '자동 먹이를 켰어요!' };
+  },
+  /** 돌봄 센터: 무료. 아픈 펫은 하루 지나야 데려올 수 있음 */
+  petCenter: function (d, who) {
+    var v = myPet_(who), now = petClock_();
+    if (d.go) { if (v.cen) fail_('이미 돌봄 센터에 있어요.'); petSave_(who.no, v.k, function (r) { r.cen = now; r.ill = v.sick ? 1 : 0; }); return { msg: '돌봄 센터에 맡겼어요. 언제든 데리러 오세요.' }; }
+    if (!v.cen) fail_('펫은 지금 함께 있어요.');
+    if (!v.ready) fail_('아직 치료하는 중이에요. 다음 평일에 데리러 오세요.');
+    petSave_(who.no, v.k, function (r) { if (r.ill) { r.f = r.p = r.w = now - 1; } else { var n = now - r.cen; petShift_(r, n); } delete r.cen; delete r.ill; });
+    return { msg: '다시 만나서 반가워요!' };
+  },
+  petIntro: function (d, who) { var v = myPet_(who), a = int_(d.a, 0, PET_IS.length - 1, '성격'), b = int_(d.b, 0, PET_LIKE.length - 1, '좋아하는 것'); petSave_(who.no, v.k, function (r) { r.a = a; r.b = b; r.on = d.on ? 1 : 0; }); return { msg: d.on ? '친구들에게 소개했어요!' : '소개를 거두었어요.' }; },
+  /** 친구 펫 쓰다듬기: 소개한 펫만, 하루 한 번 */
+  petPat: function (d, who) {
+    var no = Number(d.no), s = find_(read_('학생'), '번호', no), v = s && petView_(s), day = day_();
+    if (!v || no === who.no || !v.on || v.cen) fail_('쓰다듬을 수 없는 펫이에요.');
+    if ((petRec_(pets_(s), v.k, 0).pat || []).some(function (x) { return x[0] === who.no && x[1] === day; })) fail_('오늘은 이미 쓰다듬었어요. 내일 또 만나요!');
+    petSave_(no, v.k, function (r) { r.pat = (r.pat || []).concat([[who.no, day]]).slice(-8); });
+    return { msg: '쓰담쓰담! 좋아하는 것 같아요.' };
+  },
 
   /** 집 안 꾸미기: 놓은 가구 가운데 아직 없는 것만 삼 */
   room: function (d, who) {
@@ -525,6 +578,47 @@ function cachePut_(key, val, life) { CacheService.getScriptCache().put(key, now_
 
 /** 친구에게 보내는 이모티콘. 직접 쓰는 글은 없고, 시트에도 남기지 않음 */
 var EMOTES = ['안녕!', '좋아!', '하하!', '최고야!', '고마워!', '축하해!', '우아!', '미안해'];
+
+/* ───────── 펫 키우기 ───────── */
+
+/** 펫에 드는 코인. weekly 자동 먹이 한 주, min 자동 먹이를 멈추는 지갑, heal 병원, treat 간식 */
+var PET = { weekly: 5, min: 10, heal: 10, treat: [['간식', 3], ['새 공', 5], ['생크림 케이크', 10]], grow: [5, 15], sick: 5 };
+var PET_LIKE = ['낮잠', '달리기', '맛있는 것', '노래', '숨바꼭질', '구름 보기'], PET_IS = ['활발한', '느긋한', '부끄러움이 많은', '호기심 많은', '용감한', '다정한'];
+
+/** 평일만 세는 날짜 번호. 토요일과 일요일은 금요일과 같음 */
+function weekday_(day) { var n = Math.round(Date.parse(day + 'T00:00:00Z') / 86400000) + 3; return Math.floor(n / 7) * 5 + Math.min(4, n % 7); }
+/** 펫의 시계: 평일에만 가고, 방학 동안 멈춰 둔 날은 뺌 */
+function petClock_() { return weekday_(cfg_('펫쉼') || day_()) - Number(cfg_('펫쉰날')); }
+function pets_(s) { return json_(s['펫'], {}); }
+/** 기록이 없으면 오늘 처음 만난 것으로 봄 */
+function petRec_(all, k, now) { return all[k] || { g: 0, f: now - 1, p: now - 1, w: now, d: -1, a: 0, b: 0, on: 0, pat: [] }; }
+/** 지금 데리고 다니는 펫의 모습. 돌보지 않은 날수로 기분을 정함 */
+function petView_(s, names) {
+  var k = avatar_(s).p; if (!k) return null;
+  var now = petClock_(), r = petRec_(pets_(s), k, now), t = r.cen !== undefined ? r.cen : now, f = Math.max(r.f, r.u === undefined ? -1e9 : Math.min(t, r.u)), away = t - Math.max(f, r.p, r.w);
+  return { k: k, name: r.n || '', wait: r.nw || '', days: r.g, stage: r.g >= PET.grow[1] ? 2 : r.g >= PET.grow[0] ? 1 : 0, cen: r.cen !== undefined, ready: r.cen !== undefined && (!r.ill || now > r.cen),
+    food: t - f, play: t - r.p, wash: t - r.w, sick: away > PET.sick, warn: away === PET.sick, joy: r.j === now, fed: r.f === now, auto: !!r.auto, a: r.a || 0, b: r.b || 0, on: !!r.on, pat: names ? (r.pat || []).slice().reverse().map(function (x) { return names[x[0]] || tag_(x[0]); }) : [] };
+}
+function petSave_(no, k, change) { var s = find_(read_('학생'), '번호', no), all = pets_(s), r = petRec_(all, k, petClock_()); change(r); all[k] = r; s['펫'] = JSON.stringify(all); write_('학생', s); }
+/** 다른 펫으로 바꾸면 쉬는 펫의 시간은 멈춤 */
+function petSwap_(s, before, after) {
+  if (before === after) return; var all = pets_(s), now = petClock_();
+  if (before) { var r = petRec_(all, before, now); r.off = now; all[before] = r; }
+  if (after) { var q = petRec_(all, after, now); if (q.off !== undefined) { petShift_(q, now - q.off); delete q.off; } all[after] = q; }
+  s['펫'] = JSON.stringify(all);
+}
+function petShift_(r, n) { r.f += n; r.p += n; r.w += n; if (r.u !== undefined) r.u += n; if (r.cen !== undefined) r.cen += n; }
+function myPet_(who) { var v = petView_(find_(read_('학생'), '번호', who.no)); if (!v) fail_('함께 다니는 펫이 없어요.'); return v; }
+/** 이번 주 자동 먹이 값을 내고, 이번 주 금요일까지 배부르게 함 */
+function petPay_(no, k, by) { move_([{ no: no, amt: -PET.weekly, type: '펫 먹이', memo: '자동 먹이 한 주' }], by); petSave_(no, k, function (r) { r.auto = monday_(); r.u = weekday_(monday_()) + 4 - Number(cfg_('펫쉰날')); }); }
+/** 날마다 새벽: 새 주가 되면 자동 먹이 값을 냄. 지갑이 적으면 자동 먹이를 멈춤 */
+function petDaily_() {
+  if (cfg_('펫쉼') || Number(Utilities.formatDate(now_(), TZ, 'u')) > 5) return;
+  read_('학생').forEach(function (s) {
+    var k = avatar_(s).p, r = k && pets_(s)[k]; if (!r || !r.auto || r.auto === monday_() || r.cen !== undefined) return;
+    if (s['지갑'] >= PET.min) petPay_(s['번호'], k, '자동'); else petSave_(s['번호'], k, function (q) { q.auto = 0; });
+  });
+}
 
 var DOOR_ = {
   emote: function (d, who) {
@@ -743,6 +837,21 @@ var TEACHER_ = {
     });
     if (!k) fail_('확인할 별명이 없어요.');
     return { msg: d.ok ? '별명 ' + k + '개를 확인했어요.' : '별명을 다시 정하게 했어요.' };
+  },
+
+  petNameOk: function (d) {
+    var nos = (d.nos || []).map(Number), n = 0;
+    read_('학생').forEach(function (s) { if (nos.indexOf(s['번호']) < 0) return; var all = pets_(s), hit = false; Object.keys(all).forEach(function (k) { if (!all[k].nw) return; if (d.ok) all[k].n = all[k].nw; delete all[k].nw; hit = true; }); if (hit) { s['펫'] = JSON.stringify(all); write_('학생', s); n++; } });
+    if (!n) fail_('확인할 이름이 없어요.');
+    return { msg: d.ok ? '펫 이름을 확인했어요.' : '펫 이름을 다시 정하게 했어요.' };
+  },
+  /** 방학: 모든 펫의 시간을 멈추거나 다시 가게 함 */
+  petPause: function (d) {
+    var from = cfg_('펫쉼');
+    if (d.on) { if (from) fail_('이미 멈춰 있어요.'); setCfg_('펫쉼', day_()); return { msg: '펫들의 시간을 멈췄어요. 편히 쉬어도 괜찮아요.' }; }
+    if (!from) fail_('지금은 멈춰 있지 않아요.');
+    setCfg_('펫쉰날', Number(cfg_('펫쉰날')) + weekday_(day_()) - weekday_(from)); setCfg_('펫쉼', '');
+    return { msg: '펫들의 시간이 다시 흘러요.' };
   },
 
   /** 생일 축하 열기: 생일 날짜는 적지 않고, 축하하는 기간만 잠깐 기억했다가 지움 */
@@ -967,7 +1076,7 @@ function reset_() {
     var sh = sheet_(name);
     if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEMA[name].length).clearContent();
   });
-  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
+  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('펫쉼', ''); setCfg_('펫쉰날', 0); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
   issue_(Number(cfg_('시작금고')), '시작 코인');
 }
 
@@ -1003,7 +1112,7 @@ function auto_(e, job) {
 function autoPayday(e) { auto_(e, function () { if (cfg_('마지막주급') !== 'W' + monday_()) payday_(); }); }
 
 /** 매일 새벽 1시쯤: 학년도가 바뀌었으면(3월 1일) 학생 기록을 비움 */
-function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); }); }
+function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); petDaily_(); }); }
 
 /* ───────── 화면에 보낼 내용 ───────── */
 
@@ -1043,7 +1152,7 @@ function state_(who) {
 
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
-  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, emoteList: EMOTES, emoteOn: cfg_('표정') === 'O', cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
+  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, petInfo: { cost: PET, like: PET_LIKE, is: PET_IS, paused: !!cfg_('펫쉼') }, emoteList: EMOTES, emoteOn: cfg_('표정') === 'O', cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
   out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
@@ -1051,7 +1160,7 @@ function state_(who) {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
     out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
     out.need = Number(cfg_('확인횟수'));
-    out.me.bday = !!bday_(s);
+    out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
     out.tasks = tasks_(who.no);
@@ -1059,7 +1168,7 @@ function state_(who) {
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
     var on = online_(students);
-    out.town_ = students.map(function (x) { return { bday: !!bday_(x), on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
+    out.town_ = students.map(function (x) { return { bday: !!bday_(x), pet: petCard_(x), on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
     if (j && j['권한'] === 'shop') out.shop = shop_(orders, names, students);
     return out;
   }
@@ -1070,7 +1179,7 @@ function state_(who) {
   out.week = { in: 0, out: 0 };
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
   var got = {}; gifts_().forEach(function (g) { if (g['보낸이']) got[g['받는이']] = (got[g['받는이']] || 0) + 1; });
-  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
+  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', petWait: petWaits_(s), pet: petCard_(s), gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
   out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], seats: j['정원'], used: count[j.id] || 0 }; });
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);

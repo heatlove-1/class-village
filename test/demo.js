@@ -25,6 +25,8 @@
     set(1, { A: 2, B: 3, C: 0, i: [[0, -5, -3, 0], [4, 3, -4, 0], [30, 2, 0, 0], [17, 6, 1, 3], [14, -2, -5, 0], [38, 1, 4, 0], [16, 7, -5, 0]] }, ['A2', 'B3', 'Q4', 'Q30', 'Q17', 'Q14', 'Q38', 'Q16']);
     [3, 5, 8, 9, 11, 13, 14, 15, 17, 19].forEach(function (no, i) { var s = find_(read_('학생'), '번호', no), o = json_(s['집'], {}); o.S = 8 + i % 8; o.N = i % 5; o.D = i % 7; s['집'] = JSON.stringify(o); write_('학생', s); });
     T('bday', { nos: [12], days: 3 }); T('bday', { nos: [7], days: 1 }); as('kid1', 'gift', { no: 7, id: 'Q41', name: '풍선 다발', k: 0 }); T('bdayEnd', { no: 7 });
+    (function () { var now = petClock_(), put = function (no, k, r) { var s = find_(read_('학생'), '번호', no), all = {}; all[k] = r; s['펫'] = JSON.stringify(all); var a = json_(s['캐릭터'], {}); a.p = k; s['캐릭터'] = JSON.stringify(a); s['보유'] = JSON.stringify(json_(s['보유'], []).concat(['p' + k])); write_('학생', s); };
+      put(7, 2, { g: 4, f: now - 2, p: now - 1, w: now - 1, d: now - 1, a: 1, b: 0, on: 0, n: '초록이', pat: [] }); put(1, 7, { g: 18, f: now, p: now, w: now, d: now, a: 4, b: 1, on: 1, n: '불꽃', pat: [] }); put(3, 1, { g: 7, f: now, p: now, w: now, d: now, a: 3, b: 2, on: 1, n: '콩이', pat: [] }); put(12, 3, { g: 2, f: now, p: now, w: now, d: now, a: 5, b: 4, on: 1, n: '나비', pat: [] }); })();
     as('kid3', 'cheer', { no: 7, k: 0 }); as('kid12', 'cheer', { no: 7, k: 3 });
   })();
   FAKE.user = 'kid7';

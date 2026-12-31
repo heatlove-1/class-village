@@ -60,6 +60,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .doc{line-height:1.7}.page.doc h1{text-align:left;font-size:34px}.doc h2{font:400 25px var(--title);margin:30px 0 8px;color:#14603f}.doc h3{font:400 20px var(--title);margin:18px 0 6px}.doc ol,.doc ul{margin:8px 0;padding-left:26px}.doc li{margin:5px 0}.doc code{background:#eaf4ee;border-radius:6px;padding:1px 6px;font-size:.94em}.doc .sheet td{height:auto}.doc a{color:#1d5fb8;text-decoration:underline}
 .poses{position:absolute;right:18px;bottom:26px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.poses button{border:0;min-width:62px;min-height:46px;border-radius:24px;background:var(--paper);box-shadow:var(--sh);font:400 17px var(--title);padding:4px 14px 6px}.poses .big{min-width:78px;min-height:62px;border-radius:31px;font-size:19px}.poses [aria-pressed=true],.poses [aria-expanded=true]{background:#FFC83D;color:#4A3300}.poses .help{background:#2f62c9;color:#fff}
 .emos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--paper);border-radius:26px;box-shadow:var(--sh);padding:10px}.poses .emos button{box-shadow:none;background:#eef4ef;min-width:68px;border-radius:18px;font-size:14px;padding:5px 4px 7px}.emos span{display:block;font-size:30px;line-height:1.25;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}#got .nearbox{padding-left:16px}#got .big{font-size:42px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.petb{position:relative;padding:2px!important;width:62px;height:62px;border-radius:31px!important}.petb img{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto}.petb em{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:8px;background:var(--coral);box-shadow:0 0 0 3px #fffdf4}
+.petbox{text-align:center;background:radial-gradient(circle at 50% 72%,#fff,#dff3e4 70%);border-radius:26px;padding:10px 16px 10px;margin-bottom:4px}.petbox img{width:142px;height:142px;object-fit:contain;display:block;margin:2px auto;transform-origin:50% 90%;animation:pethop 1.5s ease-in-out infinite}.petbox.s0 img{width:104px;height:104px}.petbox.s1 img{width:122px;height:122px}.petbox b{font:400 21px var(--title)}.petbox .say{display:inline-flex;align-items:center;gap:10px;background:#fffdf4;border-radius:22px;padding:8px 18px;box-shadow:var(--sh);text-align:left}.petbox .say span{font-size:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.petbox .say p{margin:0}.petbox.sick,.petbox.warn{background:radial-gradient(circle at 50% 72%,#fff,#e5e6ee 70%)}.petbox.sick img,.petbox.warn img,.petbox.hungry img,.petbox.bored img,.petbox.rest img{animation:petsad 3.4s ease-in-out infinite}.petbox.sick img{filter:saturate(.45)}.petbox.joy img{animation-duration:.8s}.petbox.cen img{opacity:.45;animation:none}@keyframes pethop{0%,100%{transform:none}30%{transform:translateY(-12px) scale(.97,1.04)}55%{transform:scale(1.05,.95)}}@keyframes petsad{0%,100%{transform:rotate(-3deg) scale(1,.96)}50%{transform:rotate(3deg)}}
+.acts.mid{justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0}.needs{margin:6px 0}.need{display:grid;grid-template-columns:64px 1fr 86px;gap:10px;align-items:center;margin:3px 0}.need span{font:400 17px var(--title)}.need small{font-size:15px}.pips{display:flex;gap:5px}.pips i{flex:1;height:16px;border-radius:8px;background:#dfe8e2}.pips .on{background:#1F8357}.pips .low{background:#f08a2c}.pats{text-align:center;background:#ffe9ef;border-radius:18px;padding:8px 14px;margin:8px 0}
 #stick{display:none;position:fixed;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:#fffdf4b8;box-shadow:inset 0 0 0 3px #ffffff,var(--sh);touch-action:none;cursor:grab;z-index:3}#stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#1F8357;box-shadow:0 3px 0 #14603f}.walks #stick{display:block}body:has(.talk) #stick,body:has(dialog[open]) #stick{display:none}
 #pop{position:fixed;left:50%;top:calc(var(--bar,0px) + 92px);transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100vw - 20px);pointer-events:none}#pop .nearbox{pointer-events:auto}#bell{display:flex;flex-direction:column;gap:8px}body:has(#pop .nearbox) .bday{visibility:hidden}#bell .nearbox{box-shadow:0 0 0 4px #FFC83D,var(--sh)}.arr{min-width:46px;padding-left:0;padding-right:0;text-align:center}.held{bottom:136px;left:calc((100vw - 430px)/2)}.cheers{max-height:50vh;overflow:auto;margin-bottom:16px}
 #world[data-m=room],#world[data-m=edit]{background:radial-gradient(circle at 50% 42%,#FFF1DA,#F3CFA4 80%)}
@@ -156,12 +159,12 @@ var FAKE = { user: 'teacher', owner: 'teacher', sheets: {}, props: {}, cache: {}
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.7';
+var VERSION = '1.8';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
-  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일'],
+  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일', '펫'],
   '직업': ['id', '이름', '하는일', '권한', '주급', '정원'],
   '미션': ['id', '이름', '보상', '주기'],
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
@@ -174,7 +177,7 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -518,6 +521,10 @@ function giftIds_(s) {
 /** 지난 축하 기간은 지우고, 올해 축하했다는 표시만 남김 */
 function tidyBday_() { read_('학생').forEach(function (s) { var b = json_(s['생일'], {}); if (b.u && b.u < day_()) { s['생일'] = JSON.stringify({ y: b.y }); write_('학생', s); } }); }
 
+/** 친구에게 보이는 펫: 확인받은 이름과, 소개했을 때만 소개말 */
+function petCard_(s) { var v = petView_(s); return v ? { k: v.k, s: v.stage, cen: v.cen, on: v.on, name: v.on ? v.name : '', a: v.on ? v.a : 0, b: v.on ? v.b : 0, days: v.on ? v.days : 0 } : null; }
+function petWaits_(s) { var all = pets_(s); return Object.keys(all).map(function (k) { return all[k].nw; }).filter(Boolean).join(', '); }
+
 function by_(who) { return who.role === 'teacher' ? '선생님' : tag_(who.no); }
 
 /* ───────── 누구나: 로그인 ───────── */
@@ -602,8 +609,57 @@ var STUDENT_ = {
     return { msg: '고마워요! 건설 기금에 ' + n + ' 코인이 더해졌어요.' };
   },
 
-  dress: function (d, who) { wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); return { msg: '멋지게 갈아입었어요!' }; },
+  dress: function (d, who) { var b = avatar_(find_(read_('학생'), '번호', who.no)).p; wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); var s = find_(read_('학생'), '번호', who.no), a = avatar_(s).p; if (a !== b) { petSwap_(s, b, a); write_('학생', s); } return { msg: '멋지게 갈아입었어요!' }; },
   house: function (d, who) { wear_(d, who, HOUSE, ROOMS, '집', '집 꾸미기'); return { msg: '우리 집이 새로워졌어요!' }; },
+
+  /** 펫 돌보기: 먹이, 놀기, 씻기는 무료. 간식과 병원은 코인이 듦 */
+  petCare: function (d, who) {
+    var v = myPet_(who), now = petClock_(), k = String(d.k), say = { f: '냠냠! 배가 불러요.', p: '신나게 놀았어요!', w: '보송보송 깨끗해졌어요!' };
+    if (v.cen) fail_('지금은 돌봄 센터에 있어요.');
+    if (k === 'heal') {
+      if (!v.sick) fail_('아픈 곳이 없어요.');
+      move_([{ no: who.no, amt: -PET.heal, type: '펫 병원', memo: '치료' }], by_(who));
+      petSave_(who.no, v.k, function (r) { r.f = r.p = r.w = now; r.j = now; }); return { msg: '치료를 받고 다 나았어요!' };
+    }
+    if (v.sick) fail_('펫이 아파요. 병원에 가거나 돌봄 센터에 맡겨 주세요.');
+    if (/^t[0-9]$/.test(k)) {
+      var t = PET.treat[Number(k.slice(1))]; if (!t) fail_('없는 간식이에요.');
+      if (v.joy) fail_('오늘은 이미 아주 행복해요. 내일 또 사 주세요.');
+      move_([{ no: who.no, amt: -t[1], type: '펫 간식', memo: t[0] }], by_(who)); petSave_(who.no, v.k, function (r) { r.j = now; }); return { msg: t[0] + ' 덕분에 아주 행복해해요!' };
+    }
+    if (!has_(say, k)) fail_('할 수 없는 일이에요.');
+    var before = v.stage;
+    petSave_(who.no, v.k, function (r) { r[k] = now; if (r.d !== now) { r.d = now; r.g++; } });
+    return { msg: myPet_(who).stage > before ? '와! 펫이 쑥 자랐어요!' : say[k] };
+  },
+  petName: function (d, who) { var v = myPet_(who), n = text_(d.name, 8, '이름'); if (!/^[가-힣a-zA-Z0-9 ]+$/.test(n)) fail_('이름에는 한글, 영어, 숫자만 쓸 수 있어요.'); petSave_(who.no, v.k, function (r) { r.nw = n; }); return { msg: n + '! 멋진 이름이에요. 선생님이 확인하면 친구들에게 보여요.' }; },
+  petAuto: function (d, who) {
+    var v = myPet_(who);
+    if (!d.on) { petSave_(who.no, v.k, function (r) { r.auto = 0; }); return { msg: '자동 먹이를 껐어요. 이번 주까지는 저절로 먹어요.' }; }
+    if (v.cen || v.sick) fail_('펫이 건강하게 집에 있을 때 켤 수 있어요.');
+    var s = find_(read_('학생'), '번호', who.no), r = pets_(s)[v.k] || {}, paid = r.u !== undefined && r.u >= petClock_();
+    if (!paid && s['지갑'] < PET.min) fail_('지갑에 ' + PET.min + ' 코인이 있어야 켤 수 있어요. 먹이는 언제나 무료로 직접 줄 수 있어요.');
+    if (paid) petSave_(who.no, v.k, function (q) { q.auto = monday_(); }); else petPay_(who.no, v.k, by_(who));
+    return { msg: '자동 먹이를 켰어요!' };
+  },
+  /** 돌봄 센터: 무료. 아픈 펫은 하루 지나야 데려올 수 있음 */
+  petCenter: function (d, who) {
+    var v = myPet_(who), now = petClock_();
+    if (d.go) { if (v.cen) fail_('이미 돌봄 센터에 있어요.'); petSave_(who.no, v.k, function (r) { r.cen = now; r.ill = v.sick ? 1 : 0; }); return { msg: '돌봄 센터에 맡겼어요. 언제든 데리러 오세요.' }; }
+    if (!v.cen) fail_('펫은 지금 함께 있어요.');
+    if (!v.ready) fail_('아직 치료하는 중이에요. 다음 평일에 데리러 오세요.');
+    petSave_(who.no, v.k, function (r) { if (r.ill) { r.f = r.p = r.w = now - 1; } else { var n = now - r.cen; petShift_(r, n); } delete r.cen; delete r.ill; });
+    return { msg: '다시 만나서 반가워요!' };
+  },
+  petIntro: function (d, who) { var v = myPet_(who), a = int_(d.a, 0, PET_IS.length - 1, '성격'), b = int_(d.b, 0, PET_LIKE.length - 1, '좋아하는 것'); petSave_(who.no, v.k, function (r) { r.a = a; r.b = b; r.on = d.on ? 1 : 0; }); return { msg: d.on ? '친구들에게 소개했어요!' : '소개를 거두었어요.' }; },
+  /** 친구 펫 쓰다듬기: 소개한 펫만, 하루 한 번 */
+  petPat: function (d, who) {
+    var no = Number(d.no), s = find_(read_('학생'), '번호', no), v = s && petView_(s), day = day_();
+    if (!v || no === who.no || !v.on || v.cen) fail_('쓰다듬을 수 없는 펫이에요.');
+    if ((petRec_(pets_(s), v.k, 0).pat || []).some(function (x) { return x[0] === who.no && x[1] === day; })) fail_('오늘은 이미 쓰다듬었어요. 내일 또 만나요!');
+    petSave_(no, v.k, function (r) { r.pat = (r.pat || []).concat([[who.no, day]]).slice(-8); });
+    return { msg: '쓰담쓰담! 좋아하는 것 같아요.' };
+  },
 
   /** 집 안 꾸미기: 놓은 가구 가운데 아직 없는 것만 삼 */
   room: function (d, who) {
@@ -675,6 +731,47 @@ function cachePut_(key, val, life) { CacheService.getScriptCache().put(key, now_
 
 /** 친구에게 보내는 이모티콘. 직접 쓰는 글은 없고, 시트에도 남기지 않음 */
 var EMOTES = ['안녕!', '좋아!', '하하!', '최고야!', '고마워!', '축하해!', '우아!', '미안해'];
+
+/* ───────── 펫 키우기 ───────── */
+
+/** 펫에 드는 코인. weekly 자동 먹이 한 주, min 자동 먹이를 멈추는 지갑, heal 병원, treat 간식 */
+var PET = { weekly: 5, min: 10, heal: 10, treat: [['간식', 3], ['새 공', 5], ['생크림 케이크', 10]], grow: [5, 15], sick: 5 };
+var PET_LIKE = ['낮잠', '달리기', '맛있는 것', '노래', '숨바꼭질', '구름 보기'], PET_IS = ['활발한', '느긋한', '부끄러움이 많은', '호기심 많은', '용감한', '다정한'];
+
+/** 평일만 세는 날짜 번호. 토요일과 일요일은 금요일과 같음 */
+function weekday_(day) { var n = Math.round(Date.parse(day + 'T00:00:00Z') / 86400000) + 3; return Math.floor(n / 7) * 5 + Math.min(4, n % 7); }
+/** 펫의 시계: 평일에만 가고, 방학 동안 멈춰 둔 날은 뺌 */
+function petClock_() { return weekday_(cfg_('펫쉼') || day_()) - Number(cfg_('펫쉰날')); }
+function pets_(s) { return json_(s['펫'], {}); }
+/** 기록이 없으면 오늘 처음 만난 것으로 봄 */
+function petRec_(all, k, now) { return all[k] || { g: 0, f: now - 1, p: now - 1, w: now, d: -1, a: 0, b: 0, on: 0, pat: [] }; }
+/** 지금 데리고 다니는 펫의 모습. 돌보지 않은 날수로 기분을 정함 */
+function petView_(s, names) {
+  var k = avatar_(s).p; if (!k) return null;
+  var now = petClock_(), r = petRec_(pets_(s), k, now), t = r.cen !== undefined ? r.cen : now, f = Math.max(r.f, r.u === undefined ? -1e9 : Math.min(t, r.u)), away = t - Math.max(f, r.p, r.w);
+  return { k: k, name: r.n || '', wait: r.nw || '', days: r.g, stage: r.g >= PET.grow[1] ? 2 : r.g >= PET.grow[0] ? 1 : 0, cen: r.cen !== undefined, ready: r.cen !== undefined && (!r.ill || now > r.cen),
+    food: t - f, play: t - r.p, wash: t - r.w, sick: away > PET.sick, warn: away === PET.sick, joy: r.j === now, fed: r.f === now, auto: !!r.auto, a: r.a || 0, b: r.b || 0, on: !!r.on, pat: names ? (r.pat || []).slice().reverse().map(function (x) { return names[x[0]] || tag_(x[0]); }) : [] };
+}
+function petSave_(no, k, change) { var s = find_(read_('학생'), '번호', no), all = pets_(s), r = petRec_(all, k, petClock_()); change(r); all[k] = r; s['펫'] = JSON.stringify(all); write_('학생', s); }
+/** 다른 펫으로 바꾸면 쉬는 펫의 시간은 멈춤 */
+function petSwap_(s, before, after) {
+  if (before === after) return; var all = pets_(s), now = petClock_();
+  if (before) { var r = petRec_(all, before, now); r.off = now; all[before] = r; }
+  if (after) { var q = petRec_(all, after, now); if (q.off !== undefined) { petShift_(q, now - q.off); delete q.off; } all[after] = q; }
+  s['펫'] = JSON.stringify(all);
+}
+function petShift_(r, n) { r.f += n; r.p += n; r.w += n; if (r.u !== undefined) r.u += n; if (r.cen !== undefined) r.cen += n; }
+function myPet_(who) { var v = petView_(find_(read_('학생'), '번호', who.no)); if (!v) fail_('함께 다니는 펫이 없어요.'); return v; }
+/** 이번 주 자동 먹이 값을 내고, 이번 주 금요일까지 배부르게 함 */
+function petPay_(no, k, by) { move_([{ no: no, amt: -PET.weekly, type: '펫 먹이', memo: '자동 먹이 한 주' }], by); petSave_(no, k, function (r) { r.auto = monday_(); r.u = weekday_(monday_()) + 4 - Number(cfg_('펫쉰날')); }); }
+/** 날마다 새벽: 새 주가 되면 자동 먹이 값을 냄. 지갑이 적으면 자동 먹이를 멈춤 */
+function petDaily_() {
+  if (cfg_('펫쉼') || Number(Utilities.formatDate(now_(), TZ, 'u')) > 5) return;
+  read_('학생').forEach(function (s) {
+    var k = avatar_(s).p, r = k && pets_(s)[k]; if (!r || !r.auto || r.auto === monday_() || r.cen !== undefined) return;
+    if (s['지갑'] >= PET.min) petPay_(s['번호'], k, '자동'); else petSave_(s['번호'], k, function (q) { q.auto = 0; });
+  });
+}
 
 var DOOR_ = {
   emote: function (d, who) {
@@ -893,6 +990,21 @@ var TEACHER_ = {
     });
     if (!k) fail_('확인할 별명이 없어요.');
     return { msg: d.ok ? '별명 ' + k + '개를 확인했어요.' : '별명을 다시 정하게 했어요.' };
+  },
+
+  petNameOk: function (d) {
+    var nos = (d.nos || []).map(Number), n = 0;
+    read_('학생').forEach(function (s) { if (nos.indexOf(s['번호']) < 0) return; var all = pets_(s), hit = false; Object.keys(all).forEach(function (k) { if (!all[k].nw) return; if (d.ok) all[k].n = all[k].nw; delete all[k].nw; hit = true; }); if (hit) { s['펫'] = JSON.stringify(all); write_('학생', s); n++; } });
+    if (!n) fail_('확인할 이름이 없어요.');
+    return { msg: d.ok ? '펫 이름을 확인했어요.' : '펫 이름을 다시 정하게 했어요.' };
+  },
+  /** 방학: 모든 펫의 시간을 멈추거나 다시 가게 함 */
+  petPause: function (d) {
+    var from = cfg_('펫쉼');
+    if (d.on) { if (from) fail_('이미 멈춰 있어요.'); setCfg_('펫쉼', day_()); return { msg: '펫들의 시간을 멈췄어요. 편히 쉬어도 괜찮아요.' }; }
+    if (!from) fail_('지금은 멈춰 있지 않아요.');
+    setCfg_('펫쉰날', Number(cfg_('펫쉰날')) + weekday_(day_()) - weekday_(from)); setCfg_('펫쉼', '');
+    return { msg: '펫들의 시간이 다시 흘러요.' };
   },
 
   /** 생일 축하 열기: 생일 날짜는 적지 않고, 축하하는 기간만 잠깐 기억했다가 지움 */
@@ -1117,7 +1229,7 @@ function reset_() {
     var sh = sheet_(name);
     if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEMA[name].length).clearContent();
   });
-  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
+  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('펫쉼', ''); setCfg_('펫쉰날', 0); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
   issue_(Number(cfg_('시작금고')), '시작 코인');
 }
 
@@ -1153,7 +1265,7 @@ function auto_(e, job) {
 function autoPayday(e) { auto_(e, function () { if (cfg_('마지막주급') !== 'W' + monday_()) payday_(); }); }
 
 /** 매일 새벽 1시쯤: 학년도가 바뀌었으면(3월 1일) 학생 기록을 비움 */
-function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); }); }
+function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); petDaily_(); }); }
 
 /* ───────── 화면에 보낼 내용 ───────── */
 
@@ -1193,7 +1305,7 @@ function state_(who) {
 
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
-  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, emoteList: EMOTES, emoteOn: cfg_('표정') === 'O', cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
+  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, petInfo: { cost: PET, like: PET_LIKE, is: PET_IS, paused: !!cfg_('펫쉼') }, emoteList: EMOTES, emoteOn: cfg_('표정') === 'O', cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
   out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
@@ -1201,7 +1313,7 @@ function state_(who) {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
     out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
     out.need = Number(cfg_('확인횟수'));
-    out.me.bday = !!bday_(s);
+    out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
     out.tasks = tasks_(who.no);
@@ -1209,7 +1321,7 @@ function state_(who) {
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
     var on = online_(students);
-    out.town_ = students.map(function (x) { return { bday: !!bday_(x), on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
+    out.town_ = students.map(function (x) { return { bday: !!bday_(x), pet: petCard_(x), on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
     if (j && j['권한'] === 'shop') out.shop = shop_(orders, names, students);
     return out;
   }
@@ -1220,7 +1332,7 @@ function state_(who) {
   out.week = { in: 0, out: 0 };
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
   var got = {}; gifts_().forEach(function (g) { if (g['보낸이']) got[g['받는이']] = (got[g['받는이']] || 0) + 1; });
-  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
+  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', petWait: petWaits_(s), pet: petCard_(s), gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
   out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], seats: j['정원'], used: count[j.id] || 0 }; });
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);
@@ -1277,6 +1389,8 @@ function shop_(orders, names, students) {
     set(1, { A: 2, B: 3, C: 0, i: [[0, -5, -3, 0], [4, 3, -4, 0], [30, 2, 0, 0], [17, 6, 1, 3], [14, -2, -5, 0], [38, 1, 4, 0], [16, 7, -5, 0]] }, ['A2', 'B3', 'Q4', 'Q30', 'Q17', 'Q14', 'Q38', 'Q16']);
     [3, 5, 8, 9, 11, 13, 14, 15, 17, 19].forEach(function (no, i) { var s = find_(read_('학생'), '번호', no), o = json_(s['집'], {}); o.S = 8 + i % 8; o.N = i % 5; o.D = i % 7; s['집'] = JSON.stringify(o); write_('학생', s); });
     T('bday', { nos: [12], days: 3 }); T('bday', { nos: [7], days: 1 }); as('kid1', 'gift', { no: 7, id: 'Q41', name: '풍선 다발', k: 0 }); T('bdayEnd', { no: 7 });
+    (function () { var now = petClock_(), put = function (no, k, r) { var s = find_(read_('학생'), '번호', no), all = {}; all[k] = r; s['펫'] = JSON.stringify(all); var a = json_(s['캐릭터'], {}); a.p = k; s['캐릭터'] = JSON.stringify(a); s['보유'] = JSON.stringify(json_(s['보유'], []).concat(['p' + k])); write_('학생', s); };
+      put(7, 2, { g: 4, f: now - 2, p: now - 1, w: now - 1, d: now - 1, a: 1, b: 0, on: 0, n: '초록이', pat: [] }); put(1, 7, { g: 18, f: now, p: now, w: now, d: now, a: 4, b: 1, on: 1, n: '불꽃', pat: [] }); put(3, 1, { g: 7, f: now, p: now, w: now, d: now, a: 3, b: 2, on: 1, n: '콩이', pat: [] }); put(12, 3, { g: 2, f: now, p: now, w: now, d: now, a: 5, b: 4, on: 1, n: '나비', pat: [] }); })();
     as('kid3', 'cheer', { no: 7, k: 0 }); as('kid12', 'cheer', { no: 7, k: 3 });
   })();
   FAKE.user = 'kid7';
@@ -1586,7 +1700,7 @@ window.CHX = (() => {
     if (o.f) face(U.head, o.f);
     if (o.l) hand(hip.children[2], o.l, CH.COLORS[o.c]);
     if (o.k) { const f = floor(o.k); g.add(f); U.floor = f; }
-    let P = null; if (o.p) { P = pet(o.p); P.position.set(-.68, P.userData.fly, .22); P.scale.setScalar(.95); P.rotation.y = .25; g.add(P); }
+    let P = null; if (o.p && !(o.q < 0)) { P = pet(o.p); P.position.set(-.68, P.userData.fly, .22); P.scale.setScalar(.95 * [.62, .8, 1][o.q === undefined ? 2 : o.q]); P.rotation.y = .25; g.add(P); }
     const held = o.l ? hip.children[2].children.find(x => x.userData.up) : null;
     U.tick = (dt, q) => {
       base(dt, q);
@@ -1611,9 +1725,10 @@ window.CHX = (() => {
     o: { n: '옷', list: CH.OUT, v: 'full' }, h: { n: '모자', list: CH.HAT.concat(HAT), v: 'hat' }, f: { n: '얼굴', list: FACE, v: 'bust' }, l: { n: '손', list: HAND, v: 'hand' },
     b: { n: '등', list: CH.BACK, v: 'back' }, p: { n: '펫', list: PET, v: 'pet' }, k: { n: '발밑', list: FLOOR, v: 'floor' }, a: { n: '효과', list: CH.AURA, v: 'full' }
   };
+  const petPic = n => shot('pet' + n, () => { const g = pet(n); if (g.userData.fly) g.position.y = .2; return g; }, [.4, .5, 1.95], [0, .27, 0]);
   /* 집·시설을 작은 그림으로 */
   function shot(key, build, pos, look = [0, .8, 0]) { if (pics[key]) return pics[key]; cam(); const g = build(); S0.add(g); C0.position.set(...pos); C0.lookAt(...look); R0.render(S0, C0); S0.remove(g); return pics[key] = R0.domElement.toDataURL('image/webp', .9); }
-  return { make, pic, shot, SLOTS };
+  return { petPic, make, pic, shot, SLOTS };
 })();
 
 }catch(e){window.CHX=null}
@@ -1883,6 +1998,7 @@ window.Guide = (() => {
       ['지금 뭐 하면 좋아요?', S => next(S)[0], S => next(S)[1]],
       ['코인은 어떻게 벌어요?', S => S.me.job ? `맡은 일과 미션을 하고 할 일에서 누르면 돼요. ${josa(S.me.job.name, '은', '는')} 한 주에 ${S.need}번 확인받으면 주급 ${n(S.me.job.pay)} 코인을 다 받아요.` : `미션을 하고 할 일에서 누르면 선생님이 확인하고 코인을 줘요. 직업이 없는 동안에는 한 주에 ${n(S.me.basic)} 코인을 받아요.`, ['할 일 보기', 'go', { v: 'tasks' }]],
       ['코인은 어디에 써요?', () => '매점에서 물건을 사고, 내 모습과 우리 집을 꾸미고, 마을에 기부할 수 있어요. 쓴 돈은 용돈 기입장에 적혀요.', ['용돈 기입장 보기', 'go', { v: 'book' }]],
+      ['펫은 어떻게 키워요?', S => `키우고 싶은 사람만 데려와요. 먹이고, 놀아 주고, 씻겨 주면 쑥쑥 자라요. 이름을 지어 주고 친구들에게 소개할 수도 있어요.`, ['펫 보러 가기', 'go', { v: 'pet' }]],
       ['어떻게 돌아다녀요?', () => '땅을 누르면 걸어가요. 왼쪽 아래 조이스틱이나 방향키를 써도 돼요. 빨리 가려면 달리기 단추나 시프트 키, 뛰어오르려면 점프 단추나 스페이스 키를 눌러요.', ['마을 지도 보기', 'go', { v: 'town' }]]] },
     build: { name: '음머', job: '목수', look: { z: 1, c: 3, o: 1, h: 6 }, hi: S => { const p = goal(S); return p ? `다음은 ${josa(p.name, '을', '를')} 지을 차례예요. ${S.fund >= p.cost ? '기금이 다 모였어요. 이제 선생님이 지어 주실 거예요!' : `앞으로 ${n(p.cost - S.fund)} 코인이 더 모이면 돼요.`}` : '마을 짓는 일이라면 나에게 물어봐요.'; }, ask: [
       ['기금은 어떻게 모아요?', () => '매점, 꾸미기, 기부로 학급금고에 코인이 들어올 때마다 건설 기금도 그만큼 쌓여요.', ['기부하기', 'donateOpen']],
@@ -2101,14 +2217,16 @@ window.Village = (() => {
 
   /* ── 이모티콘 말풍선: 머리 위에 잠깐 떴다가 사라짐 ── */
   const FACES = ['👋', '😊', '😂', '👍', '❤️', '🎉', '😮', '🙏'], btex = {}; let bub = [];
-  function bubble(g, k, y) {
-    if (!btex[k]) { const c = document.createElement('canvas'); c.width = 160; c.height = 180; const x = c.getContext('2d'); x.shadowColor = '#1d3b3066'; x.shadowBlur = 10; x.shadowOffsetY = 4; x.fillStyle = '#fffdf4'; x.beginPath(); x.roundRect(14, 10, 132, 122, 46); x.fill(); x.beginPath(); x.moveTo(62, 126); x.lineTo(80, 162); x.lineTo(98, 126); x.closePath(); x.fill(); x.shadowColor = 'transparent'; x.font = '78px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#2B4A3F'; x.fillText(FACES[k], 80, 76); btex[k] = new T.CanvasTexture(c); btex[k].colorSpace = T.SRGBColorSpace; }
+  function bubble(g, k, y, dx = 0, big = 1) {
+    if (!btex[k]) { const c = document.createElement('canvas'); c.width = 160; c.height = 180; const x = c.getContext('2d'); x.shadowColor = '#1d3b3066'; x.shadowBlur = 10; x.shadowOffsetY = 4; x.fillStyle = '#fffdf4'; x.beginPath(); x.roundRect(14, 10, 132, 122, 46); x.fill(); x.beginPath(); x.moveTo(62, 126); x.lineTo(80, 162); x.lineTo(98, 126); x.closePath(); x.fill(); x.shadowColor = 'transparent'; x.font = '78px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#2B4A3F'; x.fillText(k, 80, 76); btex[k] = new T.CanvasTexture(c); btex[k].colorSpace = T.SRGBColorSpace; }
     bub.filter(b => b.g === g).forEach(b => { g.remove(b.s); b.s.material.dispose(); }); bub = bub.filter(b => b.g !== g);
-    const s = new T.Sprite(new T.SpriteMaterial({ map: btex[k], transparent: true, depthWrite: false, depthTest: false, fog: false })); s.renderOrder = 9; s.center.set(.5, 0); s.position.y = y; g.add(s); bub.push({ g, s, t: 0 }); wake(); if (calm.matches) setTimeout(() => { bub.forEach(b => { b.g.remove(b.s); b.s.material.dispose(); }); bub = []; wake(); }, 3200);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: btex[k], transparent: true, depthWrite: false, depthTest: false, fog: false })); s.renderOrder = 9; s.center.set(.5, 0); s.position.set(dx, y, dx ? .22 : 0); g.add(s); bub.push({ g, s, big, t: 0 }); wake(); if (calm.matches) setTimeout(() => { bub.forEach(b => { b.g.remove(b.s); b.s.material.dispose(); }); bub = []; wake(); }, 3200);
   }
-  function bubbles(dt) { bub = bub.filter(b => { b.t += dt; const k = calm.matches ? 1 : Math.min(1, b.t * 5) * (b.t > 3 ? Math.max(0, 1 - (b.t - 3) * 4) : 1) * (1 + Math.sin(Math.min(1, b.t * 3) * PI) * .18); b.s.scale.set(1.1 * k + .001, 1.24 * k + .001, 1); if (b.t < 3.25) return true; b.g.remove(b.s); b.s.material.dispose(); return false; }); }
+  function bubbles(dt) { bub = bub.filter(b => { b.t += dt; const k = calm.matches ? 1 : Math.min(1, b.t * 5) * (b.t > 3 ? Math.max(0, 1 - (b.t - 3) * 4) : 1) * (1 + Math.sin(Math.min(1, b.t * 3) * PI) * .18); b.s.scale.set(1.1 * k * b.big + .001, 1.24 * k * b.big + .001, 1); if (b.t < 3.25) return true; b.g.remove(b.s); b.s.material.dispose(); return false; }); }
   /* no 가 0이면 나 */
-  function emote(no, k) { if (inn()) { const g = window.Room.body(no); if (g) bubble(g, k, 1.9); return; } const p = no && (!D.me || no !== D.me) ? people.find(q => q.no === no) : hero; if (p) bubble(p.g, k, 1.95); }
+  function emote(no, k) { if (inn()) { const g = window.Room.body(no); if (g) bubble(g, FACES[k], 1.9); return; } const p = no && (!D.me || no !== D.me) ? people.find(q => q.no === no) : hero; if (p) bubble(p.g, FACES[k], 1.95); }
+  /* 내 펫의 기분: 펫 머리 위에 작게 */
+  function feel(c, h = .8) { const g = inn() ? window.Room.body(0) : hero && hero.g; if (g && !bub.some(b => b.g === g)) bubble(g, c, h, -.68, .62); }
 
   /* ── 땅 ── */
   const wob = a => 1 + .022 * Math.sin(3 * a + 1) + .018 * Math.sin(5 * a) + .012 * Math.sin(9 * a + 2);
@@ -2351,7 +2469,7 @@ window.Village = (() => {
   const icon = k => k === 'store' ? CHX.shot('i-s', () => { const g = B.place('shop'); g.rotation.y = -.35; return g; }, [0, 4, 13.5], [0, 2.05, 0]) : k === 'town' ? CHX.shot('i-t', () => { const g = B.place('fountain'); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [0, 6, 12.5], [0, 1.3, 0]) : CHX.shot('i-' + k, () => { const g = new T.Group(); ICON[k](g); return g; }, [0, 2.2, 7], [0, k === 'book' ? .6 : 1, 0]);
   const homePic = (h, big) => CHX.shot('hm' + JSON.stringify(h) + (big || ''), () => B.house(h), big ? [3, 5, 15.5] : [4.5, 6.5, 18], [0, big ? 1.9 : 1.6, 0]);
   const placePic = id => CHX.shot('pl-' + id, () => { const g = B.place(id); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [B.PLACES[id].r * 1.4, B.PLACES[id].r * 1.9 + 2, B.PLACES[id].r * 4.9 + 4], [0, B.PLACES[id].top * .4, 0]);
-  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, jump, run: on => { fast = on; }, stick: (x, z) => { stk.x = x; stk.z = z; wake(); }, sign, wake: () => wake(), pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, talk, bye: () => { chat = null; wake(); }, npc: id => { const p = npcs.find(q => q.npc === id); if (!p) return null; const v = p.g.position.clone().setY(1).project(cam), r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, p.g.position.x, p.g.position.z]; }, inset, zoom: k => { zoom(k); }, emote, FACES, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get air() { return mode === 'room' ? window.Room.air : hop.h; }, get stats() { return R.info.render; } };
+  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, jump, run: on => { fast = on; }, stick: (x, z) => { stk.x = x; stk.z = z; wake(); }, sign, wake: () => wake(), pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, talk, bye: () => { chat = null; wake(); }, npc: id => { const p = npcs.find(q => q.npc === id); if (!p) return null; const v = p.g.position.clone().setY(1).project(cam), r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, p.g.position.x, p.g.position.z]; }, inset, zoom: k => { zoom(k); }, emote, feel, FACES, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get air() { return mode === 'room' ? window.Room.air : hop.h; }, get stats() { return R.info.render; } };
 })();
 
 }catch(e){window.Village=null}
@@ -2430,17 +2548,19 @@ function scene(desk, P) {
   V.show(!desk); if (desk) { was = ''; return; }
   const small = innerWidth <= 760, gate = $('.gate'); P && P.classList.contains('wide') ? V.inset(0, 60) : P ? small ? V.inset(0, P.offsetHeight + (ui.view === 'edit' ? 160 : 90)) : V.inset(P.offsetWidth + 18, 40) : gate ? small ? V.inset(0, gate.offsetHeight) : V.inset(gate.offsetWidth + 60, 0) : V.inset(0, ui.view === 'room' ? 210 : small ? 90 : 60);
   const me = S.role === 'student' && S.me.name ? S.me.no : null, list = S.role === 'teacher' && S.installed ? S.students : me ? S.town_ : null;
-  V.set(list ? { students: list, tags: S.tags, me, built: S.built, target: S.target, npcs: window.Guide ? Guide.list(S) : [] } : { students: guests(), me: null, built: ['fountain', 'playground', 'track', 'arcade', 'quiz', 'pond', 'library', 'wheel'], title: 1 });
+  V.set(list ? { students: list.map(x => ({ ...x, avatar: lookOf(x) })), tags: S.tags, me, built: S.built, target: S.target, npcs: window.Guide ? Guide.list(S) : [] } : { students: guests(), me: null, built: ['fountain', 'playground', 'track', 'arcade', 'quiz', 'pond', 'library', 'wheel'], title: 1 });
   const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town', 'visit', 'room', 'edit'].includes(ui.view) ? ui.view : 'walk';
   if (m === 'dress') V.dress(ui.draft); if (m === 'house') V.preview(ui.room); if (m === 'room' || m === 'edit') roomSet(m);
   const key = m + (m === 'room' ? ui.inn.no : '') + (m === 'town' || m === 'visit' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' || m === 'visit' ? ui.spot ?? undefined : undefined); was = key; }
 }
+/* 펫은 자란 만큼 크게, 돌봄 센터에 있으면 안 보이게 */
+const lookOf = x => x.pet ? { ...x.avatar, q: x.pet.cen ? -1 : x.pet.s } : x.avatar;
 /* 집 안에 보이는 것 맞추기 */
 const mine = () => !ui.inn || ui.inn.no === S.me.no;
 function roomSet(m) {
   const own = mine(), r = m === 'edit' ? ui.pack : own ? S.me.room : ui.inn.room; Room.set(r); if (m === 'room') Room.pick(null);
-  const pal = no => { const f = S.town_.find(x => x.no === no); return f && { no, look: f.avatar, name: f.name || cd(no) }; };
-  Room.cast([{ no: S.me.no, look: S.me.avatar, name: S.me.name }, ...(own ? ui.guests.map(pal).filter(Boolean) : [pal(ui.inn.no)].filter(Boolean))], Village.sign); if (ui.inn && !ui.inn.in) { ui.inn.in = 1; Room.enter(); }
+  const pal = no => { const f = S.town_.find(x => x.no === no); return f && { no, look: lookOf(f), name: f.name || cd(no) }; };
+  Room.cast([{ no: S.me.no, look: lookOf(S.town_.find(x => x.no === S.me.no)), name: S.me.name }, ...(own ? ui.guests.map(pal).filter(Boolean) : [pal(ui.inn.no)].filter(Boolean))], Village.sign); if (ui.inn && !ui.inn.in) { ui.inn.in = 1; Room.enter(); }
 }
 function onPick(p) {
   if (S.role === 'guest' || !S.installed) return; const st = S.role === 'student'; if (p.bye) return hush(); if (p.clash) return toast('다른 가구와 겹쳐서 제자리로 돌려놨어요.', true); if (p.npc) { if (st && ui.view === 'home') chatTo(p.npc); return; }
@@ -2461,7 +2581,7 @@ const DO = { fountain: ['춤추기', 'dance'], playground: ['신나게 놀기', 
 function nearBox() {
   if (ui.talk && window.Guide && S.role === 'student' && ui.view === 'home') return talkBox();
   const p = ui.near; if (!p || S.role !== 'student' || ui.view !== 'home') return ''; let name = '', sub = '', b = '';
-  if (p.no) { if (p.no === S.me.no) { name = '우리 집'; b = btn('집 안으로 들어가기', 'inside', {}, 'g') + btn('집 겉모습 꾸미기', 'go', { v: 'house' }); } else { const f = S.town_.find(x => x.no === p.no); if (!f) return ''; name = f.here ? `${h(f.name || cd(f.no))}네 집` : `${cd(f.no)} 친구의 자리`; if (f.here) { b = btn('똑똑, 놀러 왔어', 'visit', { no: p.no }, 'g'); b += btn('응원 스티커', 'cheerOpen', { no: p.no }); sub = f.on ? '지금 접속 중이에요' : '지금은 접속해 있지 않아요'; } else sub = '아직 마을에 오지 않았어요'; } }
+  if (p.no) { if (p.no === S.me.no) { name = '우리 집'; b = btn('집 안으로 들어가기', 'inside', {}, 'g') + btn('집 겉모습 꾸미기', 'go', { v: 'house' }); } else { const f = S.town_.find(x => x.no === p.no); if (!f) return ''; name = f.here ? `${h(f.name || cd(f.no))}네 집` : `${cd(f.no)} 친구의 자리`; if (f.here) { b = btn('똑똑, 놀러 왔어', 'visit', { no: p.no }, 'g'); b += btn('응원 스티커', 'cheerOpen', { no: p.no }) + petBtn(f); sub = f.on ? '지금 접속 중이에요' : '지금은 접속해 있지 않아요'; } else sub = '아직 마을에 오지 않았어요'; } }
   else if (p.place === 'shop') { name = '매점'; b = btn('물건 보기', 'go', { v: 'store' }, 'g') + (S.shop ? btn('계산대 보기', 'go', { v: 'till' }) : ''); }
   else if (p.place === 'gift') { name = '선물 가게'; const w = S.town_.filter(x => x.bday && x.no !== S.me.no); sub = w.length ? `${w.map(x => h(x.name || cd(x.no))).join(', ')} 생일을 축하해요` : ''; b = btn('들어가기', 'go', { v: 'gift' }, 'g'); }
   else if (p.place === 'vault') { name = '학급금고'; sub = `${won(S.treasury)} 코인이 있어요`; b = btn('기부하기', 'donateOpen', {}, 'g'); }
@@ -2470,7 +2590,7 @@ function nearBox() {
   return `<div class="nearbox"><span class="grow"><b>${name}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span>${b}</div>`;
 }
 /* 집 안 화면 아래쪽 */
-const inside = () => { const own = mine(), f = own ? null : S.town_.find(x => x.no === ui.inn.no), g = own ? ui.guests.map(n => S.town_.find(x => x.no === n)).filter(Boolean) : []; return `<div class="near" id="near">${own ? `<div class="nearbox"><span class="grow"><b>우리 집 안</b><span class="sub">${g.length ? `${g.map(x => h(x.name || cd(x.no))).join(', ')} 놀러 왔어요` : ''}</span></span>${btn('가구 놓기', 'edit', {}, 'g')}${btn(`응원 ${S.me.cheers.length}`, 'cheers')}${g.map(x => btn(`${h(x.name || cd(x.no))} 배웅하기`, 'answer', { no: x.no })).join('')}${btn('나가기', 'outside')}</div>` : `<div class="nearbox">${face(f.avatar)}<span class="grow"><b>${h(f.name || cd(f.no))}네 집 안</b></span>${btn('인사하기', 'greet', { no: f.no }, 'g')}${btn('응원 스티커', 'cheerOpen', { no: f.no })}${btn('나가기', 'outside')}</div>`}</div>`; };
+const inside = () => { const own = mine(), f = own ? null : S.town_.find(x => x.no === ui.inn.no), g = own ? ui.guests.map(n => S.town_.find(x => x.no === n)).filter(Boolean) : []; return `<div class="near" id="near">${own ? `<div class="nearbox"><span class="grow"><b>우리 집 안</b><span class="sub">${g.length ? `${g.map(x => h(x.name || cd(x.no))).join(', ')} 놀러 왔어요` : ''}</span></span>${btn('가구 놓기', 'edit', {}, 'g')}${btn(`응원 ${S.me.cheers.length}`, 'cheers')}${g.map(x => btn(`${h(x.name || cd(x.no))} 배웅하기`, 'answer', { no: x.no })).join('')}${btn('나가기', 'outside')}</div>` : `<div class="nearbox">${face(f.avatar)}<span class="grow"><b>${h(f.name || cd(f.no))}네 집 안</b></span>${btn('인사하기', 'greet', { no: f.no }, 'g')}${btn('응원 스티커', 'cheerOpen', { no: f.no })}${petBtn(f)}${btn('나가기', 'outside')}</div>`}</div>`; };
 /* 가구 놓기 */
 const RT = [['Q0', '가구'], ['Q1', '벽 장식'], ['Q2', '깔개'], ['A', '벽지'], ['B', '바닥'], ['C', '방 크기']], LISTS = () => ({ A: Room.PAPER, B: Room.FLOOR, C: Room.SIZE });
 const ownIt = (k, n) => !S.inside[k][n] || S.me.own.includes(k + n);
@@ -2500,14 +2620,14 @@ function student() {
   const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['me', '내 현황', () => Village.icon('me')], ['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '용돈', () => Village.icon('book')]];
   if (S.shop) D.splice(3, 0, ['till', '계산대', () => Village.icon('till'), S.shop.waiting.length]);
   if (['room', 'edit'].includes(ui.view) && !(window.Room && Room.scene && window.Village)) ui.view = 'home';
-  if (!['home', 'visit', 'room', 'edit', 'gift'].includes(ui.view) && !D.some(d => d[0] === ui.view)) ui.view = 'home';
+  if (!['home', 'visit', 'room', 'edit', 'gift', 'pet'].includes(ui.view) && !D.some(d => d[0] === ui.view)) ui.view = 'home';
   return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="me" aria-label="내 현황 보기">${face(m.avatar)}<span><b>${h(m.name)}</b><small>${m.okName ? `${cd(m.no)} · ${m.job ? h(m.job.name) : '직업 찾는 중'}` : '별명을 확인하는 중'}</small></span></button>${goal()}<div class="chip purse" aria-label="내 지갑 ${won(m.wallet)} 코인">${won(m.wallet)}</div></div>`
     + bdayBar() + (ui.view === 'home' && S.tasks.length ? `<section class="note1"><h2>오늘 할 일</h2>${S.tasks.slice(0, 4).map(t => taskRow(t, 1)).join('')}</section>` : '')
-    + (ui.view === 'home' ? `<div class="near" id="near" aria-live="polite">${nearBox()}</div>${poses()}` : { visit, room: () => inside() + poses(), edit, gift: giftShop, me: board, tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
+    + (ui.view === 'home' ? `<div class="near" id="near" aria-live="polite">${nearBox()}</div>${poses()}` : { visit, room: () => inside() + poses(), edit, pet: petHome, gift: giftShop, me: board, tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
     + (ui.view === 'town' ? zoomer() : '')
     + `<nav class="dock" aria-label="메뉴">${D.map(([v, n, p, b]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${ph(p)}${n}${b ? `<em aria-label="${b}개">${b}</em>` : ''}</button>`).join('')}</nav>`;
 }
-const poses = () => `<div class="poses act" role="group" aria-label="안내와 움직이기">${ui.emo && S.emoteList ? `<div class="emos">${S.emoteList.map((n, k) => `<button type="button" data-a="emote" data-k="${k}" aria-label="${h(n)}"><span>${Village.FACES[k]}</span>${h(n)}</button>`).join('')}</div>` : ''}<button type="button" data-a="emo" aria-expanded="${!!ui.emo}">표정</button>${ui.more ? [['인사', 'cheer'], ['춤', 'dance'], ['앉기', 'sit']].map(([n, p]) => `<button type="button" data-a="pose" data-p="${p}">${n}</button>`).join('') : ''}<button type="button" data-a="more" aria-expanded="${!!ui.more}">몸짓</button>${window.Guide && window.Village && ui.view === 'home' ? '<button type="button" class="help" data-a="chat" data-id="chief">안내</button>' : ''}<button type="button" class="big" data-a="run" aria-pressed="${!!ui.run}">달리기</button><button type="button" class="big" data-a="jump">점프</button></div>`;
+const poses = () => `<div class="poses act" role="group" aria-label="안내와 움직이기">${ui.emo && S.emoteList ? `<div class="emos">${S.emoteList.map((n, k) => `<button type="button" data-a="emote" data-k="${k}" aria-label="${h(n)}"><span>${Village.FACES[k]}</span>${h(n)}</button>`).join('')}</div>` : ''}${S.me.pet ? `<button type="button" class="petb" data-a="go" data-v="pet" aria-label="내 펫 돌보기">${ph(() => CHX.petPic(S.me.pet.k))}${petNeeds() ? '<em></em>' : ''}</button>` : ''}<button type="button" data-a="emo" aria-expanded="${!!ui.emo}">표정</button>${ui.more ? [['인사', 'cheer'], ['춤', 'dance'], ['앉기', 'sit']].map(([n, p]) => `<button type="button" data-a="pose" data-p="${p}">${n}</button>`).join('') : ''}<button type="button" data-a="more" aria-expanded="${!!ui.more}">몸짓</button>${window.Guide && window.Village && ui.view === 'home' ? '<button type="button" class="help" data-a="chat" data-id="chief">안내</button>' : ''}<button type="button" class="big" data-a="run" aria-pressed="${!!ui.run}">달리기</button><button type="button" class="big" data-a="jump">점프</button></div>`;
 const zoomer = () => `<div class="zoom"><button type="button" data-a="zoom" data-k="0.75" aria-label="가까이">+</button><button type="button" data-a="zoom" data-k="1.33" aria-label="멀리">−</button></div>`;
 const WAIT = { '대기': '선생님 확인을 기다려요', '승인': '확인받았어요', '다시': '다시 한번 해 볼까요?', '': '' };
 function taskRow(t, small) {
@@ -2534,6 +2654,39 @@ function town() {
   const go = t ? '' : `<label style="margin-bottom:12px">친구 집 찾기<select data-a="find"><option value="">누구네 집에 갈까요?</option>${pals.map(x => `<option value="${x.no}" ${x.no === ui.spot ? 'selected' : ''}>${h(x.name || cd(x.no))}${x.on ? ' (접속 중)' : ''}</option>`).join('')}</select></label>${one ? `<div class="spot now">${face(one.avatar)}<span class="grow"><b>${one.no === me ? '우리 집' : one.here ? h(one.name || cd(one.no)) + '네 집' : cd(one.no) + ' 친구의 자리'}</b></span>${btn('가기', 'warp', { no: one.no }, 'g s')}</div>` : ''}`;
   return panel(t ? '마을 짓기' : '우리 마을', `<div class="body">${go}<div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
 }
+/* ── 펫 키우기 ── */
+const petKind = k => CHX.SLOTS.p.list[k][0], STAGE = ['성장 1단계', '성장 2단계', '성장 3단계'], CRY = ['', '삐약', '엉금', '야옹', '붕붕', '후우', '삐빅', '크앙'];
+/* 기분: [표정, 이름, 하는 말] */
+const FEEL = {
+  cen: ['🏥', '돌봄 센터에 있어요', ['여기서 잘 쉬고 있어요. 데리러 와 줘요!']], sick: ['🤒', '아파요', ['으슬으슬… 몸이 안 좋아요.', '오랫동안 기다리다가 힘이 빠졌어요.']], warn: ['😿', '많이 지쳤어요', ['오늘은 꼭 돌봐 줘요. 내일은 아플 것 같아요.']],
+  hungry: ['🍚', '배고파요', ['꼬르륵… 배고파요!', '맛있는 냄새가 나는 것 같아요.', '밥 주세요, 밥!']], dirty: ['🛁', '씻고 싶어요', ['몸이 간질간질해요.', '흙장난을 너무 많이 했나 봐요.']], bored: ['🥱', '심심해요', ['나랑 놀아 줘요!', '공놀이 하고 싶어요.', '밖이 궁금해요!']],
+  joy: ['🥰', '아주 행복해요', ['오늘은 최고의 날이에요!', '세상에서 제일 좋아요!']], happy: ['😊', '기분이 좋아요', ['같이 있어서 좋아요!', '오늘도 고마워요.', '배도 부르고 신나요!']], ok: ['🙂', '편안해요', ['오늘은 뭐 하고 놀까요?', '여기 있을게요!', '날씨가 좋네요.']], rest: ['😴', '쉬는 중이에요', ['지금은 시간이 멈춰서 편히 쉬어요.']]
+};
+function petMood(v) { return v.cen ? 'cen' : v.sick ? 'sick' : v.warn ? 'warn' : v.food > 1 ? 'hungry' : v.wash > 2 ? 'dirty' : v.play > 1 ? 'bored' : v.joy ? 'joy' : S.petInfo.paused ? 'rest' : v.food < 1 && v.play < 1 ? 'happy' : 'ok'; }
+const petNeeds = () => S.me.pet && ['sick', 'warn', 'hungry', 'dirty', 'bored'].includes(petMood(S.me.pet));
+const petLine = v => { const l = FEEL[petMood(v)][2]; if (ui.petl === undefined || ui.petm !== petMood(v)) { ui.petl = Math.floor(Math.random() * 9); ui.petm = petMood(v); } return `${CRY[v.k]}! ${l[ui.petl % l.length]}`; };
+const intro = (p, n) => `안녕! 나는 ${h(n || petKind(p.k))}(이)야. ${S.petInfo.is[p.a]} ${petKind(p.k)}이고, ${S.petInfo.like[p.b]}을(를) 좋아해!`.replace(/(.)\((이)\)야/, (m, c) => c + (bat(c) ? '이야' : '야')).replace(/(.)이고,/, (m, c) => c + (bat(c) ? '이고,' : '고,')).replace(/(.)을\(를\)/, (m, c) => c + (bat(c) ? '을' : '를'));
+const bat = c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 && n % 28 > 0; };
+const petBtn = f => f.pet && f.pet.on && !f.pet.cen ? btn('펫 만나기', 'petMeet', { no: f.no }) : '';
+const petFriends = () => { const L = S.town_.filter(x => x.no !== S.me.no && x.pet && x.pet.on); return `<h3 class="gh">친구들의 펫</h3>${L.length ? `<div class="wear gifts">${L.map(x => `<button type="button" data-a="petMeet" data-no="${x.no}">${ph(() => CHX.petPic(x.pet.k))}<b>${h(x.pet.name || petKind(x.pet.k))}</b>${h(x.name || cd(x.no))}네</button>`).join('')}</div>` : '<p class="sub">아직 소개한 친구가 없어요.</p>'}`; };
+const petShop = title => `<h3 class="gh">${title}</h3><div class="wear gifts">${CHX.SLOTS.p.list.map((x, i) => i).slice(1).sort((a, b) => S.wear.p[a] - S.wear.p[b]).map(i => { const own = S.me.own.includes('p' + i), now = S.me.avatar.p === i; return `<button type="button" data-a="petGet" data-n="${i}" aria-pressed="${now}" ${now || !own && S.me.wallet < S.wear.p[i] ? 'disabled' : ''}>${ph(() => CHX.petPic(i))}<b>${petKind(i)}</b>${now ? '함께 다녀요' : own ? '데리고 나가기' : won(S.wear.p[i]) + ' 코인'}</button>`; }).join('')}</div>`;
+function petHome() {
+  const v = S.me.pet, C = S.petInfo.cost;
+  if (!v) return panel('펫 키우기', `<div class="body"><p>펫은 키우고 싶은 사람만 키워요. 먹이 주기, 놀아 주기, 씻겨 주기는 <b>무료</b>예요. 자동 먹이는 한 주에 ${C.weekly} 코인, 오래 돌보지 않아서 아프면 병원비 ${C.heal} 코인이 들어요.</p>${petShop('어떤 펫과 함께할까요?')}${petFriends()}</div>`);
+  const mood = petMood(v), F = FEEL[mood], nx = C.grow[v.stage], can = !v.cen && !v.sick, bar = (n, d, max, word) => { const l = Math.max(0, max - d); return `<div class="need"><span>${n}</span><div class="pips" role="img" aria-label="${n} ${l}칸, 모두 ${max}칸">${Array.from({ length: max }, (x, i) => `<i class="${i < l ? l === 1 ? 'low' : 'on' : ''}"></i>`).join('')}</div><small>${word}</small></div>`; };
+  const act = (t, k, done, word) => `<button type="button" class="btn ${done ? '' : 'g'}" data-a="petCare" data-k="${k}" ${done || !can ? 'disabled' : ''}>${done ? word : t}</button>`;
+  return panel(v.name || v.wait ? h(v.name || v.wait) : `내 ${petKind(v.k)}`, `<div class="body"><div class="petbox ${mood} s${v.stage}"><div class="say"><span>${F[0]}</span><p>${petLine(v)}</p></div>${ph(() => CHX.petPic(v.k))}<b>${F[1]}</b></div>
+    <p class="sub" style="text-align:center">${petKind(v.k)} · ${STAGE[v.stage]} · 돌본 날 ${v.days}일<br>${nx ? `${nx - v.days}일 더 돌보면 쑥 자라요` : '다 자랐어요!'}${v.wait ? '<br>이름은 선생님이 확인하면 친구들에게 보여요' : ''}</p>
+    ${v.cen ? `<div class="acts mid">${v.ready ? btn('데려오기', 'petCenter', {}, 'g') : '<p>치료하는 중이에요. 다음 평일에 데리러 오세요.</p>'}</div>` : v.sick ? `<div class="acts mid">${btn(`병원에 가기 · ${C.heal} 코인`, 'petCare', { k: 'heal' }, 'g')}${btn('돌봄 센터에 맡기기 · 무료', 'petCenter', { go: 1 })}</div>` : `<div class="needs">${bar('배부름', v.food, 3, v.food < 1 ? '배불러요' : v.food < 2 ? '괜찮아요' : '배고파요')}${bar('재미', v.play, 3, v.play < 1 ? '신나요' : v.play < 2 ? '괜찮아요' : '심심해요')}${bar('깨끗함', v.wash, 4, v.wash < 1 ? '반짝반짝' : v.wash < 3 ? '괜찮아요' : '씻고 싶어요')}</div>
+    <div class="acts mid">${act('먹이 주기', 'f', v.fed, '먹였어요')}${act('놀아 주기', 'p', v.play < 1, '놀았어요')}${act('씻겨 주기', 'w', v.wash < 1, '씻겼어요')}</div>
+    <h3 class="gh">특별한 간식</h3><div class="acts mid">${C.treat.map((t, i) => `<button type="button" class="btn s" data-a="petCare" data-k="t${i}" ${v.joy || S.me.wallet < t[1] ? 'disabled' : ''}>${t[0]} · ${t[1]} 코인</button>`).join('')}</div><p class="sub">${v.joy ? '오늘은 이미 아주 행복해요!' : '안 사 줘도 괜찮아요. 돌보기만 해도 잘 자라요.'}</p>`}
+    ${v.pat.length ? `<p class="pats">${[...new Set(v.pat)].slice(0, 4).map(h).join(', ')} 친구가 쓰다듬어 줬어요!</p>` : ''}
+    <div class="acts mid">${btn(v.name || v.wait ? '이름 바꾸기' : '이름 지어 주기', 'petName', {}, 's')}${btn(v.on ? '소개 바꾸기' : '친구들에게 소개하기', 'petIntro', {}, 's')}${v.cen || v.sick ? '' : btn(v.auto ? '자동 먹이 끄기' : `자동 먹이 켜기 · 한 주 ${C.weekly} 코인`, 'petAuto', v.auto ? {} : { on: 1 }, 's') + btn('돌봄 센터에 맡기기', 'petCenter', { go: 1 }, 's')}</div>
+    ${petFriends()}${petShop('다른 펫')}</div>`);
+}
+/* 가끔 펫이 스스로 기분을 말풍선으로 보임 */
+setInterval(() => { if (document.hidden || !S || !S.me || !S.me.pet || S.me.pet.cen || !window.Village || !['home', 'room'].includes(ui.view) || ui.talk) return; Village.feel(FEEL[petMood(S.me.pet)][0]); }, 11000);
+
 /* 생일 축하와 선물 가게 */
 const newGifts = () => S.me.gifts.filter(g => !g.open).length;
 function bdayBar() { if (ui.view !== 'home' || ui.talk) return ''; const n = newGifts(), w = S.town_.filter(x => x.bday && x.no !== S.me.no); if (!n && !w.length) return ''; return `<button type="button" class="bday" data-a="go" data-v="gift">${n ? `선물이 ${n}개 도착했어요! 열어 볼까요?` : `오늘은 ${w.map(x => h(x.name || cd(x.no))).join(', ')} 생일을 축하하는 날이에요!`}</button>`; }
@@ -2561,6 +2714,7 @@ function board() {
     ${say ? box('지금 하면 좋은 일', `<p>${h(say.text)}</p>${say.act ? btn(say.act[0], say.act[1], say.act[2] || {}, 'g s') : ''}`, 'blue') : ''}
     ${box('이번 달에 쓴 곳', kinds.length ? `<div class="uses">${kinds.map(([k, n]) => `<div><span>${h(k)}</span><i><u style="width:${Math.max(6, n / top * 100)}%"></u></i><b>${won(n)}</b></div>`).join('')}</div><p class="sub">이번 달에 모두 ${won(q.month.out)} 코인을 썼어요. 들어온 돈은 ${won(q.month.in)} 코인이에요.</p>` : '<p class="sub">이번 달에는 아직 쓴 코인이 없어요.</p>', 'wide')}
     ${box('최근 용돈', `${S.tx.slice(0, 4).map(t => txRow(t)).join('') || '<p class="sub">아직 코인이 오간 적이 없어요.</p>'}${btn('용돈 기입장 보기', 'go', { v: 'book' }, 's')}`, 'wide')}
+    ${m.pet ? box('내 펫', `<div class="j">${h(m.pet.name || m.pet.wait || petKind(m.pet.k))}</div><p class="sub">${FEEL[petMood(m.pet)][0]} ${FEEL[petMood(m.pet)][1]}</p>${btn('돌보기', 'go', { v: 'pet' }, petNeeds() ? 'g s' : 's')}`) : box('펫', `<p class="sub">키우고 싶은 사람만 키워요.</p>${btn('펫 보러 가기', 'go', { v: 'pet' }, 's')}`)}
     ${box('모은 꾸미기', `<div class="j">${m.own.length} / ${all}<small>개</small></div><p class="sub">받은 응원 ${m.cheers.length}개</p>`)}
     ${box('우리 마을', goalP ? `<div class="j">${h(goalP.name)}</div><div class="bar"><i style="width:${Math.min(100, S.fund / goalP.cost * 100)}%"></i></div><p class="sub">${S.fund >= goalP.cost ? '기금이 다 모였어요!' : `${won(goalP.cost - S.fund)} 코인이 더 모이면 지어요.`}</p>` : `<p class="sub">지은 시설 ${S.built.length}곳</p>`)}
     ${newGifts() ? box('선물 상자', `<div class="j">${newGifts()}<small>개 도착</small></div>${btn('열어 보기', 'go', { v: 'gift' }, 'g s')}`) : ''}${S.orders.length ? box('기다리는 주문', S.orders.map(o => `<p>${h(o.item)} ${o.qty}개 · ${won(o.cost)} 코인</p>`).join('')) : ''}
@@ -2584,13 +2738,13 @@ const T_MENU = [['today', '오늘'], ['town', '마을'], ['kids', '학생'], ['j
 function teacher() {
   if (!T_MENU.some(m => m[0] === ui.view)) ui.view = 'today';
   if (ui.view === 'town') return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="today" style="padding-left:20px"><span><b>${h(S.town)}</b><small>담임 화면으로 돌아가기</small></span></button>${goal()}</div>` + town().replace('data-v="home"', 'data-v="today"') + zoomer();
-  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && (S.checks.length || S.students.some(s => s.wait)) ? `<em>${S.checks.length + S.students.filter(s => s.wait).length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, paper, set }[ui.view]() + '</div>';
+  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && (S.checks.length || S.students.some(s => s.wait || s.petWait)) ? `<em>${S.checks.length + S.students.filter(s => s.wait).length + S.students.filter(s => s.petWait).length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, paper, set }[ui.view]() + '</div>';
 }
 function today() {
   const all = Math.max(1, S.treasury + S.wallets);
   return `<section class="money" aria-label="학급 화폐 상황"><div class="row"><div style="flex:1 1 220px">학급금고<div class="j huge">${won(S.treasury)} <span style="font-size:23px">코인</span></div></div><div>학생 지갑<div class="j">${won(S.wallets)}</div></div><div>마을 전체 코인<div class="j">${won(S.treasury + S.wallets)}</div></div></div><div class="mix" aria-hidden="true"><i style="flex:${S.treasury / all};background:#FFC93C"></i><i style="flex:${S.wallets / all};background:#8ED0FF"></i></div><div class="key"><span style="--k:#FFC93C">학급금고</span><span style="--k:#8ED0FF">학생 지갑</span><span style="--k:transparent;margin-left:auto">이번 주 금고에 들어온 돈 ${won(S.week.in)}, 나간 돈 ${won(S.week.out)}</span></div></section>
   <div class="row"><section class="card" style="flex:1.25 1 460px"><div class="head"><h2>확인할 일 ${S.checks.length}건</h2>${S.checks.length ? btn('모두 승인', 'approveAll', {}, 'g s') : ''}</div>${S.checks.map(c => `<div class="line" style="flex-wrap:wrap"><div class="grow" style="min-width:170px"><b>${who(c.no, c.name)}</b><span class="sub">${h(c.what)}${c.day !== S.today ? ' · ' + c.day.slice(5) : ''}</span></div><span class="j">${c.kind === 'job' ? '직업' : '+' + won(c.pay)}</span>${btn('다시', 'reject', { id: c.id }, 's')}${btn('승인', 'approve', { id: c.id }, 's g')}</div>`).join('') || '<p class="empty">지금은 확인할 일이 없어요.</p>'}</section>
-  <div class="col" style="flex:1 1 340px">${(w => w.length ? `<section class="card"><div class="head"><h2>별명 확인 ${w.length}건</h2>${btn('모두 확인', 'namesOk', {}, 'g s')}</div><p class="sub">진짜 이름이나 놀리는 말이 아닌지 봐 주세요. 확인하기 전에는 친구들에게 이름표로 보여요.</p>${w.map(s => `<div class="line"><b class="grow">${cd(s.no)} ${h(s.wait)}</b>${btn('다시 정하기', 'nameNo', { no: s.no }, 's')}${btn('확인', 'nameOk', { no: s.no }, 's g')}</div>`).join('')}</section>` : '')([...S.students].filter(s => s.wait).sort(byTag))}${(w => w.length ? `<section class="card"><h2>생일 축하 중</h2>${w.map(s => `<div class="line"><div class="grow"><b>${who(s.no, s.name)}</b><span class="sub">${s.bday.slice(5).replace('-', '.')}까지 · 친구 선물 ${s.gifts}개</span></div>${btn('마치기', 'bdayEnd', { no: s.no }, 's')}</div>`).join('')}<p class="sub">선물이 적은 아이가 있으면 응원 스티커나 카드를 함께 권해 주세요.</p></section>` : '')(S.students.filter(s => s.bday))}<section class="card"><h2>이번 주 주급</h2><p style="margin:8px 0 14px">${S.paid ? '이번 주 주급을 이미 줬어요.' : `지금 주면 모두 <b>${won(S.payNow)} 코인</b>이 나가요. 직업이 있는 학생은 승인받은 횟수만큼 받아요.`}${S.auto ? '<br><span class="sub">금요일 오후 3시쯤 자동으로 나가요.</span>' : ''}${S.treasury < S.payFull && !S.paid ? '<br><b>학급금고가 모자랄 수 있어요.</b>' : ''}</p>${S.paid ? '' : btn('지금 주기', 'payday')}</section>
+  <div class="col" style="flex:1 1 340px">${(w => w.length ? `<section class="card"><div class="head"><h2>별명 확인 ${w.length}건</h2>${btn('모두 확인', 'namesOk', {}, 'g s')}</div><p class="sub">진짜 이름이나 놀리는 말이 아닌지 봐 주세요. 확인하기 전에는 친구들에게 이름표로 보여요.</p>${w.map(s => `<div class="line"><b class="grow">${cd(s.no)} ${h(s.wait)}</b>${btn('다시 정하기', 'nameNo', { no: s.no }, 's')}${btn('확인', 'nameOk', { no: s.no }, 's g')}</div>`).join('')}</section>` : '')([...S.students].filter(s => s.wait).sort(byTag))}${(w => w.length ? `<section class="card"><h2>펫 이름 확인 ${w.length}건</h2>${w.map(s => `<div class="line"><b class="grow">${cd(s.no)} ${h(s.petWait)}</b>${btn('다시 정하기', 'petNameNo', { no: s.no }, 's')}${btn('확인', 'petNameOk', { no: s.no }, 's g')}</div>`).join('')}</section>` : '')(S.students.filter(s => s.petWait))}${(w => w.length ? `<section class="card"><h2>생일 축하 중</h2>${w.map(s => `<div class="line"><div class="grow"><b>${who(s.no, s.name)}</b><span class="sub">${s.bday.slice(5).replace('-', '.')}까지 · 친구 선물 ${s.gifts}개</span></div>${btn('마치기', 'bdayEnd', { no: s.no }, 's')}</div>`).join('')}<p class="sub">선물이 적은 아이가 있으면 응원 스티커나 카드를 함께 권해 주세요.</p></section>` : '')(S.students.filter(s => s.bday))}<section class="card"><h2>이번 주 주급</h2><p style="margin:8px 0 14px">${S.paid ? '이번 주 주급을 이미 줬어요.' : `지금 주면 모두 <b>${won(S.payNow)} 코인</b>이 나가요. 직업이 있는 학생은 승인받은 횟수만큼 받아요.`}${S.auto ? '<br><span class="sub">금요일 오후 3시쯤 자동으로 나가요.</span>' : ''}${S.treasury < S.payFull && !S.paid ? '<br><b>학급금고가 모자랄 수 있어요.</b>' : ''}</p>${S.paid ? '' : btn('지금 주기', 'payday')}</section>
   <section class="card"><h2>매점 주문 ${S.shop.waiting.length}건</h2><p style="margin:8px 0 14px">${S.shop.waiting.length ? '매점 주인이 처리하지만, 선생님도 할 수 있어요.' : '기다리는 주문이 없어요.'}</p>${btn('매점 보기', 'go', { v: 'shopT' })}</section></div></div>`;
 }
 function kids() {
@@ -2602,7 +2756,7 @@ const jobs = () => `<div class="row"><section class="card" style="flex:1.2 1 460
 const shopT = () => `<section class="card" style="margin-bottom:20px"><div class="head"><h2>매점 물건</h2>${btn('물건 만들기', 'itemOpen', {}, 's g')}</div>${S.items.map(i => editRow(i.name, `${i.stock}개 남음`, won(i.price) + ' 코인', 'itemOpen', i.id)).join('') || '<p class="empty">물건이 없어요.</p>'}</section>` + till(true);
 const log = () => `<section class="card"><div class="head"><h2>거래 기록</h2><span class="sub">최근 200건 · 잘못된 거래는 되돌리면 반대 기록이 남아요</span></div><div class="scroll"><table><thead><tr><th>시각</th><th>학생</th><th>종류</th><th>내용</th><th class="n">학생 코인</th><th>처리</th><th></th></tr></thead><tbody>${S.tx.map(t => `<tr><td>${h(t.at.slice(5))}</td><td>${t.no ? who(t.no, t.name) : '학급금고'}</td><td>${h(t.type)}</td><td>${h(t.memo)}</td><td class="n ${t.undone ? 'off' : ''}">${t.no ? (t.amt > 0 ? '+' : '') + won(t.amt) : '금고 +' + won(t.vault)}</td><td>${h(t.by)}</td><td class="n">${t.undone ? '되돌림' : t.no && t.type !== '되돌림' && t.type !== '정리' ? btn('되돌리기', 'undoAsk', { id: t.id }, 's') : ''}</td></tr>`).join('')}</tbody></table></div></section>`;
 const set = () => `<div class="row"><section class="card" style="flex:1 1 400px"><h2 style="margin-bottom:14px">마을 규칙</h2><form data-f="settings"><label>마을 이름<input name="town" maxlength="12" required value="${h(S.town)}"></label><label>직업이 없는 학생의 한 주 기본 소득<input name="basic" type="number" min="0" required value="${S.settings.basic}"></label><label>주급을 다 받는 데 필요한 확인 횟수<input name="need" type="number" min="1" max="5" required value="${S.settings.need}"></label><label>마을 건설비<select name="scale">${[['0.5', '반값으로 (빨리 지어요)'], ['1', '보통'], ['2', '두 배로 (천천히 지어요)']].map(([v, n]) => `<option value="${v}" ${v === S.settings.scale ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>친구끼리 이모티콘 보내기<select name="emote"><option value="O" ${S.emoteOn ? 'selected' : ''}>켜기</option><option value="X" ${S.emoteOn ? '' : 'selected'}>끄기 (수업에 방해될 때)</option></select></label><label>생일 선물 한도 (코인)<input name="gift" type="number" min="10" max="100" required value="${S.settings.gift}"></label><label>우리 반이 주는 생일 축하금<input name="cash" type="number" min="0" max="1000" required value="${S.settings.cash}"></label><button class="btn g">저장하기</button></form></section>
-  <div class="col" style="flex:1 1 400px"><section class="card"><h2>학급금고 채우기</h2><p style="margin:8px 0 14px">코인을 새로 만들어 금고에 넣어요. 너무 자주 하면 코인의 가치가 떨어져요.</p>${btn('코인 만들기', 'issueOpen')}</section><section class="card"><h2>자동 실행</h2><p style="margin:8px 0 14px">${S.auto ? '켜져 있어요. 금요일 오후 3시쯤 주급을 주고, 3월 1일 새벽에 학생 기록을 비워요.' : '꺼져 있어요. 켜야 주급과 3월 1일 리셋이 저절로 돼요.'}</p>${btn(S.auto ? '다시 맞추기' : '자동 실행 켜기', 'auto', {}, S.auto ? '' : 'g')}</section><section class="card"><h2>새 학년 리셋</h2><p style="margin:8px 0 14px">3월 1일까지 ${S.daysLeft}일 남았어요. 별명, PIN, 코인, 거래, 캐릭터, 집, 마을 건물을 지우고 직업, 미션, 매점 물건, 규칙은 남겨요.</p><div class="acts" style="justify-content:flex-start">${btn('결산 파일 받기', 'report', {}, 'g')}${btn('지금 리셋하기', 'resetOpen')}</div></section><section class="card"><h2>설치 안내</h2><p style="margin:8px 0 14px">새 버전으로 바꾸는 법, 잘 안 될 때 해결하는 법, 동료 선생님에게 나눠 주는 법이 있어요.</p>${btn('안내 보기', 'guide')}</section>${S.url ? `<section class="card"><h2>학생 화면 미리 보기</h2><p style="margin:8px 0 14px">학생 이름표와 PIN으로 들어가 볼 수 있어요. 학생 계정과는 연결되지 않아요.</p>${btn('학생 화면 열기', 'preview')}</section>` : ''}</div></div>`;
+  <div class="col" style="flex:1 1 400px"><section class="card"><h2>학급금고 채우기</h2><p style="margin:8px 0 14px">코인을 새로 만들어 금고에 넣어요. 너무 자주 하면 코인의 가치가 떨어져요.</p>${btn('코인 만들기', 'issueOpen')}</section><section class="card"><h2>자동 실행</h2><p style="margin:8px 0 14px">${S.auto ? '켜져 있어요. 금요일 오후 3시쯤 주급을 주고, 3월 1일 새벽에 학생 기록을 비워요.' : '꺼져 있어요. 켜야 주급과 3월 1일 리셋이 저절로 돼요.'}</p>${btn(S.auto ? '다시 맞추기' : '자동 실행 켜기', 'auto', {}, S.auto ? '' : 'g')}</section><section class="card"><h2>방학 동안 펫 쉬게 하기</h2><p style="margin:8px 0 14px">${S.petInfo.paused ? '지금 모든 펫의 시간이 멈춰 있어요. 배고프거나 아프지 않아요.' : '펫은 주말에는 저절로 쉬어요. 방학이나 긴 연휴에는 여기서 시간을 멈춰 주세요.'}</p>${btn(S.petInfo.paused ? '다시 시작하기' : '시간 멈추기', 'petPause', S.petInfo.paused ? {} : { on: 1 })}</section><section class="card"><h2>새 학년 리셋</h2><p style="margin:8px 0 14px">3월 1일까지 ${S.daysLeft}일 남았어요. 별명, PIN, 코인, 거래, 캐릭터, 집, 마을 건물을 지우고 직업, 미션, 매점 물건, 규칙은 남겨요.</p><div class="acts" style="justify-content:flex-start">${btn('결산 파일 받기', 'report', {}, 'g')}${btn('지금 리셋하기', 'resetOpen')}</div></section><section class="card"><h2>설치 안내</h2><p style="margin:8px 0 14px">새 버전으로 바꾸는 법, 잘 안 될 때 해결하는 법, 동료 선생님에게 나눠 주는 법이 있어요.</p>${btn('안내 보기', 'guide')}</section>${S.url ? `<section class="card"><h2>학생 화면 미리 보기</h2><p style="margin:8px 0 14px">학생 이름표와 PIN으로 들어가 볼 수 있어요. 학생 계정과는 연결되지 않아요.</p>${btn('학생 화면 열기', 'preview')}</section>` : ''}</div></div>`;
 /* 현황 인쇄: 고른 것만 종이에 나옴 */
 const PAPER = [['asset', '학급 자산'], ['role', '역할'], ['kid', '학생별 현황'], ['rule', '코인 규칙과 매점 가격'], ['tx', '최근 거래 기록']];
 const table = (head, rows, num = []) => `<table class="sheet"><thead><tr>${head.map((x, i) => `<th class="${num.includes(i) ? 'n' : ''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((x, i) => `<td class="${num.includes(i) ? 'n' : ''}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -2749,6 +2903,12 @@ const ACT = {
   emo: () => { ui.emo = !ui.emo; ui.more = false; ui.eto = 0; const e = $('.poses.act'); if (e) e.outerHTML = poses(); },
   emote: d => { const k = Number(d.k), to = emoteTo(); if (Date.now() - (ui.elast || 0) < 1600) return; ui.elast = Date.now(); Village.emote(0, k); if (k === 0 || k === 5) Village.pose('cheer'); ACT.emo(); if (!to.length) return; raw('emote', { to, k }).then(r => { if (!r.ok) return toast(r.msg, true); const n = to.map(x => { const f = S.town_.find(q => q.no === x); return f ? f.name || cd(x) : ''; }).join(', '); toast(r.extra.sent ? `${n}에게 보냈어요` : `${n} 친구는 지금 접속해 있지 않아요`); hot(); }); },
   emoteBack: d => { ui.got = null; gotBox(); ui.emo = true; ui.more = false; ui.eto = Number(d.no); if (!['home', 'room'].includes(ui.view)) { ui.view = 'home'; render(); } else { const e = $('.poses.act'); if (e) e.outerHTML = poses(); } }, emoteRest: () => { ui.rest = Date.now() + 600000; ui.got = null; gotBox(); toast('10분 동안 이모티콘을 받지 않아요.'); }, emoteOk: () => { ui.got = null; gotBox(); },
+  petCare: d => call('petCare', { k: d.k }).then(r => { ui.petl = undefined; if (r && r.ok && window.Village) { Village.feel({ f: '😋', p: '🤸', w: '🫧', heal: '💖' }[d.k] || '🥰'); if (ui.view === 'pet') render(); } }),
+  petGet: d => { const n = Number(d.n), own = S.me.own.includes('p' + n), c = S.wear.p[n], C = S.petInfo.cost, go = () => call('dress', { ...S.me.avatar, p: n, names: { p: petKind(n) } }).then(r => { if (r && r.ok) { ui.petl = undefined; toast(own ? '함께 나왔어요!' : '새 식구가 생겼어요! 이름을 지어 주세요.'); } }); own ? go() : ask(`${petKind(n)}을(를) 데려올까요?`.replace(/(.)을\(를\)/, (m, x) => x + (bat(x) ? '을' : '를')), `<b>${won(c)} 코인</b>을 쓰면 ${won(S.me.wallet - c)} 코인이 남아요.<br>먹이, 놀이, 씻기기는 무료예요. 자동 먹이를 켜면 한 주에 ${C.weekly} 코인이 들어요. 평일에 자주 돌봐 줄 수 있나요?`, '네, 데려올래요', go); },
+  petName: () => form('펫 이름 짓기', [{ name: 'name', label: '이름 (8글자까지)', value: S.me.pet.name || S.me.pet.wait, max: 8 }], f => call('petName', f), { text: '사람의 진짜 이름은 쓰지 않아요.', ok: '정하기' }), petAuto: d => call('petAuto', { on: !!d.on }), petCenter: d => d.go ? ask('돌봄 센터에 맡길까요?', '맡기는 동안 돈이 들지 않고, 시간이 멈춰서 배고프거나 아프지 않아요. 언제든 데려올 수 있어요.', '맡기기', () => call('petCenter', { go: true })) : call('petCenter', {}),
+  petIntro: () => { const v = S.me.pet, o = l => l.map((x, i) => [String(i), x]); form('친구들에게 소개하기', [{ name: 'a', label: '성격', value: String(v.a), opts: o(S.petInfo.is) }, { name: 'b', label: '좋아하는 것', value: String(v.b), opts: o(S.petInfo.like) }], f => call('petIntro', { a: Number(f.a), b: Number(f.b), on: true }), { text: '소개하면 친구들이 내 펫을 만나고 쓰다듬을 수 있어요.', ok: '소개하기', extra: v.on ? [['소개 거두기', 'off']] : [], on: () => call('petIntro', { a: v.a, b: v.b, on: false }) }); },
+  petMeet: d => { const f = S.town_.find(x => x.no === Number(d.no)), p = f.pet; form(h(p.name || petKind(p.k)), [], () => call('petPat', { no: f.no }), { text: `<span class="opened" style="display:block">${ph(() => CHX.petPic(p.k))}</span>${intro(p, p.name)}<br><span class="sub">${h(f.name || cd(f.no))}의 ${petKind(p.k)} · ${STAGE[p.s]} · 돌본 날 ${p.days}일</span>`, ok: '쓰다듬기' }); },
+  petNameOk: d => call('petNameOk', { nos: [Number(d.no)], ok: true }), petNameNo: d => call('petNameOk', { nos: [Number(d.no)], ok: false }), petPause: d => call('petPause', { on: !!d.on }),
   bookPrint: () => span('용돈 기입장 인쇄', s => call('ledger', { span: s }).then(sheets)), booksPrint: () => span(ui.sel.size ? `고른 ${ui.sel.size}명의 용돈 기입장` : '모든 학생의 용돈 기입장', s => call('books', { span: s, nos: ui.sel.size ? [...ui.sel] : S.students.filter(x => x.name || x.wait).map(x => x.no) }).then(sheets)),
   paperSel: d => { ui.paper.has(d.k) ? ui.paper.delete(d.k) : ui.paper.add(d.k); render(); const c = $(`[data-a=paperSel][data-k=${d.k}]`); if (c) c.focus(); }, paperGo: () => print(),
   print: () => print(), pinsDone: () => { ui.pins = null; ui.view = 'today'; render(); }, preview: () => open(S.url + '?view=student', '_blank'),
