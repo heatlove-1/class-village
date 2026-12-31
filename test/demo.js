@@ -4,7 +4,7 @@
   FAKE.url = 'https://script.google.com/a/macros/example/s/DEMO/exec';
   T('setup', { town: '무지개 마을', count: 24, start: 5000 }).extra.pins.forEach(function (p) { pins[p.no] = p.pin; });
   var s = T('state').state, J = {}; s.jobs.forEach(function (j) { J[j.name] = j.id; });
-  N.forEach(function (n, i) { var u = 'kid' + (i + 1); as(u, 'login', { no: i + 1, pin: pins[i + 1] }); as(u, 'rename', { name: n }); });
+  N.forEach(function (n, i) { var u = 'kid' + (i + 1); as(u, 'login', { code: tag_(i + 1), pin: pins[i + 1] }); as(u, 'rename', { name: n }); });
   [[1, '매점 주인'], [2, '매점 주인'], [3, '우체부'], [4, '우체부'], [5, '우체부'], [6, '환경 지킴이'], [7, '환경 지킴이'], [8, '환경 지킴이'], [9, '칠판 지킴이'], [10, '마을 기자']].forEach(function (x) { T('student', { no: x[0], name: N[x[0] - 1], job: J[x[1]] }); });
   T('grant', { nos: Array.from({ length: 22 }, function (x, i) { return i + 1; }), amount: 90, memo: '마을 개장 축하금' }); T('grant', { nos: [1, 3, 7, 12], amount: 160, memo: '협동 놀이 우승' });
   [[1, { z: 3, c: 4, o: 1, h: 12, l: 2 }], [2, { z: 2, c: 1, o: 0, h: 11 }], [3, { z: 0, c: 2, h: 10, p: 1 }], [4, { z: 4, c: 6, f: 3 }], [7, { z: 7, c: 3, h: 13, p: 2 }], [12, { z: 11, c: 5, h: 2, b: 2 }], [9, { z: 9, c: 8, f: 1, l: 1 }], [5, { z: 1, h: 1 }], [6, { z: 10, c: 7, k: 1 }], [8, { z: 5, c: 2, f: 5, l: 3 }]].forEach(function (x) { var d = { z: 0, c: 0, o: 0, h: 0, f: 0, l: 0, b: 0, p: 0, k: 0, a: 0, names: {} }; for (var k in x[1]) { d[k] = x[1][k]; d.names[k] = { h: '모자', f: '얼굴 장식', l: '손에 드는 것', b: '등 장식', p: '펫', k: '발밑 장식', o: '옷' }[k]; } as('kid' + x[0], 'dress', d); });
@@ -16,15 +16,18 @@
   N.forEach(function (n, i) { var s = find_(read_('학생'), '번호', i + 1), k = i * 7 + 3; s['집'] = JSON.stringify({ S: [0, 1, 2, 0, 3, 7, 0, 4, 1, 0, 5, 2, 0, 6, 1, 3, 0, 2, 4, 0, 1, 7][i], W: k % 9, R: (i * 4 + 1) % 9, T: i % 3 ? k % 7 : 0, Y: (i * 3 + 1) % 10, G: i % 2 ? (i * 5) % 10 : 0, F: (i * 5 + 1) % 6, P: i % 5 }); s['보유'] = JSON.stringify(json_(s['보유'], []).concat(['F1', 'Y2', 'P2'])); write_('학생', s); });
   (function () { var s = find_(read_('학생'), '번호', 7); s['집'] = JSON.stringify({ S: 0, W: 7, R: 4, T: 0, Y: 2, G: 0, F: 1, P: 2 }); write_('학생', s); })();
   setCfg_('건물', JSON.stringify(['fountain', 'playground', 'track', 'pond', 'library'])); setCfg_('다음목표', 'arcade'); setCfg_('건설기금', 1320); cfgCache_ = null;
+  /* 절반쯤만 접속해 있는 것처럼 */
+  N.forEach(function (n, i) { if (i % 2) delete FAKE.cache['ON' + (i + 1)]; else FAKE.cache['ON' + (i + 1)] = String(Date.now() + 1e9); });
   FAKE.user = 'kid7';
   var chain = function (o) { return { withSuccessHandler: function (f) { o.s = f; return chain(o); }, withFailureHandler: function (f) { o.f = f; return chain(o); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
   window.google = { script: { run: chain({}) } };
   var paint = function () { document.querySelectorAll('.demo button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === FAKE.user || (b.dataset.u === 'new' && FAKE.user === 'kid23'))); }); };
-  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 번호 23, PIN ' + pins[23] + '을 적어 보세요.'); }); });
+  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });
   try { sessionStorage.removeItem('town'); } catch (e) { }
   paint();
   document.addEventListener('DOMContentLoaded', function () {
     ACT.print = function () { toast('실제 프로그램에서는 여기서 카드가 인쇄돼요.'); };
+    ACT.paperGo = function () { toast('실제 프로그램에서는 여기서 현황이 인쇄돼요.'); };
     ACT.report = function () { toast('실제 프로그램에서는 엑셀로 열 수 있는 결산 파일이 내려받아져요.'); };
     ACT.preview = function () { toast('체험판에서는 위의 학생 버튼을 눌러 보세요.'); };
   });

@@ -22,7 +22,7 @@ def page(title, meta='', bar='', pre=''):
             + '<div class="wait"></div>\n<div id="world"></div>\n<main id="app"></main>\n<dialog></dialog>\n<div id="toast" role="status" aria-live="polite"></div>\n'
             + (script(pre) if pre else '') + script(three)
             + module('char', 'var CH=', 'window.CH=', 'CH') + module('extra', 'const CHX = ', 'window.CHX = ', 'CHX')
-            + module('build', 'const Build = ', 'window.Build = ', 'Build') + module('walk', 'const Walk = ', 'window.Walk = ', 'Walk') + module('village', 'const Village = ', 'window.Village = ', 'Village')
+            + module('build', 'const Build = ', 'window.Build = ', 'Build') + module('walk', 'const Walk = ', 'window.Walk = ', 'Walk') + module('guide', 'const Guide = ', 'window.Guide = ', 'Guide') + module('village', 'const Village = ', 'window.Village = ', 'Village')
             + script(read('src/qrcode.js')) + script(read('src/app.js')) + '</body>\n</html>\n')
 
 

@@ -28,7 +28,7 @@ var FAKE = { user: 'teacher', owner: 'teacher', sheets: {}, props: {}, cache: {}
   G.SpreadsheetApp = { getActiveSpreadsheet: function () { return ss; }, flush: function () { } };
   G.Session = { getActiveUser: function () { return { getEmail: function () { return FAKE.user; } }; }, getEffectiveUser: function () { return { getEmail: function () { return FAKE.owner; } }; } };
   G.LockService = { getScriptLock: function () { return { tryLock: function () { return !FAKE.locked; }, waitLock: function () { }, releaseLock: function () { } }; } };
-  G.CacheService = { getScriptCache: function () { return { get: function (k) { return k in FAKE.cache ? FAKE.cache[k] : null; }, put: function (k, v) { FAKE.cache[k] = String(v); } }; } };
+  G.CacheService = { getScriptCache: function () { return { get: function (k) { return k in FAKE.cache ? FAKE.cache[k] : null; }, getAll: function (a) { var o = {}; a.forEach(function (k) { if (k in FAKE.cache) o[k] = FAKE.cache[k]; }); return o; }, put: function (k, v) { FAKE.cache[k] = String(v); } }; } };
   G.PropertiesService = { getScriptProperties: function () { return { getProperty: function (k) { return FAKE.props[k] || null; }, setProperty: function (k, v) { FAKE.props[k] = v; } }; } };
   var uuid = function () { var x = ''; for (var i = 0; i < 32; i++) x += Math.floor(Math.random() * 16).toString(16); return x.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'); };
   G.Utilities = {

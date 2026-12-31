@@ -5,7 +5,7 @@ const ctx = vm.createContext({ console: { ...console, error: (...a) => { errs.pu
 const run = f => vm.runInContext(fs.readFileSync(__dirname + '/' + f, 'utf8'), ctx);
 run('fake.js'); run('../install/Code.gs');
 const F = ctx.FAKE; let n = 0, tok = {};
-const as = (u, a, d, o = {}) => { F.user = u; const r = JSON.parse(JSON.stringify(ctx.api(a, d, tok[u] || '', !!o.preview, o.rid || 'r' + ++n))); if (r.token) tok[u] = r.token; return r; };
+const as = (u, a, d, o = {}) => { F.user = u; if (a === 'login' && d.no) d = { code: ctx.tag_(d.no), pin: d.pin }; const r = JSON.parse(JSON.stringify(ctx.api(a, d, tok[u] || '', !!o.preview, o.rid || 'r' + ++n))); if (r.token) tok[u] = r.token; return r; };
 const T = (a, d, o) => as('teacher', a, d, o), ok = r => { assert(r.ok, r.msg); return r; }, no = (r, re) => { assert(!r.ok, '막혀야 함: ' + r.msg); if (re) assert(re.test(r.msg), r.msg); };
 let issued = 0; const total = () => { const s = ok(T('state')).state; assert.equal(s.treasury + s.wallets, issued, '코인 총량'); assert(s.treasury >= 0); return s; };
 
@@ -16,7 +16,7 @@ assert.equal(F.triggers.length, 2); no(T('setup', { town: 'x', count: 3, start: 
 /* 로그인과 계정 묶기 */
 for (let i = 0; i < 5; i++) assert(as('kid2', 'login', { no: 1, pin: 'xxxx' }).extra.loginFail);
 no(as('kid1', 'login', { no: 1, pin: pin[1] }), /잠겼/); shift += 11 * 60000;
-ok(as('kid1', 'login', { no: 1, pin: pin[1] })); no(as('kid2', 'login', { no: 1, pin: pin[1] }), /다른 구글 계정/); no(as('kid1', 'login', { no: 2, pin: pin[2] }), /이미 다른 번호/);
+ok(as('kid1', 'login', { no: 1, pin: pin[1] })); no(as('kid2', 'login', { no: 1, pin: pin[1] }), /다른 구글 계정/); no(as('kid1', 'login', { no: 2, pin: pin[2] }), /이미 다른 이름표/);
 for (let i = 2; i <= 24; i++) ok(as('kid' + i, 'login', { no: i, pin: pin[i] }));
 tok = {}; assert.equal(as('kid5', 'state').state.me.no, 5, '토큰 없이 계정만으로 들어옴');
 assert(!JSON.stringify(Object.values(F.sheets).map(s => s.d)).includes('kid5'), '계정 원문이 저장되면 안 됨');
@@ -62,6 +62,9 @@ ok(T('unbuild', { id: 'track' })); assert.equal(total().fund, 1230); ok(T('build
 shift += 7 * day; F.user = ''; const trg = fn => ({ triggerUid: F.triggers.find(x => x.fn === fn).getUniqueId() }); let before = total().wallets; F.user = ''; ctx.autoPayday(trg('autoPayday')); let after = total().wallets; assert(after > before); F.user = ''; ctx.autoPayday(trg('autoPayday')); assert.equal(total().wallets, after);
 /* 금고가 빌 때 */
 s = total(); const each = Math.floor(s.treasury / 24); ok(T('grant', { nos: s.students.map(x => x.no), amount: each, memo: '비우기' })); shift += 7 * day; F.user = ''; ctx.autoPayday(trg('autoPayday')); s = total(); assert(/모자라/.test(s.notice), s.notice); ok(T('dismiss')); ok(T('issue', { amount: 3000 })); issued += 3000; total(); ok(T('payday')); total();
+/* 이름표: 30명이 서로 다르고, 화면에 번호가 나오지 않음. 접속 표시는 3분 뒤 사라짐 */
+{ const g = Array.from({ length: 30 }, (x, i) => ctx.tag_(i + 1)); assert.equal(new Set(g).size, 30); assert(g.every(x => /^[A-Z]{2}$/.test(x))); no(as('kid9x', 'login', { code: '1', pin: '0000' }), /이름표나/); assert(!T('state').state.tx.some(t => /^\d+번$/.test(t.by)));
+  const see = n => as('kid1', 'state').state.town_.find(x => x.no === n).on; as('kid2', 'state'); assert.equal(see(2), true); shift += 4 * 60000; assert.equal(see(2), false); as('teacher', 'state', {}, { preview: true }); assert.equal(see(1), true); }
 /* 자리 비우기, PIN, 미리 보기 */
 ok(T('leave', { no: 24 })); s = total(); assert.equal(s.students.length, 23); assert.equal(as('kid24', 'state').state.role, 'guest'); const p5 = ok(T('pins', { nos: [5] })).extra.pins[0].pin;
 r = ok(as('teacher', 'login', { no: 5, pin: p5 }, { preview: true })); assert.equal(r.state.me.no, 5); assert.equal(as('kid5', 'state').state.me.no, 5); tok = {};

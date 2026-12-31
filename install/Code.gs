@@ -3,10 +3,10 @@
  *
  * 모든 기록은 이 스크립트가 붙어 있는 Google 시트에만 저장됩니다.
  * 외부 사이트로 요청을 보내는 기능(UrlFetchApp)을 쓰지 않고, 그 권한도 요청하지 않습니다.
- * 학생 실명과 이메일은 저장하지 않습니다. (번호 + 별명 + 암호화한 계정 표시만 저장)
+ * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.2';
+var VERSION = '1.3';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -74,6 +74,7 @@ function api(action, data, token, preview, rid) {
   try {
     data = data || {};
     var who = who_(token, preview);
+    if (who.role === 'student' && !preview) CacheService.getScriptCache().put('ON' + who.no, String(now_().getTime()), 180); // 접속 중 표시 (3분 뒤 저절로 사라짐)
     if (action === 'state') return { ok: true, state: state_(who) };
 
     var fn, need;
@@ -136,6 +137,23 @@ function who_(token, preview) {
     if (no) s = find_(students, '번호', Number(no));
   }
   return s ? { role: 'student', no: s['번호'] } : { role: 'guest', reason: 'login' };
+}
+
+/** 번호 대신 쓰는 두 글자 이름표 (AA, KB …). 반마다, 학년도마다 다르게 섞이고 서로 겹치지 않음 */
+var TAG_ = 'ABCDEFGHKMNPRTYZQ', tagKey_ = null;
+function tag_(no) {
+  if (!no) return '';
+  var year = cfg_('학년도');
+  if (!tagKey_ || tagKey_.year !== year) { var x = hash_('tag:' + year), a = 18 + parseInt(x.slice(1, 7), 16) % 253; tagKey_ = { year: year, a: a % 17 ? a : a + 1, b: parseInt(x.slice(7, 13), 16) % 289 }; }
+  var n = (tagKey_.a * no + tagKey_.b) % 289;
+  return TAG_.charAt(Math.floor(n / 17)) + TAG_.charAt(n % 17);
+}
+
+/** 지금 접속해 있는 학생 */
+function online_(students) {
+  var got = CacheService.getScriptCache().getAll(students.map(function (s) { return 'ON' + s['번호']; })), t = now_().getTime(), out = {};
+  students.forEach(function (s) { var v = got['ON' + s['번호']]; if (v && t - Number(v) < 180000) out[s['번호']] = 1; });
+  return out;
 }
 
 function secret_() {
@@ -281,7 +299,7 @@ function move_(list, by) {
   students.forEach(function (s) { byNo[s['번호']] = s; });
   list.forEach(function (x) {
     var s = byNo[x.no];
-    if (!s) fail_(x.no + '번 학생을 찾을 수 없어요.');
+    if (!s) fail_(tag_(x.no) + ' 학생을 찾을 수 없어요.');
     s['지갑'] += x.amt;
     treasury -= x.amt;
     touched[x.no] = s;
@@ -307,7 +325,7 @@ function built_() { return json_(cfg_('건물'), []).filter(function (id) { retu
 function cost_(id) { return Math.round(BUILDINGS[id][1] * (Number(cfg_('건설비')) || 1)); }
 function place_(id) { if (!has_(BUILDINGS, id)) fail_('지을 수 없는 곳이에요.'); return BUILDINGS[id][0]; }
 
-function by_(who) { return who.role === 'teacher' ? '선생님' : who.no + '번'; }
+function by_(who) { return who.role === 'teacher' ? '선생님' : tag_(who.no); }
 
 /* ───────── 누구나: 로그인 ───────── */
 
@@ -315,20 +333,20 @@ var OPEN_ = {
   login: function (d, who, preview) {
     if (!installed_()) fail_('선생님이 아직 마을을 열지 않았어요.');
     var me = Session.getActiveUser().getEmail(), isOwner = !!me && me === Session.getEffectiveUser().getEmail();
-    var students = read_('학생'), s = find_(students, '번호', Number(d.no));
-    if (!s) fail_('번호나 PIN이 맞지 않아요.');
+    var students = read_('학생'), code = String(d.code || '').trim().toUpperCase(), s = students.filter(function (x) { return tag_(x['번호']) === code; })[0];
+    if (!s) fail_('이름표나 PIN이 맞지 않아요.');
     var t = now_().getTime();
     if (s['잠금'] > t) fail_('PIN을 여러 번 틀려서 잠겼어요. ' + Math.ceil((s['잠금'] - t) / 60000) + '분 뒤에 다시 하거나 선생님께 말해요.');
     if (s['PIN'] !== hash_('pin:' + s['번호'] + ':' + String(d.pin))) {
       s['실패']++;
       if (s['실패'] >= 5) { s['실패'] = 0; s['잠금'] = t + 600000; }
       write_('학생', s);
-      return { msg: '번호나 PIN이 맞지 않아요.', extra: { loginFail: true } };
+      return { msg: '이름표나 PIN이 맞지 않아요.', extra: { loginFail: true } };
     }
     if (me && !isOwner) {
       var mark = hash_('acct:' + me), other = find_(students, '계정', mark);
-      if (other && other !== s) fail_('이 구글 계정은 이미 다른 번호에 연결되어 있어요. 선생님께 말해요.');
-      if (s['계정'] && s['계정'] !== mark) fail_('이 번호는 이미 다른 구글 계정에 연결되어 있어요. 선생님께 말해요.');
+      if (other && other !== s) fail_('이 구글 계정은 이미 다른 이름표에 연결되어 있어요. 선생님께 말해요.');
+      if (s['계정'] && s['계정'] !== mark) fail_('이 이름표는 이미 다른 구글 계정에 연결되어 있어요. 선생님께 말해요.');
       s['계정'] = mark;
     }
     s['실패'] = 0; s['잠금'] = 0;
@@ -496,7 +514,7 @@ var TEACHER_ = {
     read_('주문').forEach(function (o) { if (o['번호'] === s['번호'] && o['상태'] === '대기') { o['상태'] = '취소'; write_('주문', o); } });
     read_('확인').filter(function (c) { return c['번호'] === s['번호']; }).reverse().forEach(function (c) { remove_('확인', c); });
     remove_('학생', find_(read_('학생'), '번호', s['번호']));
-    return { msg: s['번호'] + '번 자리를 비웠어요.' };
+    return { msg: tag_(s['번호']) + ' 자리를 비웠어요.' };
   },
 
   pins: function (d) {
@@ -652,8 +670,8 @@ var TEACHER_ = {
       extra: {
         report: {
           year: Number(cfg_('학년도')),
-          students: read_('학생').map(function (s) { return [s['번호'], s['별명'], s['지갑'], jobName_(s['직업'])]; }),
-          tx: read_('거래').map(function (t) { return [t['시각'], t['번호'] || '', t['종류'], t['금액'], t['메모'], t['처리'], t['취소']]; })
+          students: read_('학생').map(function (s) { return [tag_(s['번호']), s['별명'], s['지갑'], jobName_(s['직업'])]; }),
+          tx: read_('거래').map(function (t) { return [t['시각'], tag_(t['번호']), t['종류'], t['금액'], t['메모'], t['처리'], t['취소']]; })
         }
       }
     };
@@ -786,6 +804,7 @@ function state_(who) {
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
   var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, today: day_() };
+  out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
   if (who.role === 'student') {
@@ -796,7 +815,8 @@ function state_(who) {
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
-    out.town_ = students.map(function (x) { return { no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
+    var on = online_(students);
+    out.town_ = students.map(function (x) { return { on: !!on[x['번호']], no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
     if (j && j['권한'] === 'shop') out.shop = shop_(orders, names, students);
     return out;
   }
