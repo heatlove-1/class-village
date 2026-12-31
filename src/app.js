@@ -59,20 +59,32 @@ function render() {
   if (live) timer = setTimeout(poll, (live + Math.random() * live * .4) * 1000);
 }
 function scene(desk, P) {
-  const V = Village, w = $('#world'); if (!$('.world-cv')) V.mount(w, onPick);
+  const V = Village, w = $('#world'); if (!$('.world-cv')) V.mount(w, onPick, onNear);
   V.show(!desk); if (desk) { was = ''; return; }
   const small = innerWidth <= 760, gate = $('.gate'); P ? small ? V.inset(0, P.offsetHeight + 90) : V.inset(P.offsetWidth + 18, 40) : gate ? small ? V.inset(0, gate.offsetHeight) : V.inset(gate.offsetWidth + 60, 0) : V.inset(0, small ? 90 : 60);
   const me = S.role === 'student' && S.me.name ? S.me.no : null, list = S.role === 'teacher' && S.installed ? S.students : me ? S.town_ : null;
   V.set(list ? { students: list, me, built: S.built, target: S.target } : { students: guests(), me: null, built: ['fountain', 'playground', 'track', 'arcade', 'quiz', 'pond', 'library', 'wheel'], title: 1 });
-  const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town'].includes(ui.view) ? ui.view : 'home';
+  const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town', 'visit'].includes(ui.view) ? ui.view : 'walk';
   if (m === 'dress') V.dress(ui.draft); if (m === 'house') V.preview(ui.room);
-  const key = m + (m === 'town' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' ? ui.spot ?? undefined : undefined); was = key; }
+  const key = m + (m === 'town' || m === 'visit' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' || m === 'visit' ? ui.spot ?? undefined : undefined); was = key; }
 }
 function onPick(p) {
   if (S.role === 'guest' || !S.installed) return; const st = S.role === 'student';
-  if (p.no) { if (st && p.no === S.me.no) { if (ui.view === 'town') { ui.view = 'home'; render(); } return; } const s = (st ? S.town_ : S.students).find(x => x.no === p.no); toast(s.name ? `${s.name}의 집` : `${s.no}번 친구의 자리`); if (ui.view === 'town') { ui.spot = p.no; render(); } return; }
+  if (p.no) { if (st && p.no === S.me.no) { if (ui.view === 'town') { ui.spot = p.no; render(); } return; } const s = (st ? S.town_ : S.students).find(x => x.no === p.no); toast(s.name ? `${s.name}의 집` : `${s.no}번 친구의 자리`); if (ui.view === 'town') { ui.spot = p.no; render(); } return; }
   if (ui.view === 'dress' || ui.view === 'house') return; if (st && p.place === 'shop') { ui.view = 'store'; ui.spot = null; return render(); } ui.view = 'town'; ui.spot = p.place; render(); const e = $(`[data-spot="${p.place}"]`); if (e) e.scrollIntoView({ block: 'nearest' });
 }
+/* 집이나 시설 앞에 서면 할 수 있는 일 */
+function onNear(p) { ui.near = p; const e = $('#near'); if (e) e.innerHTML = nearBox(); }
+const DO = { fountain: ['춤추기', 'dance'], playground: ['신나게 놀기', 'spin'], quiz: ['무대에서 춤추기', 'dance'], pond: ['앉아서 쉬기', 'sit'], camp: ['불 쬐기', 'sit'], library: ['앉아서 쉬기', 'sit'], wheel: ['손 흔들기', 'cheer'] };
+function nearBox() {
+  const p = ui.near; if (!p || S.role !== 'student' || ui.view !== 'home') return ''; let name = '', sub = '', b = '';
+  if (p.no) { if (p.no === S.me.no) { name = '우리 집'; b = btn('집 꾸미기', 'go', { v: 'house' }, 'g'); } else { const f = S.town_.find(x => x.no === p.no); if (!f) return ''; name = f.name ? `${h(f.name)}네 집` : `${f.no}번 친구의 자리`; if (f.name) b = btn('똑똑, 놀러 왔어', 'visit', { no: p.no }, 'g'); else sub = '아직 마을에 오지 않았어요'; } }
+  else if (p.place === 'shop') { name = '매점'; b = btn('물건 보기', 'go', { v: 'store' }, 'g') + (S.shop ? btn('계산대 보기', 'go', { v: 'till' }) : ''); }
+  else if (p.place === 'vault') { name = '학급금고'; sub = `${won(S.treasury)} 코인이 있어요`; b = btn('기부하기', 'donateOpen', {}, 'g'); }
+  else { const q = place(p.place); name = h(q.name); if (!S.built.includes(q.id)) { name += ' 터'; sub = `${won(q.cost)} 코인이 모이면 지을 수 있어요`; } else if (q.id === 'track') b = btn('한 바퀴 달리기', 'lap', {}, 'g'); else if (DO[q.id]) b = btn(DO[q.id][0], 'pose', { p: DO[q.id][1] }, 'g'); else sub = '게임은 아직 준비 중이에요'; }
+  return `<div class="nearbox"><span class="grow"><b>${name}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span>${b}</div>`;
+}
+const visit = () => { const f = S.town_.find(x => x.no === ui.spot); if (!f) return ''; return `<div class="near"><div class="nearbox">${face(f.avatar)}<span class="grow"><b>${h(f.name)}네 집</b><span class="sub">집 안 구경은 다음에 열려요</span></span>${btn('인사하기', 'greet', { no: f.no }, 'g')}${btn('나가기', 'go', { v: 'home' })}</div></div>`; };
 function poll() {
   const f = document.activeElement;
   if (document.hidden || $('dialog[open]') || busy || (f && /INPUT|SELECT/.test(f.tagName))) { timer = setTimeout(poll, 15000); return; }
@@ -85,12 +97,12 @@ const naming = () => `<div class="logo l">${h(S.town)}</div><div class="gate"><h
 /* ── 학생 ── */
 function goal() { const p = S.target && place(S.target); if (!p || S.built.includes(p.id)) return ''; const k = Math.min(100, S.fund / p.cost * 100), done = S.fund >= p.cost; return `<button type="button" class="chip goal" data-a="spot" data-id="${p.id}"><span><b>${h(p.name)}</b>${done ? '이제 지을 수 있어요!' : `${won(S.fund)} / ${won(p.cost)}`}</span><div class="bar" role="progressbar" aria-label="${h(p.name)} 건설 기금" aria-valuenow="${Math.round(k)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${k}%"></i></div></button>`; }
 function student() {
-  const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '통장', () => Village.icon('book')]];
+  const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '용돈', () => Village.icon('book')]];
   if (S.shop) D.splice(2, 0, ['till', '계산대', () => Village.icon('till'), S.shop.waiting.length]);
-  if (ui.view !== 'home' && !D.some(d => d[0] === ui.view)) ui.view = 'home';
+  if (ui.view !== 'home' && ui.view !== 'visit' && !D.some(d => d[0] === ui.view)) ui.view = 'home';
   return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="home">${face(m.avatar)}<span><b>${h(m.name)}</b><small>${m.no}번 · ${m.job ? h(m.job.name) : '직업 찾는 중'}</small></span></button>${goal()}<div class="chip purse" aria-label="내 지갑 ${won(m.wallet)} 코인">${won(m.wallet)}</div></div>`
     + (ui.view === 'home' && S.tasks.length ? `<section class="note1"><h2>오늘 할 일</h2>${S.tasks.slice(0, 4).map(t => taskRow(t, 1)).join('')}</section>` : '')
-    + (ui.view === 'home' ? '' : { tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
+    + (ui.view === 'home' ? `<div class="near" id="near" aria-live="polite">${nearBox()}</div><div class="poses" role="group" aria-label="몸짓">${[['인사', 'cheer'], ['춤', 'dance'], ['앉기', 'sit']].map(([n, p]) => `<button type="button" data-a="pose" data-p="${p}">${n}</button>`).join('')}</div>` : { visit, tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
     + (ui.view === 'town' ? zoomer() : '')
     + `<nav class="dock" aria-label="메뉴">${D.map(([v, n, p, b]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${ph(p)}${n}${b ? `<em aria-label="${b}개">${b}</em>` : ''}</button>`).join('')}</nav>`;
 }
@@ -115,10 +127,17 @@ function kit(k) {
 const dress = () => kit(KIT.dress), house = () => kit(KIT.house);
 function town() {
   const t = S.role === 'teacher', sort = [...S.places].sort((a, b) => S.built.includes(a.id) - S.built.includes(b.id) || (b.id === S.target) - (a.id === S.target) || a.cost - b.cost);
-  const row = p => { const done = S.built.includes(p.id), now = p.id === S.target, can = S.fund >= p.cost; return `<div class="spot ${done ? 'done' : now ? 'now' : ''}" data-spot="${p.id}"><button type="button" class="go" data-a="spot" data-id="${p.id}">${ph(() => Village.placePic(p.id))}<span class="grow"><b>${h(p.name)}</b><span class="sub">${done ? '다 지었어요' : now ? `다음 목표 · ${won(Math.min(S.fund, p.cost))} / ${won(p.cost)}` : won(p.cost) + ' 코인'}</span></span></button>${!t ? '' : done ? btn('취소', 'unbuildAsk', { id: p.id }, 'plain s') : can ? btn('짓기', 'buildAsk', { id: p.id }, 'g s') : now ? '' : btn('목표로', 'target', { id: p.id }, 's')}</div>`; };
-  return panel(t ? '마을 짓기' : '우리 마을', `<div class="body"><div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
+  const row = p => { const done = S.built.includes(p.id), now = p.id === S.target, can = S.fund >= p.cost; return `<div class="spot ${done ? 'done' : now ? 'now' : ''}" data-spot="${p.id}"><button type="button" class="go" data-a="spot" data-id="${p.id}">${ph(() => Village.placePic(p.id))}<span class="grow"><b>${h(p.name)}</b><span class="sub">${done ? '다 지었어요' : now ? `다음 목표 · ${won(Math.min(S.fund, p.cost))} / ${won(p.cost)}` : won(p.cost) + ' 코인'}</span></span></button>${!t ? now || done || p.id === ui.spot ? btn('가기', 'warp', { place: p.id }, p.id === ui.spot ? 'g s' : 's') : '' : done ? btn('취소', 'unbuildAsk', { id: p.id }, 'plain s') : can ? btn('짓기', 'buildAsk', { id: p.id }, 'g s') : now ? '' : btn('목표로', 'target', { id: p.id }, 's')}</div>`; };
+  const me = !t && S.me.no, pals = t ? [] : S.town_.filter(x => x.name && x.no !== me), one = !t && typeof ui.spot === 'number' && S.town_.find(x => x.no === ui.spot);
+  const go = t ? '' : `<label style="margin-bottom:12px">친구 집 찾기<select data-a="find"><option value="">누구네 집에 갈까요?</option>${pals.map(x => `<option value="${x.no}" ${x.no === ui.spot ? 'selected' : ''}>${x.no}번 ${h(x.name)}</option>`).join('')}</select></label>${one ? `<div class="spot now">${face(one.avatar)}<span class="grow"><b>${one.no === me ? '우리 집' : one.name ? h(one.name) + '네 집' : one.no + '번 친구의 자리'}</b></span>${btn('가기', 'warp', { no: one.no }, 'g s')}</div>` : ''}`;
+  return panel(t ? '마을 짓기' : '우리 마을', `<div class="body">${go}<div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
 }
-const book = () => panel('내 통장', `<div class="body"><div class="j" style="font-size:38px;margin-bottom:6px">${won(S.me.wallet)} <span style="font-size:20px">코인</span></div>${S.tx.map(t => txRow(t)).join('') || '<p class="empty">아직 코인이 오간 적이 없어요.</p>'}</div>`);
+/* 용돈 기입장: 지금 지갑에서 거꾸로 계산해 줄마다 남은 돈을 적음 */
+function book() {
+  let left = S.me.wallet; const rows = S.tx.map(t => { const r = { ...t, left }; left -= t.amt; return r; }).reverse(), d = x => x.slice(5, 10).replace('-', '.');
+  const line = (a, b, c, e, f, cls = '') => `<tr class="${cls}"><td>${a}</td><td class="what">${b}</td><td class="n plus">${c}</td><td class="n">${e}</td><td class="n"><b>${f}</b></td></tr>`;
+  return panel('용돈 기입장', `<div class="body" id="book"><table class="ledger"><thead><tr><th>날짜</th><th>내용</th><th class="n">들어온 돈</th><th class="n">나간 돈</th><th class="n">남은 돈</th></tr></thead><tbody>${S.tx.length ? line('', left ? '앞에서 넘어온 돈' : '처음 시작', '', '', won(left), 'first') : ''}${rows.map(t => line(d(t.at), `<b>${h(t.type)}</b> ${h(t.memo)}`, t.amt > 0 ? won(t.amt) : '', t.amt < 0 ? won(-t.amt) : '', won(t.left))).join('')}</tbody></table>${S.tx.length ? '' : '<p class="empty">아직 코인이 오간 적이 없어요.</p>'}</div>`, '', `<span class="grow">지금 내 지갑</span><b class="j" style="font-size:25px">${won(S.me.wallet)} 코인</b>`);
+}
 function till(t) {
   const s = S.shop, A = `<h3 style="font-size:21px">기다리는 손님 ${s.waiting.length}명</h3><div>${s.waiting.map(o => `<div class="line" style="flex-wrap:wrap">${face(o.avatar)}<div class="grow" style="min-width:150px"><b>${who(o.no, o.name)}</b><span>${h(o.item)} ${o.qty}개 · ${won(o.cost)} 코인</span></div>${!t && o.no === S.me.no ? '<span class="sub">내 주문은 다른 사람이 처리해요</span>' : btn('돌려보내기', 'sell', { id: o.id }, 's') + btn('물건 줬어요', 'sell', { id: o.id, ok: 1 }, 's g')}</div>`).join('') || '<p class="empty">기다리는 손님이 없어요.</p>'}</div>${t ? '' : '<p class="sub" style="margin:4px 0 22px">손님의 지갑에 얼마가 있는지는 보이지 않아요.</p>'}`;
   const L = `<div class="head"><h3 style="font-size:21px">판매 장부</h3><span class="sub">오늘 <b>${won(s.today)} 코인</b></span></div><div>${s.ledger.map(o => `<div class="line"><div class="grow"><b>${who(o.no, o.name)}</b><span class="sub">${h(o.item)} ${o.qty}개 · ${h(o.at.slice(5))}</span></div><span class="j">${won(o.cost)}</span></div>`).join('') || '<p class="empty">아직 판 물건이 없어요.</p>'}</div>`;
@@ -126,12 +145,12 @@ function till(t) {
 }
 
 /* ── 선생님 ── */
-const setup = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2 style="margin-bottom:6px">선생님, 마을을 열어 볼까요?</h2><p class="sub" style="margin-bottom:16px">직업 5개, 미션 2개, 매점 물건 4개가 예시로 들어가요. 나중에 모두 바꿀 수 있어요.</p><form data-f="setup"><label>마을 이름<input name="town" value="무지개 마을" maxlength="12" required></label><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><label>학급금고에 넣을 시작 코인<input name="start" type="number" min="0" value="5000" required></label><button class="btn g">마을 열기</button></form></div>`;
+const setup = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2 style="margin-bottom:6px">선생님, 마을을 열어 볼까요?</h2><p class="sub" style="margin-bottom:16px">직업 5개, 미션 2개, 매점 물건 4개가 예시로 들어가요. 나중에 모두 바꿀 수 있어요.</p><form data-f="setup"><label>마을 이름<input name="town" value="무지개 마을" maxlength="12" required></label><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><label>학급금고에 넣을 시작 코인<input name="start" type="number" min="0" value="5000" required></label><button class="btn g">마을 열기</button></form></div>`;
 const T_MENU = [['today', '오늘'], ['town', '마을'], ['kids', '학생'], ['jobs', '직업·미션'], ['shopT', '매점'], ['log', '거래 기록'], ['set', '설정']];
 function teacher() {
   if (!T_MENU.some(m => m[0] === ui.view)) ui.view = 'today';
   if (ui.view === 'town') return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="today" style="padding-left:20px"><span><b>${h(S.town)}</b><small>담임 화면으로 돌아가기</small></span></button>${goal()}</div>` + town().replace('data-v="home"', 'data-v="today"') + zoomer();
-  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && S.checks.length ? `<em>${S.checks.length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, set }[ui.view]() + '</div>';
+  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && S.checks.length ? `<em>${S.checks.length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, set }[ui.view]() + '</div>';
 }
 function today() {
   const all = Math.max(1, S.treasury + S.wallets);
@@ -169,7 +188,10 @@ const showPins = r => { if (r && r.ok && r.extra && r.extra.pins) { ui.pins = r.
 const by = (list, id) => list.find(x => x.id === id);
 
 const ACT = {
-  refresh: () => call('state'), go: d => { ui.view = d.v; ui.draft = ui.room = null; ui.spot = null; render(); if (document.body.classList.contains('desk')) scrollTo(0, 0); }, zoom: d => Village.zoom(Number(d.k)),
+  refresh: () => call('state'), go: d => { ui.view = d.v; ui.draft = ui.room = null; const back = ui.view; ui.spot = null; render(); if (d.v === 'book' && $('#book')) $('#book').scrollTop = 1e6; if (d.v === 'home' && back === 'home' && window.Village && S.role === 'student') Village.again(); if (document.body.classList.contains('desk')) scrollTo(0, 0); }, zoom: d => Village.zoom(Number(d.k)),
+  pose: d => window.Village && Village.pose(d.p), lap: () => { if (window.Village && Village.lap()) { ui.near = null; onNear(null); toast('준비, 출발!'); } },
+  visit: d => { ui.view = 'visit'; ui.spot = Number(d.no); render(); }, greet: d => { if (window.Village) Village.greet(Number(d.no)); toast('반가워! 놀러 와 줘서 고마워'); },
+  warp: d => { const q = d.no ? { no: Number(d.no) } : { place: d.place }; ui.view = 'home'; ui.spot = null; ui.near = null; if (window.Village) { Village.put(q); was = ''; } render(); }, find: (d, el) => { ui.spot = Number(el.value) || null; el.blur(); render(); },
   spot: d => { const same = ui.view === 'town' && ui.spot === d.id; ui.view = 'town'; ui.spot = same ? null : d.id; render(); }, target: d => call('target', { id: d.id }),
   buildAsk: d => { const p = place(d.id); ask(`${h(p.name)}을(를) 지을까요?`, `건설 기금 <b>${won(p.cost)} 코인</b>을 써요. 학급금고의 코인은 그대로예요.`, '짓기', () => { ui.spot = d.id; was = ''; call('build', { id: d.id }); }); },
   unbuildAsk: d => { const p = place(d.id); ask(`${h(p.name)} 짓기를 취소할까요?`, `건물이 사라지고 기금 ${won(p.cost)} 코인이 돌아와요.`, '취소하기', () => call('unbuild', { id: d.id })); },

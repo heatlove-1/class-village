@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (번호 + 별명 + 암호화한 계정 표시만 저장)
  */
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -453,7 +453,7 @@ var SHOP_ = {
 var TEACHER_ = {
   setup: function (d) {
     if (installed_()) fail_('이미 마을을 열었어요.');
-    var n = int_(d.count, 1, 40, '학생 수'), start = int_(d.start, 0, 1000000, '시작 코인'), town = text_(d.town, 12, '마을 이름');
+    var n = int_(d.count, 1, 30, '학생 수'), start = int_(d.start, 0, 1000000, '시작 코인'), town = text_(d.town, 12, '마을 이름');
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     ss.setSpreadsheetTimeZone(TZ);
     Object.keys(SCHEMA).forEach(function (name) {
@@ -483,8 +483,8 @@ var TEACHER_ = {
   },
 
   seats: function (d) {
-    var n = int_(d.count, 1, 40, '학생 수'), have = read_('학생').length;
-    if (have + n > 40) fail_('학생은 40명까지 만들 수 있어요.');
+    var n = int_(d.count, 1, 30, '학생 수'), have = read_('학생').length;
+    if (have + n > 30) fail_('학생은 30명까지 만들 수 있어요.');
     return { msg: n + '명 자리를 만들었어요.', extra: { pins: seats_(n) } };
   },
 
@@ -561,7 +561,7 @@ var TEACHER_ = {
   },
 
   job: function (d) {
-    var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': d.perm === 'shop' ? 'shop' : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 40, '인원') };
+    var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': d.perm === 'shop' ? 'shop' : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 30, '인원') };
     return save_('직업', 'J', d.id, o);
   },
   jobDel: function (d) {

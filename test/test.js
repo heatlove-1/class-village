@@ -12,7 +12,7 @@ let issued = 0; const total = () => { const s = ok(T('state')).state; assert.equ
 no(as('kid1', 'setup', { town: 'x', count: 3, start: 1 }), /선생님만/);
 assert.equal(as('kid1', 'state').state.reason, 'closed');
 let r = ok(T('setup', { town: '무지개 마을', count: 24, start: 5000 })); issued = 5000; const pin = Object.fromEntries(r.extra.pins.map(p => [p.no, p.pin])); total();
-assert.equal(F.triggers.length, 2); no(T('setup', { town: 'x', count: 3, start: 1 }));
+assert.equal(F.triggers.length, 2); no(T('setup', { town: 'x', count: 3, start: 1 })); no(T('seats', { count: 7 }), /30명/);
 /* 로그인과 계정 묶기 */
 for (let i = 0; i < 5; i++) assert(as('kid2', 'login', { no: 1, pin: 'xxxx' }).extra.loginFail);
 no(as('kid1', 'login', { no: 1, pin: pin[1] }), /잠겼/); shift += 11 * 60000;

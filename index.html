@@ -47,6 +47,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .wear button{border:0;border-radius:24px;background:#EFF5EE;padding:5px 5px 11px;line-height:1.3;font-size:14.5px;color:var(--mid)}.wear button[aria-pressed=true]{background:#FFE9A6;box-shadow:0 0 0 4px var(--sun);color:#4A3300}.wear img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:20px}.wear b{display:block;font:400 17px/1.25 var(--title);color:var(--ink)}.wear .sw{width:58px;height:58px;border-radius:50%;margin:20px auto;display:block;box-shadow:inset 0 -6px 0 #0001,0 0 0 4px #fff}
 .spot{display:flex;gap:14px;align-items:center;padding:12px;border-radius:26px;background:#EFF5EE;margin-bottom:10px;width:100%;border:0;text-align:left}.spot.now{background:#FFF0BF}.spot.done{background:#DDF3E0}.spot img{width:84px;height:74px;object-fit:cover;flex:none}.spot .btn{flex:none}.go{border:0;background:transparent;padding:0;text-align:left;flex:1;min-width:0;display:flex;gap:12px;align-items:center;border-radius:18px}.go b{display:block;font:400 20px/1.2 var(--title)}
 .zoom{position:absolute;left:18px;bottom:26px;display:flex;flex-direction:column;gap:8px}.zoom button{width:50px;height:50px;border-radius:25px;border:0;background:var(--paper);box-shadow:var(--sh);font:400 26px/1 var(--title)}
+/* 걸어 다닐 때 */
+#world[data-m=walk] .world-cv{cursor:pointer}
+.near{position:absolute;left:50%;bottom:136px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 20px))}.nearbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--paper);border-radius:30px;box-shadow:var(--sh);padding:11px 14px 13px 24px;animation:up .2s ease-out}.nearbox>.grow{flex:1 1 auto}.nearbox b{font:400 21px/1.2 var(--title);display:block}.nearbox:has(>.sub:last-child),.nearbox:not(:has(.btn)){padding-right:24px}
+@keyframes up{from{transform:translateY(14px);opacity:.3}}
+.poses{position:absolute;left:18px;bottom:26px;display:flex;flex-direction:column;gap:8px}.poses button{border:0;min-width:62px;min-height:46px;border-radius:24px;background:var(--paper);box-shadow:var(--sh);font:400 17px var(--title);padding:4px 14px 6px}
+.ledger{margin-top:0;font-size:15.5px}.ledger th,.ledger td{padding:9px 6px;border:1.5px solid #BFD3C2}.ledger thead th{position:sticky;top:-4px;background:#DDF3E0;border-bottom-color:#BFD3C2;font-size:14.5px;text-align:center;z-index:1}.ledger .what{white-space:normal;line-height:1.35;width:40%}.ledger .first td{background:#FFF7DD}
 /* 들어가기 */
 .gate{position:absolute;right:max(24px,6vw);top:50%;transform:translateY(-50%);width:min(400px,calc(100vw - 32px));background:var(--paper);border-radius:36px;box-shadow:var(--sh);padding:30px 32px}
 .logo{position:absolute;left:0;right:0;top:5vh;text-align:center;font:400 clamp(46px,8vw,104px)/1 var(--title);color:#fff;-webkit-text-stroke:14px #1F6B4A;paint-order:stroke fill;pointer-events:none!important;filter:drop-shadow(0 7px 0 #17513899)}.logo.l{right:min(460px,40vw)}
@@ -66,7 +72,7 @@ dialog{border:0;border-radius:34px;padding:28px 30px;width:min(480px,calc(100vw 
 .empty{padding:24px 0;text-align:center;color:var(--mid)}.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}.pcard{border:2px dashed #7E9C8B;border-radius:16px;padding:14px;display:flex;gap:14px;align-items:center;break-inside:avoid}.pcard svg{width:104px;height:104px;flex:none}.pcard .j{font-size:27px}
 .wait{position:fixed;top:0;left:0;height:5px;background:var(--sun);width:0;z-index:60;transition:width .3s}.busy .wait{width:80%;transition:width 6s ease-out}
 @media(max-width:1080px){.note1{display:none}}
-@media(max-width:760px){.hud{left:10px;right:10px;top:10px;flex-wrap:wrap;gap:8px}.chip{min-height:50px;padding-right:15px}.chip .face{width:42px;height:42px}.chip b{font-size:18px}.purse{font-size:23px}.purse::before{width:32px;height:32px}.goal{order:3;flex:1 1 100%;padding:7px 16px 9px}.panel{left:8px;right:8px;width:auto;top:auto;bottom:104px;height:52%;border-radius:28px;animation-name:none}.panel>header{padding:12px 12px 6px 20px}.panel>header h2{font-size:22px}.has .goal{display:none}.body{padding:4px 16px 16px}.tabs{padding:2px 16px 8px}.wear{padding:4px 14px 14px;gap:8px}.foot{padding:9px 14px 11px}.dock{bottom:8px;border-radius:26px;padding:5px 6px;gap:0}.dock button{min-width:58px;font-size:14px;padding:3px 3px 6px}.dock img,.dock .ph{width:48px;height:44px}.zoom{bottom:112px;left:10px}.has .zoom{display:none}.gate{right:16px;left:16px;width:auto;top:auto;bottom:16px;transform:none;padding:22px}.logo,.logo.l{right:0;top:4vh}
+@media(max-width:760px){.hud{left:10px;right:10px;top:10px;flex-wrap:wrap;gap:8px}.chip{min-height:50px;padding-right:15px}.chip .face{width:42px;height:42px}.chip b{font-size:18px}.purse{font-size:23px}.purse::before{width:32px;height:32px}.goal{order:3;flex:1 1 100%;padding:7px 16px 9px}.panel{left:8px;right:8px;width:auto;top:auto;bottom:104px;height:52%;border-radius:28px;animation-name:none}.panel>header{padding:12px 12px 6px 20px}.panel>header h2{font-size:22px}.has .goal{display:none}.body{padding:4px 16px 16px}.tabs{padding:2px 16px 8px}.wear{padding:4px 14px 14px;gap:8px}.foot{padding:9px 14px 11px}.dock{bottom:8px;border-radius:26px;padding:5px 6px;gap:0}.dock button{min-width:58px;font-size:14px;padding:3px 3px 6px}.dock img,.dock .ph{width:48px;height:44px}.near{bottom:108px;width:calc(100vw - 20px)}.nearbox{padding:9px 10px 11px 18px}.nearbox b{font-size:18px}.poses{left:10px;bottom:206px}.poses button{min-width:54px;min-height:44px;font-size:15.5px;padding:3px 9px 5px}.ledger{font-size:14px}.ledger th,.ledger td{padding:8px 4px}.ledger thead th{font-size:13px}.zoom{bottom:112px;left:10px}.has .zoom{display:none}.gate{right:16px;left:16px;width:auto;top:auto;bottom:16px;transform:none;padding:22px}.logo,.logo.l{right:0;top:4vh}
 .desk #app{display:block}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:14px 10px;gap:4px}.side h1{width:100%;font-size:22px}.side p{width:100%;padding-bottom:6px}.side button{font-size:16px;min-height:44px;padding:6px 13px;gap:6px}.card{padding:18px 16px}.money{padding:20px}}
 @media print{body,body.desk{background:#fff}.noprint,.side,#toast,#world{display:none!important}.desk #app{display:block}.card{box-shadow:none;padding:0}.pins{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -135,7 +141,7 @@ var FAKE = { user: 'teacher', owner: 'teacher', sheets: {}, props: {}, cache: {}
  * 학생 실명과 이메일은 저장하지 않습니다. (번호 + 별명 + 암호화한 계정 표시만 저장)
  */
 
-var VERSION = '1.1';
+var VERSION = '1.2';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -582,7 +588,7 @@ var SHOP_ = {
 var TEACHER_ = {
   setup: function (d) {
     if (installed_()) fail_('이미 마을을 열었어요.');
-    var n = int_(d.count, 1, 40, '학생 수'), start = int_(d.start, 0, 1000000, '시작 코인'), town = text_(d.town, 12, '마을 이름');
+    var n = int_(d.count, 1, 30, '학생 수'), start = int_(d.start, 0, 1000000, '시작 코인'), town = text_(d.town, 12, '마을 이름');
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     ss.setSpreadsheetTimeZone(TZ);
     Object.keys(SCHEMA).forEach(function (name) {
@@ -612,8 +618,8 @@ var TEACHER_ = {
   },
 
   seats: function (d) {
-    var n = int_(d.count, 1, 40, '학생 수'), have = read_('학생').length;
-    if (have + n > 40) fail_('학생은 40명까지 만들 수 있어요.');
+    var n = int_(d.count, 1, 30, '학생 수'), have = read_('학생').length;
+    if (have + n > 30) fail_('학생은 30명까지 만들 수 있어요.');
     return { msg: n + '명 자리를 만들었어요.', extra: { pins: seats_(n) } };
   },
 
@@ -690,7 +696,7 @@ var TEACHER_ = {
   },
 
   job: function (d) {
-    var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': d.perm === 'shop' ? 'shop' : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 40, '인원') };
+    var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': d.perm === 'shop' ? 'shop' : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 30, '인원') };
     return save_('직업', 'J', d.id, o);
   },
   jobDel: function (d) {
@@ -1453,10 +1459,69 @@ window.Build = (() => {
 </script>
 <script>
 try{
+/* 섬에서 걸을 수 있는 곳과 길 찾기. 그림과 상관없는 계산만 해서 test/walk.test.js 로 검사한다 */
+window.Walk = (() => {
+  const Q = .5; // 한 칸 크기
+  /* 시설이 막는 자리: [왼쪽, 오른쪽, 뒤, 앞] (시설 가운데 기준) */
+  const BLOCK = {
+    vault: [[-2.6, 2.6, -1.9, 2.2]], shop: [[-2, 2, -1.5, 2]], fountain: [[-2.3, 2.3, -1.4, 1.4], [-1.4, 1.4, -2.3, 2.3], [-1.9, 1.9, -1.9, 1.9]],
+    playground: [[-2.9, 1.4, -.9, .9], [.5, 3, -2, -.6], [.3, 2.5, 1.1, 1.7]], track: [[-5.4, 5.4, -7.1, -4.6], [5.5, 5.9, -.8, .8], [-5.9, -5.5, -.8, .8]],
+    arcade: [[-3, 3, -2.7, 2.6]], quiz: [[-3, 3, -2.3, -1.4], [-2.2, 2.2, .1, .9]], pond: [[-3.4, 3.4, -1.6, 1.6], [-2.4, 2.4, -2.2, 2.2]],
+    camp: [[-3, -.6, -2, .5], [.6, 3, -2, .5], [-.5, .5, .4, 1.4]], library: [[-2.3, 2.3, -1.8, 2.1]], wheel: [[-2.6, 2.6, -1.6, 1.6]]
+  };
+  /* 시설 앞에 서는 자리까지의 거리 */
+  const FRONT = { vault: 3.2, shop: 3, fountain: 3.2, playground: 3.2, track: 5.1, arcade: 3.6, quiz: 3.8, pond: 3.2, camp: 3, library: 3.1, wheel: 2.6 };
+
+  function make({ rx, rz, lots, fences, places, built, trees }) {
+    const W = Math.ceil((rx + 9) / Q), H = Math.ceil((rz + 9) / Q), w = 2 * W + 1, h = 2 * H + 1, wall = new Uint8Array(w * h);
+    const id = (i, j) => (j + H) * w + i + W, cx = x => Math.round(x / Q), inside = (i, j) => i >= -W && i <= W && j >= -H && j <= H;
+    const box = (l, r, b, f) => { for (let j = Math.ceil(b / Q); j <= f / Q; j++) for (let i = Math.ceil(l / Q); i <= r / Q; i++) if (inside(i, j)) wall[id(i, j)] = 1; };
+    for (let j = -H; j <= H; j++) for (let i = -W; i <= W; i++) if (Math.hypot(i * Q / (rx + 4.6), j * Q / (rz + 4.8)) > 1) wall[id(i, j)] = 1; // 풀밭 밖
+    lots.forEach(([x, z], n) => {
+      box(x - 1.9, x + 1.9, z - 2.4, z + .6);
+      if (fences[n]) { box(x - 2.95, x + 2.95, z - 2.75, z - 2.25); box(x - 2.95, x - 2.45, z - 2.5, z + 2.5); box(x + 2.45, x + 2.95, z - 2.5, z + 2.5); box(x - 2.95, x - .8, z + 2.25, z + 2.75); box(x + .8, x + 2.95, z + 2.25, z + 2.75); }
+    });
+    for (const k in places) if (k === 'vault' || k === 'shop' || built.includes(k)) BLOCK[k].forEach(b => box(places[k].x + b[0], places[k].x + b[1], places[k].z + b[2], places[k].z + b[3]));
+    trees.forEach(([x, z]) => box(x - .45, x + .45, z - .45, z + .45));
+
+    const open = (i, j) => inside(i, j) && !wall[id(i, j)], free = (x, z) => open(cx(x), cx(z));
+    /* 막힌 곳을 누르면 가장 가까운 빈 곳으로 */
+    function snap(x, z) {
+      const a = Math.max(-W, Math.min(W, cx(x))), b = Math.max(-H, Math.min(H, cx(z))); if (open(a, b)) return [x, z];
+      let best = null, bd = 1e9; for (let r = 1; r < Math.max(w, h) && (!best || r * r <= bd); r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r || !open(a + i, b + j)) continue; const d = i * i + j * j; if (d < bd) { bd = d; best = [(a + i) * Q, (b + j) * Q]; } }
+      return best;
+    }
+    /* 두 점 사이가 뚫려 있는지 */
+    function clear(x1, z1, x2, z2) { const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / .2) || 1; for (let k = 0; k <= n; k++) if (!free(x1 + (x2 - x1) * k / n, z1 + (z2 - z1) * k / n)) return false; return true; }
+    function path(x1, z1, x2, z2) {
+      const S = snap(x1, z1), E = snap(x2, z2); if (!S || !E) return []; if (clear(S[0], S[1], E[0], E[1])) return [E];
+      const si = cx(S[0]), sj = cx(S[1]), ei = cx(E[0]), ej = cx(E[1]), g = new Float32Array(w * h).fill(1e9), from = new Int32Array(w * h).fill(-1), done = new Uint8Array(w * h), heap = [];
+      const est = (i, j) => { const a = Math.abs(i - ei), b = Math.abs(j - ej); return Math.max(a, b) + .414 * Math.min(a, b); };
+      const push = e => { let k = heap.push(e) - 1; while (k) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+      const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[k][0] <= heap[c][0]) break; [heap[c], heap[k]] = [heap[k], heap[c]]; k = c; } } return t; };
+      const s = id(si, sj), e = id(ei, ej); g[s] = 0; push([est(si, sj), si, sj]); let near = s, nd = est(si, sj);
+      while (heap.length) {
+        const [, i, j] = pop(), c = id(i, j); if (done[c]) continue; done[c] = 1; const q = est(i, j); if (q < nd) { nd = q; near = c; } if (c === e) break;
+        for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { if (!a && !b || !open(i + a, j + b) || (a && b && (!open(i + a, j) || !open(i, j + b)))) continue; const n = id(i + a, j + b), v = g[c] + (a && b ? 1.414 : 1); if (v < g[n]) { g[n] = v; from[n] = c; push([v + est(i + a, j + b), i + a, j + b]); } }
+      }
+      const raw = []; for (let c = near; c !== -1; c = from[c]) raw.push([(c % w - W) * Q, (Math.floor(c / w) - H) * Q]); raw.reverse(); if (near === e) raw[raw.length - 1] = E;
+      const out = []; let k = 0, at = S; while (k < raw.length - 1) { let m = raw.length - 1; while (m > k + 1 && !clear(at[0], at[1], raw[m][0], raw[m][1])) m--; k = m; at = raw[m]; out.push(at); } return out;
+    }
+    return { free, snap, path, clear };
+  }
+  return { make, FRONT };
+})();
+if (typeof module !== 'undefined') module.exports = Walk;
+
+}catch(e){window.Walk=null}
+</script>
+<script>
+try{
 /* 우리 반 섬: 친구들의 집과 함께 지은 시설로 이루어진 3D 마을. 화면 전체에 그린다 */
 window.Village = (() => {
   const T = window.THREE, B = window.Build; if (!T || !B || !window.CHX) return null;
   const { at, grp } = B, PI = Math.PI, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let map = null, me = null, seat = null, keys = {}, steer = null, dest = null, nearKey = '', nearCb = null, stray = false, treesAt = [], peek = 0, shot = 0;
   let R, cv, cam, isle, studio, scene, sun, mode = '', raf = 0, last = 0, clock = 0, D = null, keyLand = '', land = null, pickCb = null;
   const C = { x: 0, z: 0, d: 70, h: .62, tx: 0, tz: 0, td: 70, th: .62, y: 1.4, ty: 1.4 }, pad = { r: 0, b: 0, tr: 0, tb: 0 };
   const houses = new Map(), places = new Map(); let people = [], runners = [], coins = [], clouds = [], hero = null, model = null, heroKey = '', spin = 0, mark = null, sea = null, LOT = [], RX = 31, RZ = 23.5;
@@ -1486,7 +1551,7 @@ window.Village = (() => {
   function road(g, x1, z1, x2, z2, w) { const l = Math.hypot(x2 - x1, z2 - z1), o = at(g, B.box(), '#f3e2b3', (x1 + x2) / 2, .02, (z1 + z2) / 2, [l, .06, w], [0, -Math.atan2(z2 - z1, x2 - x1), 0]); at(g, B.cyl(), '#f3e2b3', x2, .02, z2, [w / 2, .06, w / 2]); return o; }
   function ground(n) {
     if (land) { isle.remove(land); land.traverse(o => { if (o.geometry && o.userData.mine) o.geometry.dispose(); }); }
-    LOT = lots(n); land = new T.Group(); isle.add(land);
+    treesAt = []; LOT = lots(n); land = new T.Group(); isle.add(land);
     const mine = (g, m, y) => { const o = new T.Mesh(g, m); o.position.y = y; o.receiveShadow = true; o.userData.mine = 1; land.add(o); return o; };
     mine(isleG(RX + 9.5, RZ + 9.5, .5, 1.6), B.M('#f6e2ae', { roughness: 1 }), -2.05); const gm = new T.MeshStandardMaterial({ map: grass(), roughness: .95 }); mine(isleG(RX + 5.2, RZ + 5.4, .5, .9), gm, -1.04);
     const foam = B.M('#ffffff', { transparent: true, opacity: .55, roughness: 1 }); sea = [mine(isleG(RX + 12.6, RZ + 12.6, .01, .1), foam, -1.62), mine(isleG(RX + 14.6, RZ + 14.6, .01, .1), B.M('#a5ecf0', { transparent: true, opacity: .7 }), -1.66)];
@@ -1497,7 +1562,7 @@ window.Village = (() => {
     /* 나무와 꽃은 길·집·시설을 피해 심음 */
     let sd = 11; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, spots = [], spoke = (x, z) => Object.values(B.PLACES).some(p => { const px = p.x, pz = p.z, l2 = px * px + pz * pz || 1, t = Math.max(0, Math.min(1, (x * px + z * pz) / l2)); return Math.hypot(x - px * t, z - pz * t) < 1.5; }) || Math.abs(x) < 1.4 || Math.abs(z) < 1.4;
     const ok = (x, z, r) => { const e = Math.hypot(x / ix, z / iz); if (Math.abs(e - 1) * iz < 1.6 || Math.hypot(x / (RX + 4), z / (RZ + 4.2)) > .985 || Math.hypot(x, z) < 5.4 || spoke(x, z)) return false; if (r > .5 && Math.abs(x) < 8 && z > 3 && z < 26) return false; if (LOT.some(q => Math.abs(q[0] - x) < 3.2 + r && z > q[1] - 3 - r && z < q[1] + (r > .5 ? 12 : 3 + r))) return false; if (Object.values(B.PLACES).some(p => Math.hypot(p.x - x, (p.z - z) * 1.15) < p.r + .7 + r || (r > .5 && Math.abs(p.x - x) < p.r * .8 && z > p.z && z < p.z + p.r + 4))) return false; return !spots.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r); };
-    for (let i = 0, c = 0; i < 9000 && c < 70; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .8)) continue; spots.push([x, z, .8]); B.tree(g, x, z, .95 + rn() * .55, [0, 0, 1, 2, 3, 0, 1][c % 7]); c++; }
+    for (let i = 0, c = 0; i < 9000 && c < 70; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .8)) continue; spots.push([x, z, .8]); treesAt.push([x, z]); B.tree(g, x, z, .95 + rn() * .55, [0, 0, 1, 2, 3, 0, 1][c % 7]); c++; }
     for (let i = 0, c = 0; i < 2600 && c < 150; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .1)) continue; const q = B.FC[Math.floor(rn() * 5)]; for (let k = 0; k < 3; k++) B.bloom(g, x + Math.cos(k * 2.1) * .28, z + Math.sin(k * 2.1) * .28, q, 1.25); c++; }
     for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + .3; const q = grp(g, Math.cos(a) * (ix - 1.4), 0, Math.sin(a) * (iz - 1.4)); at(q, B.cyl(), '#4b6b60', 0, 1.0, 0, [.07, 2, .07]); at(q, B.sph(), '#fff3c0', 0, 2.1, 0, .24); at(q, B.cyl(), '#4b6b60', 0, 2.33, 0, [.2, .07, .2]); }
     /* 바닷가: 야자수, 파라솔, 부두와 돛단배 */
@@ -1516,6 +1581,7 @@ window.Village = (() => {
     studio = new T.Scene(); const d = light(studio, 1); d.position.set(-3, 7, 6); Object.assign(d.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); at(studio, B.cyl(), '#ffffff', 0, -.12, 0, [1.3, .2, 1.3]).receiveShadow = true; at(studio, B.cyl(), '#ffd257', 0, -.3, 0, [1.55, .18, 1.55]); at(studio, B.cyl(), '#ff9c96', 0, -.45, 0, [40, .12, 40]).receiveShadow = true;
     clouds = [[-24, 17, -30, 2.6], [12, 21, -44, 3.4], [38, 16, -26, 2.2], [-46, 20, -14, 2.8]].map(([x, y, z, s]) => { const c = new T.Group(); c.position.set(x, y, z); c.scale.setScalar(s); const m = B.M('#ffffff', { roughness: 1, emissive: '#ffffff', emissiveIntensity: .25, fog: false });[[0, 0, .8], [.9, -.1, .55], [-.85, -.1, .52], [.3, .35, .55]].forEach(([a, b, r]) => at(c, B.sph(), m, a, b, 0, [r, r * .7, r * .6])); isle.add(c); return c; });
     mark = new T.Group(); at(mark, B.cone(), B.M('#ffc83d', { emissive: '#ffb000', emissiveIntensity: .35 }), 0, 0, 0, [.62, 1.0, .62], [PI, 0, 0]); mark.visible = false; isle.add(mark);
+    dest = new T.Mesh(new T.RingGeometry(.34, .5, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85, depthWrite: false })); dest.visible = false; isle.add(dest);
     new ResizeObserver(size).observe(host); size(); drag();
     document.addEventListener('visibilitychange', () => document.hidden ? stop() : start()); calm.addEventListener('change', () => { stop(); start(); });
   }
@@ -1523,63 +1589,106 @@ window.Village = (() => {
 
   /* ── 손가락과 마우스 ── */
   function drag() {
-    const P = new Map(); let moved = 0, pinch = 0; const span = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) moved = 0; if (P.size === 2) pinch = span(); });
+    const P = new Map(); let moved = 0, pinch = 0, hold = 0; const span = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) { moved = 0; if (mode === 'walk') hold = setTimeout(() => { steer = ground2(e); wake(); }, 260); } if (P.size === 2) pinch = span(); });
     cv.addEventListener('pointermove', e => {
       const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
       if (P.size === 2) { const s = span(); if (pinch) zoom(pinch / s); pinch = s; return; }
-      if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
+      if (mode === 'walk') { if (moved > 12 || steer) { clearTimeout(hold); steer = ground2(e); } } else if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
     });
-    const up = e => { if (P.delete(e.pointerId) && !P.size && moved < 8 && e.type === 'pointerup') tap(e); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = e => { clearTimeout(hold); if (P.delete(e.pointerId) && !P.size && moved < 12 && !steer && e.type === 'pointerup') tap(e); steer = null; pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { if (mode !== 'town') return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
   }
   function pan(x, z) { C.tx = Math.max(-RX, Math.min(RX, C.tx + x)); C.tz = Math.max(-RZ, Math.min(RZ + 6, C.tz + z)); C.x = C.tx; C.z = C.tz; wake(); }
   function zoom(k) { if (mode !== 'town') return; C.td = Math.max(15, Math.min(160 * RX / 31, C.td * k)); wake(); }
+  /* 화면의 한 점이 가리키는 땅 위치 */
+  function ground2(e, y = .1) { const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position), t = -(cam.position.y - y) / v.y; return t < 0 || t > 400 ? null : [cam.position.x + v.x * t, cam.position.z + v.z * t]; }
   function tap(e) {
-    if (mode === 'dress') return play(); const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position), t = -(cam.position.y - .8) / v.y; if (t < 0) return; const x = cam.position.x + v.x * t, z = cam.position.z + v.z * t; let best = null, bd = 1;
+    if (mode === 'dress') return play(); if (mode === 'title' || mode === 'house' || mode === 'visit') return; const G = ground2(e, .8); if (!G) return; const [x, z] = G;
+    if (mode === 'walk') { const f = ground2(e); if (me && f && Math.hypot(f[0] - me.x, f[1] + .5 - me.z) < 1.1) return play(); }
+    let best = null, bd = 1;
     for (const [id, p] of Object.entries(B.PLACES)) { const q = Math.hypot(x - p.x, z + 1 - p.z) / (p.r + .6); if (q < bd) { bd = q; best = { place: id }; } }
-    D.students.forEach((s, i) => { const L = LOT[i], q = Math.max(Math.abs(x - L[0]) / 3.2, Math.abs(z + .8 - L[1]) / 3.6); if (q < bd) { bd = q; best = { no: s.no }; } }); if (best && best.no && D.me && best.no === D.me) play(); if (best && pickCb) pickCb(best);
+    D.students.forEach((s, i) => { const L = LOT[i], q = Math.max(Math.abs(x - L[0]) / 3.2, Math.abs(z + .8 - L[1]) / 3.6); if (q < bd) { bd = q; best = { no: s.no }; } }); if (mode === 'walk') { const f = ground2(e); if (!f || !me) return; const solid = !map.free(f[0], f[1]); walkTo(...(best && solid ? anchor(best) : f)); return; }
+    if (best && best.no && D.me && best.no === D.me) play(); if (best && pickCb) pickCb(best);
   }
 
   /* ── 마을 내용 맞추기: 바뀐 집·시설만 다시 지음 ── */
   function set(d) {
     D = d; const kl = String(Math.max(24, d.students.length)); if (kl !== keyLand) { ground(d.students.length); keyLand = kl; houses.forEach(clearHouse); houses.clear(); places.forEach(p => { isle.remove(p.g); B.free(p.g); isle.remove(p.s); drop(p.s); }); places.clear(); const s = RX + 14; sun.position.set(-s * .55, s * 1.25, s * .75); sun.target.position.set(0, 0, 0); Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: s * 3.4 }); sun.shadow.camera.updateProjectionMatrix(); }
     let dirty = false; const seen = new Set();
-    d.students.forEach((s, i) => { const k = JSON.stringify([s.house, s.name, i]), old = houses.get(s.no); seen.add(s.no); if (old && old.k === k) return; if (old) clearHouse(old); const L = LOT[i], g = B.house(s.house); g.position.set(L[0], 0, L[1]); isle.add(g); const t = sign(s.name || s.no + '번', 3.1); t.position.set(L[0], B.TOPY[s.house.S] + (s.house.T ? 2.3 : 1.0), L[1] - .4); isle.add(t); houses.set(s.no, { g, t, k, i }); dirty = true; });
+    d.students.forEach((s, i) => { const k = JSON.stringify([s.house, s.name, i]), old = houses.get(s.no); seen.add(s.no); if (old && old.k === k) return; if (old) clearHouse(old); const L = LOT[i], g = B.house(s.house); g.position.set(L[0], 0, L[1]); isle.add(g); const t = sign(s.name || s.no + '번', 3.1); t.position.set(L[0], B.TOPY[s.house.S] + (s.house.T ? 2.3 : 1.0), L[1] - .4); isle.add(t); houses.set(s.no, { g, t, k, i, top: B.TOPY[s.house.S] + (s.house.T ? 1 : 0) }); dirty = true; });
     houses.forEach((v, no) => { if (!seen.has(no)) { clearHouse(v); houses.delete(no); dirty = true; } });
     for (const id in B.PLACES) { const p = B.PLACES[id], on = id === 'vault' || id === 'shop' || d.built.includes(id), tg = !on && d.target === id, k = on + '|' + tg, old = places.get(id); if (old && old.k === k) continue; if (old) { isle.remove(old.g); B.free(old.g); isle.remove(old.s); drop(old.s); } const g = on ? B.place(id) : B.plot(p.r); g.position.set(p.x, 0, p.z); isle.add(g); const s = sign(on ? p.n : tg ? '다음은 ' + p.n : p.n + ' 터', on ? 5 : tg ? 5.4 : 4.2, on ? '#2f8f63' : tg ? '#ffc83d' : '#fff6dccc', on ? '#ffffff' : tg ? '#5a3d00' : '#7a6a48'); s.position.set(p.x, on ? p.top : 2.1, p.z); isle.add(s); places.set(id, { g, s, k }); dirty = true; }
-    folk(); if (dirty) R.shadowMap.needsUpdate = true;
+    if (dirty || !map) map = window.Walk.make({ rx: RX, rz: RZ, lots: LOT.slice(0, d.students.length), fences: d.students.map(s => s.house.F), places: B.PLACES, built: d.built, trees: treesAt });
+    if (d.me && seat !== d.me) { seat = d.me; const a = anchor({ no: d.me }); me = { x: a[0], z: a[1], ry: 0, way: [], lap: 0, act: '' }; stray = false; nearKey = ''; } if (!d.me) { seat = null; me = null; }
+    if (me && !map.free(me.x, me.z)) { const q = map.snap(me.x, me.z); if (q) { me.x = q[0]; me.z = q[1]; me.way = []; } }
+    folk(); if (dirty) shot = 2;
   }
   const NM = { vault: ['학급금고', 5.9], shop: ['매점', 5.6], fountain: ['분수 광장', 4.4], playground: ['놀이터', 4.9], track: ['운동장', 5.9], arcade: ['게임장', 7.6], quiz: ['퀴즈 무대', 6.2], pond: ['연못 공원', 3.3], camp: ['캠핑장', 4.0], library: ['도서관', 5.9], wheel: ['대관람차', 10.1] }; for (const k in NM) { B.PLACES[k].n = NM[k][0]; B.PLACES[k].top = NM[k][1]; }
   function clearHouse(h) { isle.remove(h.g); B.free(h.g); isle.remove(h.t); drop(h.t); }
   let folkKey = '';
   function folk() {
     const k = JSON.stringify([D.students.map(s => [s.no, s.avatar, !!s.name]), D.built, D.me, D.title]); if (k === folkKey) return; folkKey = k;
-    people.forEach(p => { isle.remove(p.g); p.flat ? 0 : CH.free(p.g); }); people = []; hero = null;
-    const S = D.students, mi = S.findIndex(s => s.no === D.me), near = new Set(); if (mi >= 0) { const L = LOT[mi]; near.add(mi); S.map((s, i) => [i, Math.hypot(LOT[i][0] - L[0], LOT[i][1] - L[1])]).sort((a, b) => a[1] - b[1]).slice(1, 4).forEach(q => near.add(q[0])); }
-    const spare = []; S.forEach((s, i) => { if (!s.name && !D.title) return; const L = LOT[i]; if (near.has(i)) { const me = i === mi; add3(s.avatar, L[0] + 1.35, L[1] + (me ? 3.35 : 3.2), me ? 1.05 : .95, !me); if (me) hero = people[people.length - 1]; } else spare.push([s, L]); });
+    people.forEach(p => { isle.remove(p.g); if (p.g3) CH.free(p.g3); if (!p.flat) CH.free(p.g); }); people = []; hero = null;
+    const S = D.students, spare = []; S.forEach((s, i) => { if (D.title ? i < 6 : !s.name) return; if (s.no === D.me) { add3(s.avatar, me.x, me.z, 1.05); hero = people[people.length - 1]; hero.g.rotation.y = me.ry; } else spare.push([s, LOT[i]]); });
     if (D.title) { [[-2.9, 5.6], [-1.75, 6.6], [-.55, 5.9], [.75, 6.8], [1.9, 5.8], [3.0, 6.7]].forEach(([x, z], i) => add3(S[i].avatar, x, z, 1.05)); }
-    const run = D.built.includes('track') ? spare.splice(0, 4) : [], hang = D.built.filter(b => b !== 'track'); run.forEach(([s], i) => add2(s.avatar, 0, 0, { run: i }));
-    spare.forEach(([s, L], i) => { const b = hang.length && i % 3 === 0 ? B.PLACES[hang[(i / 3) % hang.length]] : null; b ? add2(s.avatar, b.x + ((i * 1.7) % 3 - 1.4), b.z + b.r * .8 + .6) : add2(s.avatar, L[0] + 1.35, L[1] + 3.2); });
+    /* 운동장 네 명, 시설마다 몇 명, 나머지는 자기 집 앞 (번호 순서로 정해서 내가 누구든 같은 모습) */
+    const run = D.built.includes('track') ? spare.splice(0, 4) : [], hang = D.built.filter(b => b !== 'track'); run.forEach(([s], i) => add2(s.avatar, 0, 0, { run: i, no: s.no }));
+    spare.forEach(([s, L], i) => { const b = hang.length && i % 3 === 0 ? hang[(i / 3) % hang.length] : null, p = b && B.PLACES[b]; b ? add2(s.avatar, p.x + ((i * 1.7) % 3 - 1.4), p.z + window.Walk.FRONT[b] + .3, { no: s.no }) : add2(s.avatar, L[0] + 1.35, L[1] + 3.35, { no: s.no, walk: 1 }); });
   }
   function add3(look, x, z, s, walk) { const g = CHX.make(look); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.position.set(x, .06, z); g.scale.setScalar(s); blob(g, .62).position.y = .03; isle.add(g); people.push({ g, walk, home: [x, z], to: null, wait: 1 + Math.random() * 4 }); }
-  const texs = {}; function add2(look, x, z, o = {}) { const src = CHX.pic(look, 'full'), t = texs[src] || (texs[src] = new T.TextureLoader().load(src, wake)); t.colorSpace = T.SRGBColorSpace; const g = new T.Group(), s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .35 })); s.scale.setScalar(2.32); s.position.y = .92; g.add(s); blob(g, .55); g.position.set(x, .06, z); isle.add(g); people.push({ g, s, flat: 1, ph: Math.random() * 9, ...o }); }
+  const texs = {}; function add2(look, x, z, o = {}) { const src = CHX.pic(look, 'full'), t = texs[src] || (texs[src] = new T.TextureLoader().load(src, wake)); t.colorSpace = T.SRGBColorSpace; const g = new T.Group(), s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .35 })); s.scale.setScalar(2.32); s.position.y = .92; g.add(s); blob(g, .55); g.position.set(x, .06, z); isle.add(g); people.push({ g, s, look, flat: 1, ph: Math.random() * 9, home: [x, z], to: null, wait: 1 + Math.random() * 4, ...o }); }
+  function near3() {
+    const c = mode === 'walk' && me ? me : C, far = C.d > 48, list = people.filter(p => p.flat && (p.run === undefined || p.vis)).map(p => [p, Math.hypot(p.g.position.x - c.x, p.g.position.z - c.z)]).sort((a, b) => a[1] - b[1]); let made = 0;
+    list.forEach(([p, d], i) => { const want = !far && i < 5 && d < (p.on3 ? 15 : 12); if (want && !p.g3) { if (made++) return; p.g3 = CHX.make(p.look); p.g3.traverse(o => { if (o.isMesh) o.castShadow = false; }); p.g3.scale.setScalar(.98); p.g.add(p.g3); } if (!want && p.g3 && (far || d > 22)) { p.g.remove(p.g3); CH.free(p.g3); p.g3 = null; } p.on3 = want && !!p.g3; if (p.g3) p.g3.visible = p.on3; p.s.visible = !p.on3; });
+  }
+
+  /* ── 걷기 ── */
+  function anchor(q) { if (q.place) { const p = B.PLACES[q.place], on = q.place === 'vault' || q.place === 'shop' || D.built.includes(q.place); return [p.x - (on && q.place === 'track' ? 1.8 : 0), p.z + (on ? window.Walk.FRONT[q.place] : p.r * .7 + .7)]; } const L = LOT[D.students.findIndex(s => s.no === q.no)]; return q.no === D.me ? [L[0] + 1.35, L[1] + 3.5] : [L[0], L[1] + 3.6]; }
+  function put(q) { const a = map.snap(...anchor(q)); Object.assign(me, { x: a[0], z: a[1], ry: 0, way: [], lap: 0 }); stray = !(q.no && q.no === D.me); nearKey = ''; if (hero) hero.g.userData.act('idle'); }
+  function walkTo(x, z) { if (!me) return; me.lap = 0; me.act = ''; if (calm.matches) { const q = map.snap(x, z); if (q) { me.x = q[0]; me.z = q[1]; stray = true; } wake(); setTimeout(wake, 60); return; } me.way = map.path(me.x, me.z, x, z); if (me.way.length) { const e = me.way[me.way.length - 1]; dest.position.set(e[0], .13, e[1]); dest.visible = true; } wake(); }
+  const lapAt = u => { const L = 4.4, r = 4.05, per = 4 * L + 2 * PI * r; u = ((u + L) % per + per) % per; if (u < 2 * L) return [-L + u, r]; u -= 2 * L; if (u < PI * r) { const a = PI / 2 - u / r; return [L + Math.cos(a) * r, Math.sin(a) * r]; } u -= PI * r; if (u < 2 * L) return [L - u, -r]; const a = -PI / 2 - (u - 2 * L) / r; return [-L + Math.cos(a) * r, Math.sin(a) * r]; }, LAP = 4 * 4.4 + 2 * PI * 4.05;
+  function lap() { if (!me || calm.matches) return false; const q = B.PLACES.track; me.way = map.path(me.x, me.z, q.x, q.z + 4.05); me.lap = -1; stray = true; wake(); return true; }
+  function moveMe(dt) {
+    if (!me || !hero) return; const u = hero.g.userData; let vx = 0, vz = 0, sp = 4.6;
+    if (me.lap > 0) { me.lap += dt * 7.2; const q = B.PLACES.track, a = lapAt(me.lap), b = lapAt(me.lap + .3); me.x = q.x + a[0]; me.z = q.z + a[1]; me.ry = Math.atan2(b[0] - a[0], b[1] - a[1]); if (me.lap >= LAP) { me.lap = 0; u.act('cheer', 1.8); u.mood('joy', 1.8); } }
+    else {
+      const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+      if (kx || kz) { vx = kx; vz = kz; me.way = []; me.lap = 0; } else if (steer) { vx = steer[0] - me.x; vz = steer[1] - me.z; me.way = []; me.lap = 0; if (Math.hypot(vx, vz) < .5) vx = vz = 0; }
+      else if (me.way.length) { const w = me.way[0]; vx = w[0] - me.x; vz = w[1] - me.z; const l = Math.hypot(vx, vz); if (l < sp * dt + .02) { me.x = w[0]; me.z = w[1]; me.way.shift(); if (me.way.length) { vx = me.way[0][0] - me.x; vz = me.way[0][1] - me.z; } else { vx = vz = 0; if (me.lap === -1) me.lap = .001; } } }
+      const l = Math.hypot(vx, vz); if (l > .001) { const a = vx / l * sp * dt, b = vz / l * sp * dt; stray = true; me.act = ''; if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(vx, vz); }
+    }
+    const go = me.lap > 0 || Math.hypot(vx, vz) > .001; if (go && u.now() !== 'walk') u.act('walk'); if (!go && u.now() === 'walk') u.act('idle'); if (!me.way.length) dest.visible = false; else dest.scale.setScalar(1 + Math.sin(clock * 7) * .12);
+    const Z = B.PLACES.quiz, y = D.built.includes('quiz') && Math.hypot((me.x - Z.x) / 3.1, (me.z - Z.z) / 2.7) < 1 ? .5 : me.lap > 0 ? .16 : .08; hero.g.position.x = me.x; hero.g.position.z = me.z; hero.g.position.y += (y - hero.g.position.y) * Math.min(1, dt * 12); let d = (go || me.act ? me.ry : 0) - hero.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); hero.g.rotation.y += d * Math.min(1, dt * 11);
+  }
+  /* 가까이 있는 집이나 시설 */
+  function around() { let best = null, bd = 2.3; if (me && !(me.lap > 0)) { D.students.forEach(s => { const a = anchor(s.no === D.me ? { no: s.no } : { no: s.no }), d = Math.hypot(a[0] - me.x, a[1] - me.z); if (d < bd) { bd = d; best = { no: s.no }; } }); for (const k in B.PLACES) { const a = anchor({ place: k }), d = Math.hypot(a[0] - me.x, a[1] - me.z) - (k === 'track' ? 1.2 : .4); if (d < bd) { bd = d; best = { place: k }; } } } const key = best ? best.place || 'n' + best.no : '-'; if (key !== nearKey) { nearKey = key; if (nearCb) nearCb(best); } }
+  /* 캐릭터 앞을 가리는 집과 건물은 잠깐 치움 */
+  function clearView() {
+    const on = mode === 'walk' || mode === 'house' || mode === 'visit', x0 = C.tx, z0 = C.tz, tan = Math.tan(C.th), hide = (x, z, r, top) => { if (!on) return false; const dz = z - z0; if (dz < 1.6) return false; const k = 1 - dz / (C.td * Math.cos(C.th)); return k < -.2 ? false : top > C.ty + (dz - r * .4) * tan - 1.4 && Math.abs(x - x0) < r + 1 + 9 * Math.max(0, k); };
+    places.forEach((p, k) => { const q = B.PLACES[k]; p.g.visible = p.s.userData.on = !hide(q.x, q.z - (k === 'track' ? 5.5 : 0), q.r, k === 'vault' || k === 'shop' || D.built.includes(k) ? q.top : .5); }); houses.forEach(q => { const L = LOT[q.i]; q.g.visible = q.t.userData.on = !hide(L[0], L[1], 2.8, q.top); }); people.forEach(p => { if (p !== hero && mode !== 'title') p.g.visible = !on || p.g.position.z < z0 + C.td * .62; });
+  }
+
 
   /* ── 카메라 ── */
+  function follow() { const wide = cam.aspect > .9; C.tx = me.x; C.tz = me.z - (stray ? 0 : 1.6); C.td = stray ? wide ? 23 : 31 : wide ? 19 : 27; C.th = stray ? .5 : .2; C.ty = stray ? .9 : 1.8; }
+  /* 놀러 가면 친구가 어디에 있든 문 앞으로 나와 맞아 줌 */
+  function door(no) {
+    people.forEach(p => { if (p.vis) { p.g.position.set(...p.vis); p.vis = null; p.to = null; } }); const p = no && people.find(q => q.no === no), L = p && LOT[D.students.findIndex(q => q.no === no)]; if (!p) return;
+    p.vis = p.g.position.toArray(); p.g.position.set(L[0] + 1.5, .06, L[1] + 3.5); p.s.scale.x = 2.32; if (me) { me.x = L[0] - .3; me.z = L[1] + 3.7; me.way = []; me.ry = 0; me.act = ''; if (hero) { hero.g.position.set(me.x, .08, me.z); hero.g.rotation.y = .5; hero.g.userData.act('cheer', 1.2); } }
+  }
   function view(m, id) {
-    const was = mode; mode = m; mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
+    const was = mode; mode = m; if (D && D.students && m !== 'dress') door(m === 'visit' ? id : 0); mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
     if (m === 'dress') { scene = studio; C.x = C.tx = C.z = C.tz = 0; C.td = C.d = 8.6; C.th = C.h = .12; C.ty = C.y = 1.2; }
     else {
       scene = isle; const jump = !was || was === 'dress' || was === 'title';
       if (m === 'title') { C.tx = 0; C.tz = 4.2; C.td = wide ? 25 : 34; C.th = .22; C.ty = 3.1; }
-      if (m === 'home') { const L = LOT[Math.max(0, D.students.findIndex(s => s.no === D.me))]; C.tx = L[0]; C.tz = L[1] + .8; C.td = wide ? 19 : 26; C.th = .17; C.ty = 2.5; }
+      if (m === 'walk') follow();
+      if (m === 'visit') { const L = LOT[D.students.findIndex(s => s.no === id)]; C.tx = L[0]; C.tz = L[1] + .8; C.td = wide ? 18 : 25; C.th = .24; C.ty = 1.5; }
       if (m === 'house') { const L = LOT[Math.max(0, D.students.findIndex(s => s.no === D.me))]; C.tx = L[0]; C.tz = L[1]; C.td = wide ? 20 : 27; C.th = .4; C.ty = 1.7; }
       if (m === 'town') { C.th = .72; C.ty = 0; if (id === undefined) { C.tx = 0; C.tz = 3; { const f = Math.max(.4, 1 - pad.tr / (cv.clientWidth || 1)), v = Math.max(.4, 1 - pad.tb / (cv.clientHeight || 1)); C.td = Math.min(150 * RX / 31, Math.max((RX + 6) / (.268 * cam.aspect * f), (RZ + 9) * .68 / (.268 * v))); } } else if (typeof id === 'number') { const L = LOT[D.students.findIndex(s => s.no === id)]; if (L) { C.tx = L[0]; C.tz = L[1]; C.td = 26; C.th = .5; } } else { const p = B.PLACES[id]; C.tx = p.x; C.tz = p.z; C.td = 22 + p.r * 3.6; C.th = .5; C.ty = p.top * .55; mark.visible = true; mark.position.set(p.x, p.top + 2.2, p.z); mark.userData.y = p.top + 2; } }
-      if (jump) { Object.assign(C, { x: C.tx, z: C.tz, d: C.td * (m === 'home' ? 1.5 : 1), h: C.th, y: C.ty }); }
-      /* 우리 집을 볼 때는 앞을 막는 건물과 집을 잠깐 치움 */
-      const L = (m === 'home' || m === 'house') && LOT[D.students.findIndex(s => s.no === D.me)], front = (x, z, r) => !!L && z > L[1] + 4 && Math.abs(x - L[0]) < r + 9;
-      places.forEach((p, k) => { p.g.visible = p.s.userData.on = !front(B.PLACES[k].x, B.PLACES[k].z, B.PLACES[k].r); }); houses.forEach((q, no) => { q.g.visible = q.t.userData.on = no === D.me || !front(q.g.position.x, q.g.position.z, 0); }); people.forEach(p => p.g.visible = p === hero || !front(p.g.position.x, p.g.position.z, 0));
-    } cv.parentNode.dataset.m = m; R.shadowMap.needsUpdate = true; if (calm.matches) place(1); start(); wake();
+      if (jump) { Object.assign(C, { x: C.tx, z: C.tz, d: C.td * (m === 'walk' ? 1.35 : 1), h: C.th, y: C.ty }); }
+    } cv.parentNode.dataset.m = m; steer = null; keys = {}; shot = Math.max(shot, 1); if (m !== 'dress') { near3(); clearView(); } if (calm.matches) place(1); start(); wake();
   }
   function place(k) {
     for (const [a, b] of [['x', 'tx'], ['z', 'tz'], ['d', 'td'], ['h', 'th'], ['y', 'ty']]) C[a] += (C[b] - C[a]) * k; pad.r += (pad.tr - pad.r) * k; pad.b += (pad.tb - pad.b) * k;
@@ -1588,13 +1697,14 @@ window.Village = (() => {
   const inset = (r, b) => { pad.tr = r; pad.tb = b; wake(); };
 
   function step(dt) {
-    clock += dt; place(1 - Math.exp(-dt * 4.2));
+    clock += dt; if (mode === 'walk') { moveMe(dt); follow(); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
     if (mode === 'dress') { if (model) { model.userData.tick(dt, clock); model.rotation.y = spin; } }
     else {
       people.forEach(p => {
-        if (p.flat) { if (p.run !== undefined) { const q = B.PLACES.track, L = 4.4, r = 2.75 + p.run * .46, per = 4 * L + 2 * PI * r; let u = (clock * 2.1 * (1 + p.run * .04) + p.run * 7) % per, x, z, dir; if (u < 2 * L) { x = -L + u; z = r; dir = 1; } else if ((u -= 2 * L) < PI * r) { const a = PI / 2 - u / r; x = L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > 0 ? 1 : -1; } else if ((u -= PI * r) < 2 * L) { x = L - u; z = -r; dir = -1; } else { const a = -PI / 2 - (u - 2 * L) / r; x = -L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > -PI ? -1 : 1; } p.g.position.set(q.x + x, .16, q.z + z); p.s.scale.x = 2.32 * dir; p.s.position.y = .92 + Math.abs(Math.sin(clock * 9 + p.ph)) * .16; } else p.s.position.y = .92 + Math.max(0, Math.sin(clock * 1.7 + p.ph) - .75) * .9; return; }
-        const u = p.g.userData; if (mode === 'home' || mode === 'house' || mode === 'title' || C.d < 40) {
-          if (p.walk) { if (!p.to) { if ((p.wait -= dt) < 0) { p.to = [p.home[0] + (Math.random() - .5) * 2.6, p.home[1] + Math.random() * .7]; u.act('walk'); } } else { const dx = p.to[0] - p.g.position.x, dz = p.to[1] - p.g.position.z, l = Math.hypot(dx, dz); if (l < .06) { p.to = null; p.wait = 2 + Math.random() * 5; u.act(Math.random() < .4 ? 'dance' : 'idle', 2); p.g.rotation.y = 0; } else { p.g.position.x += dx / l * dt * .7; p.g.position.z += dz / l * dt * .7; p.g.rotation.y = Math.atan2(dx, dz); } } }
+        if (p.flat) { if (p.run !== undefined && !p.vis) { const q = B.PLACES.track, L = 4.4, r = 2.75 + p.run * .46, per = 4 * L + 2 * PI * r; let u = (clock * 2.1 * (1 + p.run * .04) + p.run * 7) % per, x, z, dir; if (u < 2 * L) { x = -L + u; z = r; dir = 1; } else if ((u -= 2 * L) < PI * r) { const a = PI / 2 - u / r; x = L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > 0 ? 1 : -1; } else if ((u -= PI * r) < 2 * L) { x = L - u; z = -r; dir = -1; } else { const a = -PI / 2 - (u - 2 * L) / r; x = -L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > -PI ? -1 : 1; } p.g.position.set(q.x + x, .16, q.z + z); p.s.scale.x = 2.32 * dir; p.s.position.y = .92 + Math.abs(Math.sin(clock * 9 + p.ph)) * .16; } else p.s.position.y = .92 + Math.max(0, Math.sin(clock * 1.7 + p.ph) - .75) * .9; if (!p.on3) return; }
+        const body = p.g3 || p.g, u = body.userData; if (p === hero || mode === 'title' || C.d < 48) {
+          if (p.flat && me && mode === 'walk') { const dx = me.x - p.g.position.x, dz = me.z - p.g.position.z, l = Math.hypot(dx, dz); if (l < 2.6) { if (!p.hi) { p.hi = 1; p.to = null; u.act('cheer', 1.1); u.mood('joy', 1.4); } p.wait = 1.5; let a = Math.atan2(dx, dz) - body.rotation.y; body.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 6); } else if (l > 5) p.hi = 0; }
+          if (p.walk && !p.vis) { if (!p.to) { if ((p.wait -= dt) < 0) { p.to = [p.home[0] + (Math.random() - .5) * 2.6, p.home[1] + Math.random() * .7]; u.act('walk'); } } else { const dx = p.to[0] - p.g.position.x, dz = p.to[1] - p.g.position.z, l = Math.hypot(dx, dz); if (l < .06) { p.to = null; p.wait = 2 + Math.random() * 5; u.act(Math.random() < .4 ? 'dance' : 'idle', 2); body.rotation.y = 0; } else { p.g.position.x += dx / l * dt * .7; p.g.position.z += dz / l * dt * .7; body.rotation.y = Math.atan2(dx, dz); } } }
           else if (mode === 'title' && u.now() === 'idle' && Math.random() < dt * .14) u.act(['cheer', 'dance', 'spin'][Math.floor(Math.random() * 3)], 1.5); u.tick(dt, clock);
         }
       });
@@ -1605,8 +1715,10 @@ window.Village = (() => {
     }
   }
   /* 이름표는 화면에서 비슷한 크기로 보이게 */
-  function tags() { const f = s => { const d = s.position.distanceTo(cam.position), k = Math.max(.24, Math.min(1.7, d / 78)), w = s.userData.w || (s.userData.w = s.scale.x); s.scale.set(w * k, w * k * .293, 1); s.visible = mode !== 'title' && d > 9 && s.userData.on !== false; }; houses.forEach((h, no) => { f(h.t); if (mode !== 'town' && no === D.me) h.t.visible = false; }); places.forEach(p => f(p.s)); }
-  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress') R.shadowMap.needsUpdate = true; R.render(scene, cam); }
+  function tags() { const f = s => { const d = s.position.distanceTo(cam.position), k = Math.max(mode === 'town' ? .24 : .46, Math.min(1.7, d / 78)), w = s.userData.w || (s.userData.w = s.scale.x); s.scale.set(w * k, w * k * .293, 1); s.visible = mode !== 'title' && d > 9 && s.userData.on !== false; }; houses.forEach((h, no) => { f(h.t); if (mode !== 'town' && !stray && no === D.me) h.t.visible = false; }); places.forEach(p => f(p.s)); }
+  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress') R.shadowMap.needsUpdate = true;
+    else if (shot > 0) { /* 가려서 숨긴 건물의 그림자도 남도록 모두 보이게 두고 그림자를 뜸 */ shot--; const off = []; [...places.values(), ...houses.values()].forEach(q => { if (!q.g.visible) { off.push(q.g); q.g.visible = true; } }); R.shadowMap.needsUpdate = true; R.render(scene, cam); off.forEach(g => g.visible = false); }
+    R.render(scene, cam); }
   let slow = 0, seen = 0, ratio = Math.min(devicePixelRatio || 1, 1.5);
   function loop(t) {
     raf = requestAnimationFrame(loop); const dt = (t - last) / 1000; if (dt < .022) return; last = t; draw(Math.min(dt, .06));
@@ -1614,9 +1726,17 @@ window.Village = (() => {
   }
   function start() { if (raf || !cv || !scene || document.hidden || calm.matches || hidden) return; last = performance.now(); raf = requestAnimationFrame(loop); }
   function stop() { cancelAnimationFrame(raf); raf = 0; } let hidden = false; const show = on => { hidden = !on; cv.style.visibility = on ? '' : 'hidden'; on ? start() : stop(); };
-  let wk = 0; function wake() { if (!raf && scene && !hidden && !wk) wk = requestAnimationFrame(() => { wk = 0; if (calm.matches) place(1); if (scene === isle) tags(); draw(calm.matches ? .016 : 0); }); }
+  let wk = 0; function wake() { if (!raf && scene && !hidden && !wk) wk = requestAnimationFrame(() => { wk = 0; if (calm.matches) place(1); if (scene === isle) { if (calm.matches) { if (mode === 'walk') { follow(); place(1); around(); } near3(); clearView(); } tags(); } draw(calm.matches ? .016 : 0); }); }
+
+  /* ── 방향키 ── */
+  const KEY = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r' };
+  addEventListener('keydown', e => { const k = KEY[e.code], f = document.activeElement; if (!k || mode !== 'walk' || hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (f && /INPUT|SELECT|TEXTAREA/.test(f.tagName))) return; e.preventDefault(); if (calm.matches) { const q = { u: [0, -1.5], d: [0, 1.5], l: [-1.5, 0], r: [1.5, 0] }[k]; if (me && map.free(me.x + q[0], me.z + q[1])) walkTo(me.x + q[0], me.z + q[1]); return; } keys[k] = 1; });
+  addEventListener('keyup', e => { delete keys[KEY[e.code]]; }); addEventListener('blur', () => { keys = {}; steer = null; });
 
   /* ── 밖에서 쓰는 것 ── */
+  function pose(a) { if (!me || !hero) return; me.way = []; me.lap = 0; me.act = a; me.ry = 0; hero.g.userData.act(a, a === 'sit' ? 0 : 2); hero.g.userData.mood('joy', 2); wake(); }
+  function greet(no) { const p = people.find(q => q.no === no); if (p && p.g3) { p.g3.userData.act('cheer', 1.6); p.g3.userData.mood('joy', 1.8); return true; } return false; }
+
   function dress(look) { const k = JSON.stringify(look); if (k === heroKey) return; heroKey = k; if (model) { studio.remove(model); CH.free(model); } model = CHX.make(look); model.scale.setScalar(1.45); studio.add(model); model.userData.act('cheer', .7); wake(); }
   function preview(h) { const s = D.students.find(q => q.no === D.me); if (s) { set({ ...D, students: D.students.map(q => q === s ? { ...q, house: { ...h } } : q) }); wake(); } }
   const who = () => mode === 'dress' ? model : hero && hero.g;
@@ -1630,7 +1750,7 @@ window.Village = (() => {
   const icon = k => k === 'store' ? CHX.shot('i-s', () => { const g = B.place('shop'); g.rotation.y = -.35; return g; }, [0, 4, 13.5], [0, 2.05, 0]) : k === 'town' ? CHX.shot('i-t', () => { const g = B.place('fountain'); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [0, 6, 12.5], [0, 1.3, 0]) : CHX.shot('i-' + k, () => { const g = new T.Group(); ICON[k](g); return g; }, [0, 2.2, 7], [0, k === 'book' ? .6 : 1, 0]);
   const homePic = (h, big) => CHX.shot('hm' + JSON.stringify(h) + (big || ''), () => B.house(h), big ? [3, 5, 15.5] : [4.5, 6.5, 18], [0, big ? 1.9 : 1.6, 0]);
   const placePic = id => CHX.shot('pl-' + id, () => { const g = B.place(id); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [B.PLACES[id].r * 1.4, B.PLACES[id].r * 1.9 + 2, B.PLACES[id].r * 4.9 + 4], [0, B.PLACES[id].top * .4, 0]);
-  return { mount(h, cb) { pickCb = cb; setup(h); }, set, view, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
+  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
 })();
 
 }catch(e){window.Village=null}
@@ -1703,20 +1823,32 @@ function render() {
   if (live) timer = setTimeout(poll, (live + Math.random() * live * .4) * 1000);
 }
 function scene(desk, P) {
-  const V = Village, w = $('#world'); if (!$('.world-cv')) V.mount(w, onPick);
+  const V = Village, w = $('#world'); if (!$('.world-cv')) V.mount(w, onPick, onNear);
   V.show(!desk); if (desk) { was = ''; return; }
   const small = innerWidth <= 760, gate = $('.gate'); P ? small ? V.inset(0, P.offsetHeight + 90) : V.inset(P.offsetWidth + 18, 40) : gate ? small ? V.inset(0, gate.offsetHeight) : V.inset(gate.offsetWidth + 60, 0) : V.inset(0, small ? 90 : 60);
   const me = S.role === 'student' && S.me.name ? S.me.no : null, list = S.role === 'teacher' && S.installed ? S.students : me ? S.town_ : null;
   V.set(list ? { students: list, me, built: S.built, target: S.target } : { students: guests(), me: null, built: ['fountain', 'playground', 'track', 'arcade', 'quiz', 'pond', 'library', 'wheel'], title: 1 });
-  const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town'].includes(ui.view) ? ui.view : 'home';
+  const m = !list ? 'title' : !me ? 'town' : ['dress', 'house', 'town', 'visit'].includes(ui.view) ? ui.view : 'walk';
   if (m === 'dress') V.dress(ui.draft); if (m === 'house') V.preview(ui.room);
-  const key = m + (m === 'town' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' ? ui.spot ?? undefined : undefined); was = key; }
+  const key = m + (m === 'town' || m === 'visit' ? ':' + (ui.spot ?? '') : ''); if (key !== was) { V.view(m, m === 'town' || m === 'visit' ? ui.spot ?? undefined : undefined); was = key; }
 }
 function onPick(p) {
   if (S.role === 'guest' || !S.installed) return; const st = S.role === 'student';
-  if (p.no) { if (st && p.no === S.me.no) { if (ui.view === 'town') { ui.view = 'home'; render(); } return; } const s = (st ? S.town_ : S.students).find(x => x.no === p.no); toast(s.name ? `${s.name}의 집` : `${s.no}번 친구의 자리`); if (ui.view === 'town') { ui.spot = p.no; render(); } return; }
+  if (p.no) { if (st && p.no === S.me.no) { if (ui.view === 'town') { ui.spot = p.no; render(); } return; } const s = (st ? S.town_ : S.students).find(x => x.no === p.no); toast(s.name ? `${s.name}의 집` : `${s.no}번 친구의 자리`); if (ui.view === 'town') { ui.spot = p.no; render(); } return; }
   if (ui.view === 'dress' || ui.view === 'house') return; if (st && p.place === 'shop') { ui.view = 'store'; ui.spot = null; return render(); } ui.view = 'town'; ui.spot = p.place; render(); const e = $(`[data-spot="${p.place}"]`); if (e) e.scrollIntoView({ block: 'nearest' });
 }
+/* 집이나 시설 앞에 서면 할 수 있는 일 */
+function onNear(p) { ui.near = p; const e = $('#near'); if (e) e.innerHTML = nearBox(); }
+const DO = { fountain: ['춤추기', 'dance'], playground: ['신나게 놀기', 'spin'], quiz: ['무대에서 춤추기', 'dance'], pond: ['앉아서 쉬기', 'sit'], camp: ['불 쬐기', 'sit'], library: ['앉아서 쉬기', 'sit'], wheel: ['손 흔들기', 'cheer'] };
+function nearBox() {
+  const p = ui.near; if (!p || S.role !== 'student' || ui.view !== 'home') return ''; let name = '', sub = '', b = '';
+  if (p.no) { if (p.no === S.me.no) { name = '우리 집'; b = btn('집 꾸미기', 'go', { v: 'house' }, 'g'); } else { const f = S.town_.find(x => x.no === p.no); if (!f) return ''; name = f.name ? `${h(f.name)}네 집` : `${f.no}번 친구의 자리`; if (f.name) b = btn('똑똑, 놀러 왔어', 'visit', { no: p.no }, 'g'); else sub = '아직 마을에 오지 않았어요'; } }
+  else if (p.place === 'shop') { name = '매점'; b = btn('물건 보기', 'go', { v: 'store' }, 'g') + (S.shop ? btn('계산대 보기', 'go', { v: 'till' }) : ''); }
+  else if (p.place === 'vault') { name = '학급금고'; sub = `${won(S.treasury)} 코인이 있어요`; b = btn('기부하기', 'donateOpen', {}, 'g'); }
+  else { const q = place(p.place); name = h(q.name); if (!S.built.includes(q.id)) { name += ' 터'; sub = `${won(q.cost)} 코인이 모이면 지을 수 있어요`; } else if (q.id === 'track') b = btn('한 바퀴 달리기', 'lap', {}, 'g'); else if (DO[q.id]) b = btn(DO[q.id][0], 'pose', { p: DO[q.id][1] }, 'g'); else sub = '게임은 아직 준비 중이에요'; }
+  return `<div class="nearbox"><span class="grow"><b>${name}</b>${sub ? `<span class="sub">${sub}</span>` : ''}</span>${b}</div>`;
+}
+const visit = () => { const f = S.town_.find(x => x.no === ui.spot); if (!f) return ''; return `<div class="near"><div class="nearbox">${face(f.avatar)}<span class="grow"><b>${h(f.name)}네 집</b><span class="sub">집 안 구경은 다음에 열려요</span></span>${btn('인사하기', 'greet', { no: f.no }, 'g')}${btn('나가기', 'go', { v: 'home' })}</div></div>`; };
 function poll() {
   const f = document.activeElement;
   if (document.hidden || $('dialog[open]') || busy || (f && /INPUT|SELECT/.test(f.tagName))) { timer = setTimeout(poll, 15000); return; }
@@ -1729,12 +1861,12 @@ const naming = () => `<div class="logo l">${h(S.town)}</div><div class="gate"><h
 /* ── 학생 ── */
 function goal() { const p = S.target && place(S.target); if (!p || S.built.includes(p.id)) return ''; const k = Math.min(100, S.fund / p.cost * 100), done = S.fund >= p.cost; return `<button type="button" class="chip goal" data-a="spot" data-id="${p.id}"><span><b>${h(p.name)}</b>${done ? '이제 지을 수 있어요!' : `${won(S.fund)} / ${won(p.cost)}`}</span><div class="bar" role="progressbar" aria-label="${h(p.name)} 건설 기금" aria-valuenow="${Math.round(k)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${k}%"></i></div></button>`; }
 function student() {
-  const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '통장', () => Village.icon('book')]];
+  const m = S.me, left = S.tasks.filter(t => !t.state || t.state === '다시').length, D = [['tasks', '할 일', () => Village.icon('tasks'), left], ['store', '매점', () => Village.icon('store')], ['dress', '내 모습', () => CHX.pic(m.avatar, 'bust')], ['house', '우리 집', () => Village.homePic(m.house)], ['town', '마을', () => Village.icon('town')], ['book', '용돈', () => Village.icon('book')]];
   if (S.shop) D.splice(2, 0, ['till', '계산대', () => Village.icon('till'), S.shop.waiting.length]);
-  if (ui.view !== 'home' && !D.some(d => d[0] === ui.view)) ui.view = 'home';
+  if (ui.view !== 'home' && ui.view !== 'visit' && !D.some(d => d[0] === ui.view)) ui.view = 'home';
   return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="home">${face(m.avatar)}<span><b>${h(m.name)}</b><small>${m.no}번 · ${m.job ? h(m.job.name) : '직업 찾는 중'}</small></span></button>${goal()}<div class="chip purse" aria-label="내 지갑 ${won(m.wallet)} 코인">${won(m.wallet)}</div></div>`
     + (ui.view === 'home' && S.tasks.length ? `<section class="note1"><h2>오늘 할 일</h2>${S.tasks.slice(0, 4).map(t => taskRow(t, 1)).join('')}</section>` : '')
-    + (ui.view === 'home' ? '' : { tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
+    + (ui.view === 'home' ? `<div class="near" id="near" aria-live="polite">${nearBox()}</div><div class="poses" role="group" aria-label="몸짓">${[['인사', 'cheer'], ['춤', 'dance'], ['앉기', 'sit']].map(([n, p]) => `<button type="button" data-a="pose" data-p="${p}">${n}</button>`).join('')}</div>` : { visit, tasks, store, dress, house, town, book, till: () => panel('매점 계산대', `<div class="body">${till(false)}</div>`) }[ui.view]())
     + (ui.view === 'town' ? zoomer() : '')
     + `<nav class="dock" aria-label="메뉴">${D.map(([v, n, p, b]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${ph(p)}${n}${b ? `<em aria-label="${b}개">${b}</em>` : ''}</button>`).join('')}</nav>`;
 }
@@ -1759,10 +1891,17 @@ function kit(k) {
 const dress = () => kit(KIT.dress), house = () => kit(KIT.house);
 function town() {
   const t = S.role === 'teacher', sort = [...S.places].sort((a, b) => S.built.includes(a.id) - S.built.includes(b.id) || (b.id === S.target) - (a.id === S.target) || a.cost - b.cost);
-  const row = p => { const done = S.built.includes(p.id), now = p.id === S.target, can = S.fund >= p.cost; return `<div class="spot ${done ? 'done' : now ? 'now' : ''}" data-spot="${p.id}"><button type="button" class="go" data-a="spot" data-id="${p.id}">${ph(() => Village.placePic(p.id))}<span class="grow"><b>${h(p.name)}</b><span class="sub">${done ? '다 지었어요' : now ? `다음 목표 · ${won(Math.min(S.fund, p.cost))} / ${won(p.cost)}` : won(p.cost) + ' 코인'}</span></span></button>${!t ? '' : done ? btn('취소', 'unbuildAsk', { id: p.id }, 'plain s') : can ? btn('짓기', 'buildAsk', { id: p.id }, 'g s') : now ? '' : btn('목표로', 'target', { id: p.id }, 's')}</div>`; };
-  return panel(t ? '마을 짓기' : '우리 마을', `<div class="body"><div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
+  const row = p => { const done = S.built.includes(p.id), now = p.id === S.target, can = S.fund >= p.cost; return `<div class="spot ${done ? 'done' : now ? 'now' : ''}" data-spot="${p.id}"><button type="button" class="go" data-a="spot" data-id="${p.id}">${ph(() => Village.placePic(p.id))}<span class="grow"><b>${h(p.name)}</b><span class="sub">${done ? '다 지었어요' : now ? `다음 목표 · ${won(Math.min(S.fund, p.cost))} / ${won(p.cost)}` : won(p.cost) + ' 코인'}</span></span></button>${!t ? now || done || p.id === ui.spot ? btn('가기', 'warp', { place: p.id }, p.id === ui.spot ? 'g s' : 's') : '' : done ? btn('취소', 'unbuildAsk', { id: p.id }, 'plain s') : can ? btn('짓기', 'buildAsk', { id: p.id }, 'g s') : now ? '' : btn('목표로', 'target', { id: p.id }, 's')}</div>`; };
+  const me = !t && S.me.no, pals = t ? [] : S.town_.filter(x => x.name && x.no !== me), one = !t && typeof ui.spot === 'number' && S.town_.find(x => x.no === ui.spot);
+  const go = t ? '' : `<label style="margin-bottom:12px">친구 집 찾기<select data-a="find"><option value="">누구네 집에 갈까요?</option>${pals.map(x => `<option value="${x.no}" ${x.no === ui.spot ? 'selected' : ''}>${x.no}번 ${h(x.name)}</option>`).join('')}</select></label>${one ? `<div class="spot now">${face(one.avatar)}<span class="grow"><b>${one.no === me ? '우리 집' : one.name ? h(one.name) + '네 집' : one.no + '번 친구의 자리'}</b></span>${btn('가기', 'warp', { no: one.no }, 'g s')}</div>` : ''}`;
+  return panel(t ? '마을 짓기' : '우리 마을', `<div class="body">${go}<div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
 }
-const book = () => panel('내 통장', `<div class="body"><div class="j" style="font-size:38px;margin-bottom:6px">${won(S.me.wallet)} <span style="font-size:20px">코인</span></div>${S.tx.map(t => txRow(t)).join('') || '<p class="empty">아직 코인이 오간 적이 없어요.</p>'}</div>`);
+/* 용돈 기입장: 지금 지갑에서 거꾸로 계산해 줄마다 남은 돈을 적음 */
+function book() {
+  let left = S.me.wallet; const rows = S.tx.map(t => { const r = { ...t, left }; left -= t.amt; return r; }).reverse(), d = x => x.slice(5, 10).replace('-', '.');
+  const line = (a, b, c, e, f, cls = '') => `<tr class="${cls}"><td>${a}</td><td class="what">${b}</td><td class="n plus">${c}</td><td class="n">${e}</td><td class="n"><b>${f}</b></td></tr>`;
+  return panel('용돈 기입장', `<div class="body" id="book"><table class="ledger"><thead><tr><th>날짜</th><th>내용</th><th class="n">들어온 돈</th><th class="n">나간 돈</th><th class="n">남은 돈</th></tr></thead><tbody>${S.tx.length ? line('', left ? '앞에서 넘어온 돈' : '처음 시작', '', '', won(left), 'first') : ''}${rows.map(t => line(d(t.at), `<b>${h(t.type)}</b> ${h(t.memo)}`, t.amt > 0 ? won(t.amt) : '', t.amt < 0 ? won(-t.amt) : '', won(t.left))).join('')}</tbody></table>${S.tx.length ? '' : '<p class="empty">아직 코인이 오간 적이 없어요.</p>'}</div>`, '', `<span class="grow">지금 내 지갑</span><b class="j" style="font-size:25px">${won(S.me.wallet)} 코인</b>`);
+}
 function till(t) {
   const s = S.shop, A = `<h3 style="font-size:21px">기다리는 손님 ${s.waiting.length}명</h3><div>${s.waiting.map(o => `<div class="line" style="flex-wrap:wrap">${face(o.avatar)}<div class="grow" style="min-width:150px"><b>${who(o.no, o.name)}</b><span>${h(o.item)} ${o.qty}개 · ${won(o.cost)} 코인</span></div>${!t && o.no === S.me.no ? '<span class="sub">내 주문은 다른 사람이 처리해요</span>' : btn('돌려보내기', 'sell', { id: o.id }, 's') + btn('물건 줬어요', 'sell', { id: o.id, ok: 1 }, 's g')}</div>`).join('') || '<p class="empty">기다리는 손님이 없어요.</p>'}</div>${t ? '' : '<p class="sub" style="margin:4px 0 22px">손님의 지갑에 얼마가 있는지는 보이지 않아요.</p>'}`;
   const L = `<div class="head"><h3 style="font-size:21px">판매 장부</h3><span class="sub">오늘 <b>${won(s.today)} 코인</b></span></div><div>${s.ledger.map(o => `<div class="line"><div class="grow"><b>${who(o.no, o.name)}</b><span class="sub">${h(o.item)} ${o.qty}개 · ${h(o.at.slice(5))}</span></div><span class="j">${won(o.cost)}</span></div>`).join('') || '<p class="empty">아직 판 물건이 없어요.</p>'}</div>`;
@@ -1770,12 +1909,12 @@ function till(t) {
 }
 
 /* ── 선생님 ── */
-const setup = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2 style="margin-bottom:6px">선생님, 마을을 열어 볼까요?</h2><p class="sub" style="margin-bottom:16px">직업 5개, 미션 2개, 매점 물건 4개가 예시로 들어가요. 나중에 모두 바꿀 수 있어요.</p><form data-f="setup"><label>마을 이름<input name="town" value="무지개 마을" maxlength="12" required></label><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><label>학급금고에 넣을 시작 코인<input name="start" type="number" min="0" value="5000" required></label><button class="btn g">마을 열기</button></form></div>`;
+const setup = () => `<div class="logo l">우리 반 마을</div><div class="gate"><h2 style="margin-bottom:6px">선생님, 마을을 열어 볼까요?</h2><p class="sub" style="margin-bottom:16px">직업 5개, 미션 2개, 매점 물건 4개가 예시로 들어가요. 나중에 모두 바꿀 수 있어요.</p><form data-f="setup"><label>마을 이름<input name="town" value="무지개 마을" maxlength="12" required></label><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><label>학급금고에 넣을 시작 코인<input name="start" type="number" min="0" value="5000" required></label><button class="btn g">마을 열기</button></form></div>`;
 const T_MENU = [['today', '오늘'], ['town', '마을'], ['kids', '학생'], ['jobs', '직업·미션'], ['shopT', '매점'], ['log', '거래 기록'], ['set', '설정']];
 function teacher() {
   if (!T_MENU.some(m => m[0] === ui.view)) ui.view = 'today';
   if (ui.view === 'town') return `<div class="hud"><button type="button" class="chip" data-a="go" data-v="today" style="padding-left:20px"><span><b>${h(S.town)}</b><small>담임 화면으로 돌아가기</small></span></button>${goal()}</div>` + town().replace('data-v="home"', 'data-v="today"') + zoomer();
-  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && S.checks.length ? `<em>${S.checks.length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="40" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, set }[ui.view]() + '</div>';
+  return `<aside class="side noprint"><h1>${h(S.town)}</h1><p>담임 화면 · 학생 ${S.students.length}명</p>${T_MENU.map(([v, n]) => `<button type="button" data-a="go" data-v="${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${n}${v === 'today' && S.checks.length ? `<em>${S.checks.length}</em>` : ''}</button>`).join('')}</aside><div class="main">` + (S.notice ? `<div class="note"><b>${h(S.notice)}</b>${btn('확인했어요', 'dismiss', {}, 's')}</div>` : '') + (S.daysLeft <= 28 ? `<div class="note"><b>${S.daysLeft}일 뒤 3월 1일에 학생 기록이 모두 지워져요. 결산 파일을 먼저 받아 두세요.</b>${btn('결산 파일 받기', 'report', {}, 's')}</div>` : '') + (!S.students.length ? `<section class="card" style="max-width:520px;margin:0 auto 20px"><h2 style="margin-bottom:12px">새 학년 학생 자리 만들기</h2><form data-f="seats"><label>학생 수<input name="count" type="number" min="1" max="30" value="24" required></label><button class="btn g">자리 만들기</button></form></section>` : '') + { today, kids, jobs, shopT, log, set }[ui.view]() + '</div>';
 }
 function today() {
   const all = Math.max(1, S.treasury + S.wallets);
@@ -1813,7 +1952,10 @@ const showPins = r => { if (r && r.ok && r.extra && r.extra.pins) { ui.pins = r.
 const by = (list, id) => list.find(x => x.id === id);
 
 const ACT = {
-  refresh: () => call('state'), go: d => { ui.view = d.v; ui.draft = ui.room = null; ui.spot = null; render(); if (document.body.classList.contains('desk')) scrollTo(0, 0); }, zoom: d => Village.zoom(Number(d.k)),
+  refresh: () => call('state'), go: d => { ui.view = d.v; ui.draft = ui.room = null; const back = ui.view; ui.spot = null; render(); if (d.v === 'book' && $('#book')) $('#book').scrollTop = 1e6; if (d.v === 'home' && back === 'home' && window.Village && S.role === 'student') Village.again(); if (document.body.classList.contains('desk')) scrollTo(0, 0); }, zoom: d => Village.zoom(Number(d.k)),
+  pose: d => window.Village && Village.pose(d.p), lap: () => { if (window.Village && Village.lap()) { ui.near = null; onNear(null); toast('준비, 출발!'); } },
+  visit: d => { ui.view = 'visit'; ui.spot = Number(d.no); render(); }, greet: d => { if (window.Village) Village.greet(Number(d.no)); toast('반가워! 놀러 와 줘서 고마워'); },
+  warp: d => { const q = d.no ? { no: Number(d.no) } : { place: d.place }; ui.view = 'home'; ui.spot = null; ui.near = null; if (window.Village) { Village.put(q); was = ''; } render(); }, find: (d, el) => { ui.spot = Number(el.value) || null; el.blur(); render(); },
   spot: d => { const same = ui.view === 'town' && ui.spot === d.id; ui.view = 'town'; ui.spot = same ? null : d.id; render(); }, target: d => call('target', { id: d.id }),
   buildAsk: d => { const p = place(d.id); ask(`${h(p.name)}을(를) 지을까요?`, `건설 기금 <b>${won(p.cost)} 코인</b>을 써요. 학급금고의 코인은 그대로예요.`, '짓기', () => { ui.spot = d.id; was = ''; call('build', { id: d.id }); }); },
   unbuildAsk: d => { const p = place(d.id); ask(`${h(p.name)} 짓기를 취소할까요?`, `건물이 사라지고 기금 ${won(p.cost)} 코인이 돌아와요.`, '취소하기', () => call('unbuild', { id: d.id })); },

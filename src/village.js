@@ -2,6 +2,7 @@
 const Village = (() => {
   const T = window.THREE, B = window.Build; if (!T || !B || !window.CHX) return null;
   const { at, grp } = B, PI = Math.PI, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let map = null, me = null, seat = null, keys = {}, steer = null, dest = null, nearKey = '', nearCb = null, stray = false, treesAt = [], peek = 0, shot = 0;
   let R, cv, cam, isle, studio, scene, sun, mode = '', raf = 0, last = 0, clock = 0, D = null, keyLand = '', land = null, pickCb = null;
   const C = { x: 0, z: 0, d: 70, h: .62, tx: 0, tz: 0, td: 70, th: .62, y: 1.4, ty: 1.4 }, pad = { r: 0, b: 0, tr: 0, tb: 0 };
   const houses = new Map(), places = new Map(); let people = [], runners = [], coins = [], clouds = [], hero = null, model = null, heroKey = '', spin = 0, mark = null, sea = null, LOT = [], RX = 31, RZ = 23.5;
@@ -31,7 +32,7 @@ const Village = (() => {
   function road(g, x1, z1, x2, z2, w) { const l = Math.hypot(x2 - x1, z2 - z1), o = at(g, B.box(), '#f3e2b3', (x1 + x2) / 2, .02, (z1 + z2) / 2, [l, .06, w], [0, -Math.atan2(z2 - z1, x2 - x1), 0]); at(g, B.cyl(), '#f3e2b3', x2, .02, z2, [w / 2, .06, w / 2]); return o; }
   function ground(n) {
     if (land) { isle.remove(land); land.traverse(o => { if (o.geometry && o.userData.mine) o.geometry.dispose(); }); }
-    LOT = lots(n); land = new T.Group(); isle.add(land);
+    treesAt = []; LOT = lots(n); land = new T.Group(); isle.add(land);
     const mine = (g, m, y) => { const o = new T.Mesh(g, m); o.position.y = y; o.receiveShadow = true; o.userData.mine = 1; land.add(o); return o; };
     mine(isleG(RX + 9.5, RZ + 9.5, .5, 1.6), B.M('#f6e2ae', { roughness: 1 }), -2.05); const gm = new T.MeshStandardMaterial({ map: grass(), roughness: .95 }); mine(isleG(RX + 5.2, RZ + 5.4, .5, .9), gm, -1.04);
     const foam = B.M('#ffffff', { transparent: true, opacity: .55, roughness: 1 }); sea = [mine(isleG(RX + 12.6, RZ + 12.6, .01, .1), foam, -1.62), mine(isleG(RX + 14.6, RZ + 14.6, .01, .1), B.M('#a5ecf0', { transparent: true, opacity: .7 }), -1.66)];
@@ -42,7 +43,7 @@ const Village = (() => {
     /* 나무와 꽃은 길·집·시설을 피해 심음 */
     let sd = 11; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647, spots = [], spoke = (x, z) => Object.values(B.PLACES).some(p => { const px = p.x, pz = p.z, l2 = px * px + pz * pz || 1, t = Math.max(0, Math.min(1, (x * px + z * pz) / l2)); return Math.hypot(x - px * t, z - pz * t) < 1.5; }) || Math.abs(x) < 1.4 || Math.abs(z) < 1.4;
     const ok = (x, z, r) => { const e = Math.hypot(x / ix, z / iz); if (Math.abs(e - 1) * iz < 1.6 || Math.hypot(x / (RX + 4), z / (RZ + 4.2)) > .985 || Math.hypot(x, z) < 5.4 || spoke(x, z)) return false; if (r > .5 && Math.abs(x) < 8 && z > 3 && z < 26) return false; if (LOT.some(q => Math.abs(q[0] - x) < 3.2 + r && z > q[1] - 3 - r && z < q[1] + (r > .5 ? 12 : 3 + r))) return false; if (Object.values(B.PLACES).some(p => Math.hypot(p.x - x, (p.z - z) * 1.15) < p.r + .7 + r || (r > .5 && Math.abs(p.x - x) < p.r * .8 && z > p.z && z < p.z + p.r + 4))) return false; return !spots.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + r); };
-    for (let i = 0, c = 0; i < 9000 && c < 70; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .8)) continue; spots.push([x, z, .8]); B.tree(g, x, z, .95 + rn() * .55, [0, 0, 1, 2, 3, 0, 1][c % 7]); c++; }
+    for (let i = 0, c = 0; i < 9000 && c < 70; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .8)) continue; spots.push([x, z, .8]); treesAt.push([x, z]); B.tree(g, x, z, .95 + rn() * .55, [0, 0, 1, 2, 3, 0, 1][c % 7]); c++; }
     for (let i = 0, c = 0; i < 2600 && c < 150; i++) { const x = (rn() * 2 - 1) * (RX + 5), z = (rn() * 2 - 1) * (RZ + 5); if (!ok(x, z, .1)) continue; const q = B.FC[Math.floor(rn() * 5)]; for (let k = 0; k < 3; k++) B.bloom(g, x + Math.cos(k * 2.1) * .28, z + Math.sin(k * 2.1) * .28, q, 1.25); c++; }
     for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI + .3; const q = grp(g, Math.cos(a) * (ix - 1.4), 0, Math.sin(a) * (iz - 1.4)); at(q, B.cyl(), '#4b6b60', 0, 1.0, 0, [.07, 2, .07]); at(q, B.sph(), '#fff3c0', 0, 2.1, 0, .24); at(q, B.cyl(), '#4b6b60', 0, 2.33, 0, [.2, .07, .2]); }
     /* 바닷가: 야자수, 파라솔, 부두와 돛단배 */
@@ -61,6 +62,7 @@ const Village = (() => {
     studio = new T.Scene(); const d = light(studio, 1); d.position.set(-3, 7, 6); Object.assign(d.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); at(studio, B.cyl(), '#ffffff', 0, -.12, 0, [1.3, .2, 1.3]).receiveShadow = true; at(studio, B.cyl(), '#ffd257', 0, -.3, 0, [1.55, .18, 1.55]); at(studio, B.cyl(), '#ff9c96', 0, -.45, 0, [40, .12, 40]).receiveShadow = true;
     clouds = [[-24, 17, -30, 2.6], [12, 21, -44, 3.4], [38, 16, -26, 2.2], [-46, 20, -14, 2.8]].map(([x, y, z, s]) => { const c = new T.Group(); c.position.set(x, y, z); c.scale.setScalar(s); const m = B.M('#ffffff', { roughness: 1, emissive: '#ffffff', emissiveIntensity: .25, fog: false });[[0, 0, .8], [.9, -.1, .55], [-.85, -.1, .52], [.3, .35, .55]].forEach(([a, b, r]) => at(c, B.sph(), m, a, b, 0, [r, r * .7, r * .6])); isle.add(c); return c; });
     mark = new T.Group(); at(mark, B.cone(), B.M('#ffc83d', { emissive: '#ffb000', emissiveIntensity: .35 }), 0, 0, 0, [.62, 1.0, .62], [PI, 0, 0]); mark.visible = false; isle.add(mark);
+    dest = new T.Mesh(new T.RingGeometry(.34, .5, 28).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85, depthWrite: false })); dest.visible = false; isle.add(dest);
     new ResizeObserver(size).observe(host); size(); drag();
     document.addEventListener('visibilitychange', () => document.hidden ? stop() : start()); calm.addEventListener('change', () => { stop(); start(); });
   }
@@ -68,63 +70,106 @@ const Village = (() => {
 
   /* ── 손가락과 마우스 ── */
   function drag() {
-    const P = new Map(); let moved = 0, pinch = 0; const span = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) moved = 0; if (P.size === 2) pinch = span(); });
+    const P = new Map(); let moved = 0, pinch = 0, hold = 0; const span = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) { moved = 0; if (mode === 'walk') hold = setTimeout(() => { steer = ground2(e); wake(); }, 260); } if (P.size === 2) pinch = span(); });
     cv.addEventListener('pointermove', e => {
       const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
       if (P.size === 2) { const s = span(); if (pinch) zoom(pinch / s); pinch = s; return; }
-      if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
+      if (mode === 'walk') { if (moved > 12 || steer) { clearTimeout(hold); steer = ground2(e); } } else if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
     });
-    const up = e => { if (P.delete(e.pointerId) && !P.size && moved < 8 && e.type === 'pointerup') tap(e); pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = e => { clearTimeout(hold); if (P.delete(e.pointerId) && !P.size && moved < 12 && !steer && e.type === 'pointerup') tap(e); steer = null; pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { if (mode !== 'town') return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
   }
   function pan(x, z) { C.tx = Math.max(-RX, Math.min(RX, C.tx + x)); C.tz = Math.max(-RZ, Math.min(RZ + 6, C.tz + z)); C.x = C.tx; C.z = C.tz; wake(); }
   function zoom(k) { if (mode !== 'town') return; C.td = Math.max(15, Math.min(160 * RX / 31, C.td * k)); wake(); }
+  /* 화면의 한 점이 가리키는 땅 위치 */
+  function ground2(e, y = .1) { const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position), t = -(cam.position.y - y) / v.y; return t < 0 || t > 400 ? null : [cam.position.x + v.x * t, cam.position.z + v.z * t]; }
   function tap(e) {
-    if (mode === 'dress') return play(); const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position), t = -(cam.position.y - .8) / v.y; if (t < 0) return; const x = cam.position.x + v.x * t, z = cam.position.z + v.z * t; let best = null, bd = 1;
+    if (mode === 'dress') return play(); if (mode === 'title' || mode === 'house' || mode === 'visit') return; const G = ground2(e, .8); if (!G) return; const [x, z] = G;
+    if (mode === 'walk') { const f = ground2(e); if (me && f && Math.hypot(f[0] - me.x, f[1] + .5 - me.z) < 1.1) return play(); }
+    let best = null, bd = 1;
     for (const [id, p] of Object.entries(B.PLACES)) { const q = Math.hypot(x - p.x, z + 1 - p.z) / (p.r + .6); if (q < bd) { bd = q; best = { place: id }; } }
-    D.students.forEach((s, i) => { const L = LOT[i], q = Math.max(Math.abs(x - L[0]) / 3.2, Math.abs(z + .8 - L[1]) / 3.6); if (q < bd) { bd = q; best = { no: s.no }; } }); if (best && best.no && D.me && best.no === D.me) play(); if (best && pickCb) pickCb(best);
+    D.students.forEach((s, i) => { const L = LOT[i], q = Math.max(Math.abs(x - L[0]) / 3.2, Math.abs(z + .8 - L[1]) / 3.6); if (q < bd) { bd = q; best = { no: s.no }; } }); if (mode === 'walk') { const f = ground2(e); if (!f || !me) return; const solid = !map.free(f[0], f[1]); walkTo(...(best && solid ? anchor(best) : f)); return; }
+    if (best && best.no && D.me && best.no === D.me) play(); if (best && pickCb) pickCb(best);
   }
 
   /* ── 마을 내용 맞추기: 바뀐 집·시설만 다시 지음 ── */
   function set(d) {
     D = d; const kl = String(Math.max(24, d.students.length)); if (kl !== keyLand) { ground(d.students.length); keyLand = kl; houses.forEach(clearHouse); houses.clear(); places.forEach(p => { isle.remove(p.g); B.free(p.g); isle.remove(p.s); drop(p.s); }); places.clear(); const s = RX + 14; sun.position.set(-s * .55, s * 1.25, s * .75); sun.target.position.set(0, 0, 0); Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: s * 3.4 }); sun.shadow.camera.updateProjectionMatrix(); }
     let dirty = false; const seen = new Set();
-    d.students.forEach((s, i) => { const k = JSON.stringify([s.house, s.name, i]), old = houses.get(s.no); seen.add(s.no); if (old && old.k === k) return; if (old) clearHouse(old); const L = LOT[i], g = B.house(s.house); g.position.set(L[0], 0, L[1]); isle.add(g); const t = sign(s.name || s.no + '번', 3.1); t.position.set(L[0], B.TOPY[s.house.S] + (s.house.T ? 2.3 : 1.0), L[1] - .4); isle.add(t); houses.set(s.no, { g, t, k, i }); dirty = true; });
+    d.students.forEach((s, i) => { const k = JSON.stringify([s.house, s.name, i]), old = houses.get(s.no); seen.add(s.no); if (old && old.k === k) return; if (old) clearHouse(old); const L = LOT[i], g = B.house(s.house); g.position.set(L[0], 0, L[1]); isle.add(g); const t = sign(s.name || s.no + '번', 3.1); t.position.set(L[0], B.TOPY[s.house.S] + (s.house.T ? 2.3 : 1.0), L[1] - .4); isle.add(t); houses.set(s.no, { g, t, k, i, top: B.TOPY[s.house.S] + (s.house.T ? 1 : 0) }); dirty = true; });
     houses.forEach((v, no) => { if (!seen.has(no)) { clearHouse(v); houses.delete(no); dirty = true; } });
     for (const id in B.PLACES) { const p = B.PLACES[id], on = id === 'vault' || id === 'shop' || d.built.includes(id), tg = !on && d.target === id, k = on + '|' + tg, old = places.get(id); if (old && old.k === k) continue; if (old) { isle.remove(old.g); B.free(old.g); isle.remove(old.s); drop(old.s); } const g = on ? B.place(id) : B.plot(p.r); g.position.set(p.x, 0, p.z); isle.add(g); const s = sign(on ? p.n : tg ? '다음은 ' + p.n : p.n + ' 터', on ? 5 : tg ? 5.4 : 4.2, on ? '#2f8f63' : tg ? '#ffc83d' : '#fff6dccc', on ? '#ffffff' : tg ? '#5a3d00' : '#7a6a48'); s.position.set(p.x, on ? p.top : 2.1, p.z); isle.add(s); places.set(id, { g, s, k }); dirty = true; }
-    folk(); if (dirty) R.shadowMap.needsUpdate = true;
+    if (dirty || !map) map = window.Walk.make({ rx: RX, rz: RZ, lots: LOT.slice(0, d.students.length), fences: d.students.map(s => s.house.F), places: B.PLACES, built: d.built, trees: treesAt });
+    if (d.me && seat !== d.me) { seat = d.me; const a = anchor({ no: d.me }); me = { x: a[0], z: a[1], ry: 0, way: [], lap: 0, act: '' }; stray = false; nearKey = ''; } if (!d.me) { seat = null; me = null; }
+    if (me && !map.free(me.x, me.z)) { const q = map.snap(me.x, me.z); if (q) { me.x = q[0]; me.z = q[1]; me.way = []; } }
+    folk(); if (dirty) shot = 2;
   }
   const NM = { vault: ['학급금고', 5.9], shop: ['매점', 5.6], fountain: ['분수 광장', 4.4], playground: ['놀이터', 4.9], track: ['운동장', 5.9], arcade: ['게임장', 7.6], quiz: ['퀴즈 무대', 6.2], pond: ['연못 공원', 3.3], camp: ['캠핑장', 4.0], library: ['도서관', 5.9], wheel: ['대관람차', 10.1] }; for (const k in NM) { B.PLACES[k].n = NM[k][0]; B.PLACES[k].top = NM[k][1]; }
   function clearHouse(h) { isle.remove(h.g); B.free(h.g); isle.remove(h.t); drop(h.t); }
   let folkKey = '';
   function folk() {
     const k = JSON.stringify([D.students.map(s => [s.no, s.avatar, !!s.name]), D.built, D.me, D.title]); if (k === folkKey) return; folkKey = k;
-    people.forEach(p => { isle.remove(p.g); p.flat ? 0 : CH.free(p.g); }); people = []; hero = null;
-    const S = D.students, mi = S.findIndex(s => s.no === D.me), near = new Set(); if (mi >= 0) { const L = LOT[mi]; near.add(mi); S.map((s, i) => [i, Math.hypot(LOT[i][0] - L[0], LOT[i][1] - L[1])]).sort((a, b) => a[1] - b[1]).slice(1, 4).forEach(q => near.add(q[0])); }
-    const spare = []; S.forEach((s, i) => { if (!s.name && !D.title) return; const L = LOT[i]; if (near.has(i)) { const me = i === mi; add3(s.avatar, L[0] + 1.35, L[1] + (me ? 3.35 : 3.2), me ? 1.05 : .95, !me); if (me) hero = people[people.length - 1]; } else spare.push([s, L]); });
+    people.forEach(p => { isle.remove(p.g); if (p.g3) CH.free(p.g3); if (!p.flat) CH.free(p.g); }); people = []; hero = null;
+    const S = D.students, spare = []; S.forEach((s, i) => { if (D.title ? i < 6 : !s.name) return; if (s.no === D.me) { add3(s.avatar, me.x, me.z, 1.05); hero = people[people.length - 1]; hero.g.rotation.y = me.ry; } else spare.push([s, LOT[i]]); });
     if (D.title) { [[-2.9, 5.6], [-1.75, 6.6], [-.55, 5.9], [.75, 6.8], [1.9, 5.8], [3.0, 6.7]].forEach(([x, z], i) => add3(S[i].avatar, x, z, 1.05)); }
-    const run = D.built.includes('track') ? spare.splice(0, 4) : [], hang = D.built.filter(b => b !== 'track'); run.forEach(([s], i) => add2(s.avatar, 0, 0, { run: i }));
-    spare.forEach(([s, L], i) => { const b = hang.length && i % 3 === 0 ? B.PLACES[hang[(i / 3) % hang.length]] : null; b ? add2(s.avatar, b.x + ((i * 1.7) % 3 - 1.4), b.z + b.r * .8 + .6) : add2(s.avatar, L[0] + 1.35, L[1] + 3.2); });
+    /* 운동장 네 명, 시설마다 몇 명, 나머지는 자기 집 앞 (번호 순서로 정해서 내가 누구든 같은 모습) */
+    const run = D.built.includes('track') ? spare.splice(0, 4) : [], hang = D.built.filter(b => b !== 'track'); run.forEach(([s], i) => add2(s.avatar, 0, 0, { run: i, no: s.no }));
+    spare.forEach(([s, L], i) => { const b = hang.length && i % 3 === 0 ? hang[(i / 3) % hang.length] : null, p = b && B.PLACES[b]; b ? add2(s.avatar, p.x + ((i * 1.7) % 3 - 1.4), p.z + window.Walk.FRONT[b] + .3, { no: s.no }) : add2(s.avatar, L[0] + 1.35, L[1] + 3.35, { no: s.no, walk: 1 }); });
   }
   function add3(look, x, z, s, walk) { const g = CHX.make(look); g.traverse(o => { if (o.isMesh) o.castShadow = false; }); g.position.set(x, .06, z); g.scale.setScalar(s); blob(g, .62).position.y = .03; isle.add(g); people.push({ g, walk, home: [x, z], to: null, wait: 1 + Math.random() * 4 }); }
-  const texs = {}; function add2(look, x, z, o = {}) { const src = CHX.pic(look, 'full'), t = texs[src] || (texs[src] = new T.TextureLoader().load(src, wake)); t.colorSpace = T.SRGBColorSpace; const g = new T.Group(), s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .35 })); s.scale.setScalar(2.32); s.position.y = .92; g.add(s); blob(g, .55); g.position.set(x, .06, z); isle.add(g); people.push({ g, s, flat: 1, ph: Math.random() * 9, ...o }); }
+  const texs = {}; function add2(look, x, z, o = {}) { const src = CHX.pic(look, 'full'), t = texs[src] || (texs[src] = new T.TextureLoader().load(src, wake)); t.colorSpace = T.SRGBColorSpace; const g = new T.Group(), s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, alphaTest: .35 })); s.scale.setScalar(2.32); s.position.y = .92; g.add(s); blob(g, .55); g.position.set(x, .06, z); isle.add(g); people.push({ g, s, look, flat: 1, ph: Math.random() * 9, home: [x, z], to: null, wait: 1 + Math.random() * 4, ...o }); }
+  function near3() {
+    const c = mode === 'walk' && me ? me : C, far = C.d > 48, list = people.filter(p => p.flat && (p.run === undefined || p.vis)).map(p => [p, Math.hypot(p.g.position.x - c.x, p.g.position.z - c.z)]).sort((a, b) => a[1] - b[1]); let made = 0;
+    list.forEach(([p, d], i) => { const want = !far && i < 5 && d < (p.on3 ? 15 : 12); if (want && !p.g3) { if (made++) return; p.g3 = CHX.make(p.look); p.g3.traverse(o => { if (o.isMesh) o.castShadow = false; }); p.g3.scale.setScalar(.98); p.g.add(p.g3); } if (!want && p.g3 && (far || d > 22)) { p.g.remove(p.g3); CH.free(p.g3); p.g3 = null; } p.on3 = want && !!p.g3; if (p.g3) p.g3.visible = p.on3; p.s.visible = !p.on3; });
+  }
+
+  /* ── 걷기 ── */
+  function anchor(q) { if (q.place) { const p = B.PLACES[q.place], on = q.place === 'vault' || q.place === 'shop' || D.built.includes(q.place); return [p.x - (on && q.place === 'track' ? 1.8 : 0), p.z + (on ? window.Walk.FRONT[q.place] : p.r * .7 + .7)]; } const L = LOT[D.students.findIndex(s => s.no === q.no)]; return q.no === D.me ? [L[0] + 1.35, L[1] + 3.5] : [L[0], L[1] + 3.6]; }
+  function put(q) { const a = map.snap(...anchor(q)); Object.assign(me, { x: a[0], z: a[1], ry: 0, way: [], lap: 0 }); stray = !(q.no && q.no === D.me); nearKey = ''; if (hero) hero.g.userData.act('idle'); }
+  function walkTo(x, z) { if (!me) return; me.lap = 0; me.act = ''; if (calm.matches) { const q = map.snap(x, z); if (q) { me.x = q[0]; me.z = q[1]; stray = true; } wake(); setTimeout(wake, 60); return; } me.way = map.path(me.x, me.z, x, z); if (me.way.length) { const e = me.way[me.way.length - 1]; dest.position.set(e[0], .13, e[1]); dest.visible = true; } wake(); }
+  const lapAt = u => { const L = 4.4, r = 4.05, per = 4 * L + 2 * PI * r; u = ((u + L) % per + per) % per; if (u < 2 * L) return [-L + u, r]; u -= 2 * L; if (u < PI * r) { const a = PI / 2 - u / r; return [L + Math.cos(a) * r, Math.sin(a) * r]; } u -= PI * r; if (u < 2 * L) return [L - u, -r]; const a = -PI / 2 - (u - 2 * L) / r; return [-L + Math.cos(a) * r, Math.sin(a) * r]; }, LAP = 4 * 4.4 + 2 * PI * 4.05;
+  function lap() { if (!me || calm.matches) return false; const q = B.PLACES.track; me.way = map.path(me.x, me.z, q.x, q.z + 4.05); me.lap = -1; stray = true; wake(); return true; }
+  function moveMe(dt) {
+    if (!me || !hero) return; const u = hero.g.userData; let vx = 0, vz = 0, sp = 4.6;
+    if (me.lap > 0) { me.lap += dt * 7.2; const q = B.PLACES.track, a = lapAt(me.lap), b = lapAt(me.lap + .3); me.x = q.x + a[0]; me.z = q.z + a[1]; me.ry = Math.atan2(b[0] - a[0], b[1] - a[1]); if (me.lap >= LAP) { me.lap = 0; u.act('cheer', 1.8); u.mood('joy', 1.8); } }
+    else {
+      const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+      if (kx || kz) { vx = kx; vz = kz; me.way = []; me.lap = 0; } else if (steer) { vx = steer[0] - me.x; vz = steer[1] - me.z; me.way = []; me.lap = 0; if (Math.hypot(vx, vz) < .5) vx = vz = 0; }
+      else if (me.way.length) { const w = me.way[0]; vx = w[0] - me.x; vz = w[1] - me.z; const l = Math.hypot(vx, vz); if (l < sp * dt + .02) { me.x = w[0]; me.z = w[1]; me.way.shift(); if (me.way.length) { vx = me.way[0][0] - me.x; vz = me.way[0][1] - me.z; } else { vx = vz = 0; if (me.lap === -1) me.lap = .001; } } }
+      const l = Math.hypot(vx, vz); if (l > .001) { const a = vx / l * sp * dt, b = vz / l * sp * dt; stray = true; me.act = ''; if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(vx, vz); }
+    }
+    const go = me.lap > 0 || Math.hypot(vx, vz) > .001; if (go && u.now() !== 'walk') u.act('walk'); if (!go && u.now() === 'walk') u.act('idle'); if (!me.way.length) dest.visible = false; else dest.scale.setScalar(1 + Math.sin(clock * 7) * .12);
+    const Z = B.PLACES.quiz, y = D.built.includes('quiz') && Math.hypot((me.x - Z.x) / 3.1, (me.z - Z.z) / 2.7) < 1 ? .5 : me.lap > 0 ? .16 : .08; hero.g.position.x = me.x; hero.g.position.z = me.z; hero.g.position.y += (y - hero.g.position.y) * Math.min(1, dt * 12); let d = (go || me.act ? me.ry : 0) - hero.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); hero.g.rotation.y += d * Math.min(1, dt * 11);
+  }
+  /* 가까이 있는 집이나 시설 */
+  function around() { let best = null, bd = 2.3; if (me && !(me.lap > 0)) { D.students.forEach(s => { const a = anchor(s.no === D.me ? { no: s.no } : { no: s.no }), d = Math.hypot(a[0] - me.x, a[1] - me.z); if (d < bd) { bd = d; best = { no: s.no }; } }); for (const k in B.PLACES) { const a = anchor({ place: k }), d = Math.hypot(a[0] - me.x, a[1] - me.z) - (k === 'track' ? 1.2 : .4); if (d < bd) { bd = d; best = { place: k }; } } } const key = best ? best.place || 'n' + best.no : '-'; if (key !== nearKey) { nearKey = key; if (nearCb) nearCb(best); } }
+  /* 캐릭터 앞을 가리는 집과 건물은 잠깐 치움 */
+  function clearView() {
+    const on = mode === 'walk' || mode === 'house' || mode === 'visit', x0 = C.tx, z0 = C.tz, tan = Math.tan(C.th), hide = (x, z, r, top) => { if (!on) return false; const dz = z - z0; if (dz < 1.6) return false; const k = 1 - dz / (C.td * Math.cos(C.th)); return k < -.2 ? false : top > C.ty + (dz - r * .4) * tan - 1.4 && Math.abs(x - x0) < r + 1 + 9 * Math.max(0, k); };
+    places.forEach((p, k) => { const q = B.PLACES[k]; p.g.visible = p.s.userData.on = !hide(q.x, q.z - (k === 'track' ? 5.5 : 0), q.r, k === 'vault' || k === 'shop' || D.built.includes(k) ? q.top : .5); }); houses.forEach(q => { const L = LOT[q.i]; q.g.visible = q.t.userData.on = !hide(L[0], L[1], 2.8, q.top); }); people.forEach(p => { if (p !== hero && mode !== 'title') p.g.visible = !on || p.g.position.z < z0 + C.td * .62; });
+  }
+
 
   /* ── 카메라 ── */
+  function follow() { const wide = cam.aspect > .9; C.tx = me.x; C.tz = me.z - (stray ? 0 : 1.6); C.td = stray ? wide ? 23 : 31 : wide ? 19 : 27; C.th = stray ? .5 : .2; C.ty = stray ? .9 : 1.8; }
+  /* 놀러 가면 친구가 어디에 있든 문 앞으로 나와 맞아 줌 */
+  function door(no) {
+    people.forEach(p => { if (p.vis) { p.g.position.set(...p.vis); p.vis = null; p.to = null; } }); const p = no && people.find(q => q.no === no), L = p && LOT[D.students.findIndex(q => q.no === no)]; if (!p) return;
+    p.vis = p.g.position.toArray(); p.g.position.set(L[0] + 1.5, .06, L[1] + 3.5); p.s.scale.x = 2.32; if (me) { me.x = L[0] - .3; me.z = L[1] + 3.7; me.way = []; me.ry = 0; me.act = ''; if (hero) { hero.g.position.set(me.x, .08, me.z); hero.g.rotation.y = .5; hero.g.userData.act('cheer', 1.2); } }
+  }
   function view(m, id) {
-    const was = mode; mode = m; mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
+    const was = mode; mode = m; if (D && D.students && m !== 'dress') door(m === 'visit' ? id : 0); mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
     if (m === 'dress') { scene = studio; C.x = C.tx = C.z = C.tz = 0; C.td = C.d = 8.6; C.th = C.h = .12; C.ty = C.y = 1.2; }
     else {
       scene = isle; const jump = !was || was === 'dress' || was === 'title';
       if (m === 'title') { C.tx = 0; C.tz = 4.2; C.td = wide ? 25 : 34; C.th = .22; C.ty = 3.1; }
-      if (m === 'home') { const L = LOT[Math.max(0, D.students.findIndex(s => s.no === D.me))]; C.tx = L[0]; C.tz = L[1] + .8; C.td = wide ? 19 : 26; C.th = .17; C.ty = 2.5; }
+      if (m === 'walk') follow();
+      if (m === 'visit') { const L = LOT[D.students.findIndex(s => s.no === id)]; C.tx = L[0]; C.tz = L[1] + .8; C.td = wide ? 18 : 25; C.th = .24; C.ty = 1.5; }
       if (m === 'house') { const L = LOT[Math.max(0, D.students.findIndex(s => s.no === D.me))]; C.tx = L[0]; C.tz = L[1]; C.td = wide ? 20 : 27; C.th = .4; C.ty = 1.7; }
       if (m === 'town') { C.th = .72; C.ty = 0; if (id === undefined) { C.tx = 0; C.tz = 3; { const f = Math.max(.4, 1 - pad.tr / (cv.clientWidth || 1)), v = Math.max(.4, 1 - pad.tb / (cv.clientHeight || 1)); C.td = Math.min(150 * RX / 31, Math.max((RX + 6) / (.268 * cam.aspect * f), (RZ + 9) * .68 / (.268 * v))); } } else if (typeof id === 'number') { const L = LOT[D.students.findIndex(s => s.no === id)]; if (L) { C.tx = L[0]; C.tz = L[1]; C.td = 26; C.th = .5; } } else { const p = B.PLACES[id]; C.tx = p.x; C.tz = p.z; C.td = 22 + p.r * 3.6; C.th = .5; C.ty = p.top * .55; mark.visible = true; mark.position.set(p.x, p.top + 2.2, p.z); mark.userData.y = p.top + 2; } }
-      if (jump) { Object.assign(C, { x: C.tx, z: C.tz, d: C.td * (m === 'home' ? 1.5 : 1), h: C.th, y: C.ty }); }
-      /* 우리 집을 볼 때는 앞을 막는 건물과 집을 잠깐 치움 */
-      const L = (m === 'home' || m === 'house') && LOT[D.students.findIndex(s => s.no === D.me)], front = (x, z, r) => !!L && z > L[1] + 4 && Math.abs(x - L[0]) < r + 9;
-      places.forEach((p, k) => { p.g.visible = p.s.userData.on = !front(B.PLACES[k].x, B.PLACES[k].z, B.PLACES[k].r); }); houses.forEach((q, no) => { q.g.visible = q.t.userData.on = no === D.me || !front(q.g.position.x, q.g.position.z, 0); }); people.forEach(p => p.g.visible = p === hero || !front(p.g.position.x, p.g.position.z, 0));
-    } cv.parentNode.dataset.m = m; R.shadowMap.needsUpdate = true; if (calm.matches) place(1); start(); wake();
+      if (jump) { Object.assign(C, { x: C.tx, z: C.tz, d: C.td * (m === 'walk' ? 1.35 : 1), h: C.th, y: C.ty }); }
+    } cv.parentNode.dataset.m = m; steer = null; keys = {}; shot = Math.max(shot, 1); if (m !== 'dress') { near3(); clearView(); } if (calm.matches) place(1); start(); wake();
   }
   function place(k) {
     for (const [a, b] of [['x', 'tx'], ['z', 'tz'], ['d', 'td'], ['h', 'th'], ['y', 'ty']]) C[a] += (C[b] - C[a]) * k; pad.r += (pad.tr - pad.r) * k; pad.b += (pad.tb - pad.b) * k;
@@ -133,13 +178,14 @@ const Village = (() => {
   const inset = (r, b) => { pad.tr = r; pad.tb = b; wake(); };
 
   function step(dt) {
-    clock += dt; place(1 - Math.exp(-dt * 4.2));
+    clock += dt; if (mode === 'walk') { moveMe(dt); follow(); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
     if (mode === 'dress') { if (model) { model.userData.tick(dt, clock); model.rotation.y = spin; } }
     else {
       people.forEach(p => {
-        if (p.flat) { if (p.run !== undefined) { const q = B.PLACES.track, L = 4.4, r = 2.75 + p.run * .46, per = 4 * L + 2 * PI * r; let u = (clock * 2.1 * (1 + p.run * .04) + p.run * 7) % per, x, z, dir; if (u < 2 * L) { x = -L + u; z = r; dir = 1; } else if ((u -= 2 * L) < PI * r) { const a = PI / 2 - u / r; x = L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > 0 ? 1 : -1; } else if ((u -= PI * r) < 2 * L) { x = L - u; z = -r; dir = -1; } else { const a = -PI / 2 - (u - 2 * L) / r; x = -L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > -PI ? -1 : 1; } p.g.position.set(q.x + x, .16, q.z + z); p.s.scale.x = 2.32 * dir; p.s.position.y = .92 + Math.abs(Math.sin(clock * 9 + p.ph)) * .16; } else p.s.position.y = .92 + Math.max(0, Math.sin(clock * 1.7 + p.ph) - .75) * .9; return; }
-        const u = p.g.userData; if (mode === 'home' || mode === 'house' || mode === 'title' || C.d < 40) {
-          if (p.walk) { if (!p.to) { if ((p.wait -= dt) < 0) { p.to = [p.home[0] + (Math.random() - .5) * 2.6, p.home[1] + Math.random() * .7]; u.act('walk'); } } else { const dx = p.to[0] - p.g.position.x, dz = p.to[1] - p.g.position.z, l = Math.hypot(dx, dz); if (l < .06) { p.to = null; p.wait = 2 + Math.random() * 5; u.act(Math.random() < .4 ? 'dance' : 'idle', 2); p.g.rotation.y = 0; } else { p.g.position.x += dx / l * dt * .7; p.g.position.z += dz / l * dt * .7; p.g.rotation.y = Math.atan2(dx, dz); } } }
+        if (p.flat) { if (p.run !== undefined && !p.vis) { const q = B.PLACES.track, L = 4.4, r = 2.75 + p.run * .46, per = 4 * L + 2 * PI * r; let u = (clock * 2.1 * (1 + p.run * .04) + p.run * 7) % per, x, z, dir; if (u < 2 * L) { x = -L + u; z = r; dir = 1; } else if ((u -= 2 * L) < PI * r) { const a = PI / 2 - u / r; x = L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > 0 ? 1 : -1; } else if ((u -= PI * r) < 2 * L) { x = L - u; z = -r; dir = -1; } else { const a = -PI / 2 - (u - 2 * L) / r; x = -L + Math.cos(a) * r; z = Math.sin(a) * r; dir = a > -PI ? -1 : 1; } p.g.position.set(q.x + x, .16, q.z + z); p.s.scale.x = 2.32 * dir; p.s.position.y = .92 + Math.abs(Math.sin(clock * 9 + p.ph)) * .16; } else p.s.position.y = .92 + Math.max(0, Math.sin(clock * 1.7 + p.ph) - .75) * .9; if (!p.on3) return; }
+        const body = p.g3 || p.g, u = body.userData; if (p === hero || mode === 'title' || C.d < 48) {
+          if (p.flat && me && mode === 'walk') { const dx = me.x - p.g.position.x, dz = me.z - p.g.position.z, l = Math.hypot(dx, dz); if (l < 2.6) { if (!p.hi) { p.hi = 1; p.to = null; u.act('cheer', 1.1); u.mood('joy', 1.4); } p.wait = 1.5; let a = Math.atan2(dx, dz) - body.rotation.y; body.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 6); } else if (l > 5) p.hi = 0; }
+          if (p.walk && !p.vis) { if (!p.to) { if ((p.wait -= dt) < 0) { p.to = [p.home[0] + (Math.random() - .5) * 2.6, p.home[1] + Math.random() * .7]; u.act('walk'); } } else { const dx = p.to[0] - p.g.position.x, dz = p.to[1] - p.g.position.z, l = Math.hypot(dx, dz); if (l < .06) { p.to = null; p.wait = 2 + Math.random() * 5; u.act(Math.random() < .4 ? 'dance' : 'idle', 2); body.rotation.y = 0; } else { p.g.position.x += dx / l * dt * .7; p.g.position.z += dz / l * dt * .7; body.rotation.y = Math.atan2(dx, dz); } } }
           else if (mode === 'title' && u.now() === 'idle' && Math.random() < dt * .14) u.act(['cheer', 'dance', 'spin'][Math.floor(Math.random() * 3)], 1.5); u.tick(dt, clock);
         }
       });
@@ -150,8 +196,10 @@ const Village = (() => {
     }
   }
   /* 이름표는 화면에서 비슷한 크기로 보이게 */
-  function tags() { const f = s => { const d = s.position.distanceTo(cam.position), k = Math.max(.24, Math.min(1.7, d / 78)), w = s.userData.w || (s.userData.w = s.scale.x); s.scale.set(w * k, w * k * .293, 1); s.visible = mode !== 'title' && d > 9 && s.userData.on !== false; }; houses.forEach((h, no) => { f(h.t); if (mode !== 'town' && no === D.me) h.t.visible = false; }); places.forEach(p => f(p.s)); }
-  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress') R.shadowMap.needsUpdate = true; R.render(scene, cam); }
+  function tags() { const f = s => { const d = s.position.distanceTo(cam.position), k = Math.max(mode === 'town' ? .24 : .46, Math.min(1.7, d / 78)), w = s.userData.w || (s.userData.w = s.scale.x); s.scale.set(w * k, w * k * .293, 1); s.visible = mode !== 'title' && d > 9 && s.userData.on !== false; }; houses.forEach((h, no) => { f(h.t); if (mode !== 'town' && !stray && no === D.me) h.t.visible = false; }); places.forEach(p => f(p.s)); }
+  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress') R.shadowMap.needsUpdate = true;
+    else if (shot > 0) { /* 가려서 숨긴 건물의 그림자도 남도록 모두 보이게 두고 그림자를 뜸 */ shot--; const off = []; [...places.values(), ...houses.values()].forEach(q => { if (!q.g.visible) { off.push(q.g); q.g.visible = true; } }); R.shadowMap.needsUpdate = true; R.render(scene, cam); off.forEach(g => g.visible = false); }
+    R.render(scene, cam); }
   let slow = 0, seen = 0, ratio = Math.min(devicePixelRatio || 1, 1.5);
   function loop(t) {
     raf = requestAnimationFrame(loop); const dt = (t - last) / 1000; if (dt < .022) return; last = t; draw(Math.min(dt, .06));
@@ -159,9 +207,17 @@ const Village = (() => {
   }
   function start() { if (raf || !cv || !scene || document.hidden || calm.matches || hidden) return; last = performance.now(); raf = requestAnimationFrame(loop); }
   function stop() { cancelAnimationFrame(raf); raf = 0; } let hidden = false; const show = on => { hidden = !on; cv.style.visibility = on ? '' : 'hidden'; on ? start() : stop(); };
-  let wk = 0; function wake() { if (!raf && scene && !hidden && !wk) wk = requestAnimationFrame(() => { wk = 0; if (calm.matches) place(1); if (scene === isle) tags(); draw(calm.matches ? .016 : 0); }); }
+  let wk = 0; function wake() { if (!raf && scene && !hidden && !wk) wk = requestAnimationFrame(() => { wk = 0; if (calm.matches) place(1); if (scene === isle) { if (calm.matches) { if (mode === 'walk') { follow(); place(1); around(); } near3(); clearView(); } tags(); } draw(calm.matches ? .016 : 0); }); }
+
+  /* ── 방향키 ── */
+  const KEY = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r' };
+  addEventListener('keydown', e => { const k = KEY[e.code], f = document.activeElement; if (!k || mode !== 'walk' || hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (f && /INPUT|SELECT|TEXTAREA/.test(f.tagName))) return; e.preventDefault(); if (calm.matches) { const q = { u: [0, -1.5], d: [0, 1.5], l: [-1.5, 0], r: [1.5, 0] }[k]; if (me && map.free(me.x + q[0], me.z + q[1])) walkTo(me.x + q[0], me.z + q[1]); return; } keys[k] = 1; });
+  addEventListener('keyup', e => { delete keys[KEY[e.code]]; }); addEventListener('blur', () => { keys = {}; steer = null; });
 
   /* ── 밖에서 쓰는 것 ── */
+  function pose(a) { if (!me || !hero) return; me.way = []; me.lap = 0; me.act = a; me.ry = 0; hero.g.userData.act(a, a === 'sit' ? 0 : 2); hero.g.userData.mood('joy', 2); wake(); }
+  function greet(no) { const p = people.find(q => q.no === no); if (p && p.g3) { p.g3.userData.act('cheer', 1.6); p.g3.userData.mood('joy', 1.8); return true; } return false; }
+
   function dress(look) { const k = JSON.stringify(look); if (k === heroKey) return; heroKey = k; if (model) { studio.remove(model); CH.free(model); } model = CHX.make(look); model.scale.setScalar(1.45); studio.add(model); model.userData.act('cheer', .7); wake(); }
   function preview(h) { const s = D.students.find(q => q.no === D.me); if (s) { set({ ...D, students: D.students.map(q => q === s ? { ...q, house: { ...h } } : q) }); wake(); } }
   const who = () => mode === 'dress' ? model : hero && hero.g;
@@ -175,5 +231,5 @@ const Village = (() => {
   const icon = k => k === 'store' ? CHX.shot('i-s', () => { const g = B.place('shop'); g.rotation.y = -.35; return g; }, [0, 4, 13.5], [0, 2.05, 0]) : k === 'town' ? CHX.shot('i-t', () => { const g = B.place('fountain'); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [0, 6, 12.5], [0, 1.3, 0]) : CHX.shot('i-' + k, () => { const g = new T.Group(); ICON[k](g); return g; }, [0, 2.2, 7], [0, k === 'book' ? .6 : 1, 0]);
   const homePic = (h, big) => CHX.shot('hm' + JSON.stringify(h) + (big || ''), () => B.house(h), big ? [3, 5, 15.5] : [4.5, 6.5, 18], [0, big ? 1.9 : 1.6, 0]);
   const placePic = id => CHX.shot('pl-' + id, () => { const g = B.place(id); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [B.PLACES[id].r * 1.4, B.PLACES[id].r * 1.9 + 2, B.PLACES[id].r * 4.9 + 4], [0, B.PLACES[id].top * .4, 0]);
-  return { mount(h, cb) { pickCb = cb; setup(h); }, set, view, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
+  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
 })();
