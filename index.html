@@ -119,6 +119,7 @@ dialog{border:0;border-radius:34px;padding:28px 30px;width:min(480px,calc(100vw 
 .medals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center}.medals svg{width:62px;height:62px;display:block;margin:0 auto}.medals b{display:block;font:400 16px var(--title)}.medals small{font-size:13.5px;color:var(--mid);display:block;line-height:1.25}
 /* 펫 */
 .petsay{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:15px;padding:8px 16px 10px 12px}.petsay span{font-size:38px;line-height:1.1;font-family:var(--emoji)}.petsay p b{display:block;font:400 20px var(--title)}.petui{display:flex;flex-direction:column;gap:12px}.petui>*{margin:0!important}.petui>.gh{margin-top:12px!important}.petui .petsay{order:-3}.petui>.cares:not(.treat){order:-2}.need{grid-template-columns:70px 1fr 78px;margin:4px 0}.game .pips i{height:22px;border:3px solid var(--ink);border-radius:7px;background:#C9CFE4}.game .pips .on{background:#2FA866;box-shadow:inset 0 5px 0 #ffffff59}.game .pips .low{background:#F2852E;box-shadow:inset 0 5px 0 #ffffff59}
+.kind{font:400 17px/1.2 var(--title);color:var(--mid);margin:10px 0 8px}.petui .kind{margin:4px 0 -4px!important}
 .cares{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.care{border:3px solid var(--ink);border-radius:15px;background:var(--gold);color:var(--ink);box-shadow:inset 0 -7px 0 var(--goldd),0 4px 0 var(--ink);padding:8px 6px 14px;display:flex;flex-direction:column;align-items:center;overflow:hidden;min-height:104px;justify-content:center}.care span:first-child{font-size:40px;line-height:1.15;font-family:var(--emoji)}.care b{font:400 19px var(--title)}.care:not(:disabled):active{transform:translateY(4px);box-shadow:inset 0 -3px 0 var(--goldd)}.care:disabled{background:#D6D9E6;box-shadow:inset 0 -7px 0 #BFC4D8,0 4px 0 var(--ink);color:#4B4560}.care.done{background:#CDEFD9;box-shadow:inset 0 -7px 0 #A2D9B7,0 4px 0 var(--ink);color:#14603A}.treat .care{background:#fff;box-shadow:0 4px 0 #2A1E3F40;padding:8px 0 0}.treat .tag{width:100%;margin-top:6px}.game .pats{border:3px solid var(--ink);background:#FFE1E9;border-radius:15px}
 /* 마을 목록, 용돈, 계산대 */
 .game .spot{background:#fff;border:3px solid var(--ink);border-radius:15px;box-shadow:0 4px 0 #2A1E3F40;padding:8px 14px 10px 8px}.game .spot.now{background:#FFF3C6}.game .spot.done{background:#E3F6EA}.game .spot img{border-radius:10px;background:radial-gradient(circle at 50% 42%,#fff,#D3DCF7 78%)}.game .ledger{background:#fff}.game .ledger th,.game .ledger td{border:2px solid #8F88A8}.game .ledger thead th{background:#FFE08A;top:-17px}.game .ledger .first td{background:#F1F3FA}.game .line{border-color:#BFC5DC}.game .panel .line .face{border-radius:12px}.game select,.game input:not([type=checkbox]){border:3px solid #2A1E3F;border-radius:13px}
@@ -205,7 +206,7 @@ var FAKE = { user: 'teacher', owner: 'teacher', sheets: {}, props: {}, cache: {}
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.10';
+var VERSION = '1.11';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -235,7 +236,7 @@ var WEAR = {
   f: [0, 25, 40, 50, 60, 30, 70],                                                       // 얼굴
   l: [0, 25, 30, 40, 50, 50, 80, 90],                                                   // 손
   b: [0, 30, 50, 70, 80, 110, 130, 180],                                                // 등
-  p: [0, 80, 90, 120, 120, 140, 180, 250],                                              // 펫
+  p: [0, 80, 90, 120, 120, 140, 180, 250, 130, 110, 130, 90],                           // 펫
   k: [0, 40, 40, 70, 90, 120],                                                          // 발밑
   a: [0, 50, 50, 90, 120, 150]                                                          // 효과
 };
@@ -669,9 +670,9 @@ var STUDENT_ = {
     }
     if (v.sick) fail_('펫이 아파요. 병원에 가거나 돌봄 센터에 맡겨 주세요.');
     if (/^t[0-9]$/.test(k)) {
-      var t = PET.treat[Number(k.slice(1))]; if (!t) fail_('없는 간식이에요.');
+      var t = PET.treat[Number(k.slice(1))]; if (!t) fail_('없는 물건이에요.');
       if (v.joy) fail_('오늘은 이미 아주 행복해요. 내일 또 사 주세요.');
-      move_([{ no: who.no, amt: -t[1], type: '펫 간식', memo: t[0] }], by_(who)); petSave_(who.no, v.k, function (r) { r.j = now; }); return { msg: t[0] + ' 덕분에 아주 행복해해요!' };
+      move_([{ no: who.no, amt: -t[1], type: '펫 ' + t[2], memo: t[0] }], by_(who)); petSave_(who.no, v.k, function (r) { r.j = now; }); return { msg: t[0] + ' 덕분에 아주 행복해해요!' };
     }
     if (!has_(say, k)) fail_('할 수 없는 일이에요.');
     petSave_(who.no, v.k, function (r) { r[k] = now; if (r.d !== now) { r.d = now; r.g++; } });
@@ -779,8 +780,8 @@ var EMOTES = ['안녕!', '좋아!', '하하!', '최고야!', '고마워!', '축�
 
 /* ───────── 펫 키우기 ───────── */
 
-/** 펫에 드는 코인. weekly 자동 먹이 한 주, min 자동 먹이를 멈추는 지갑, heal 병원, treat 간식 */
-var PET = { weekly: 5, min: 10, heal: 10, treat: [['간식', 3], ['새 공', 5], ['생크림 케이크', 10]], grow: [5, 15], sick: 5 };
+/** 펫에 드는 코인. weekly 자동 먹이 한 주, min 자동 먹이를 멈추는 지갑, heal 병원, treat 간식과 장난감(번호가 기록에 쓰이므로 새것은 뒤에만 더함) */
+var PET = { weekly: 5, min: 10, heal: 10, treat: [['쿠키', 3, '간식'], ['새 공', 5, '장난감'], ['생크림 케이크', 10, '간식'], ['과일 접시', 5, '간식'], ['비눗방울', 3, '장난감'], ['나비 낚싯대', 8, '장난감']], grow: [5, 15], sick: 5 };
 var PET_LIKE = ['낮잠', '달리기', '맛있는 것', '노래', '숨바꼭질', '구름 보기'], PET_IS = ['활발한', '느긋한', '부끄러움이 많은', '호기심 많은', '용감한', '다정한'];
 
 /** 평일만 세는 날짜 번호. 토요일과 일요일은 금요일과 같음 */
@@ -1678,7 +1679,7 @@ window.CHX = (() => {
   const HAT = [['새싹', 20], ['큰 리본', 30], ['야구 모자', 35], ['생일 고깔', 40], ['요리사 모자', 50], ['마술사 모자', 70], ['딸기 모자', 80], ['개구리 모자', 90], ['별 왕관', 150]];
   const FACE = [['없음', 0], ['동글 안경', 25], ['선글라스', 40], ['하트 안경', 50], ['별 안경', 60], ['콧수염', 30], ['탐정 돋보기', 70]];
   const HAND = [['없음', 0], ['빨간 풍선', 25], ['막대 사탕', 30], ['꽃다발', 40], ['마이크', 50], ['우리 반 깃발', 50], ['요술봉', 80], ['무지개 우산', 90]];
-  const PET = [['없음', 0], ['병아리', 80], ['거북이', 90], ['아기 고양이', 120], ['꿀벌', 120], ['꼬마 유령', 140], ['꼬마 로봇', 180], ['아기 용', 250]];
+  const PET = [['없음', 0], ['병아리', 80], ['거북이', 90], ['아기 고양이', 120], ['꿀벌', 120], ['꼬마 유령', 140], ['꼬마 로봇', 180], ['아기 용', 250], ['강아지', 130], ['토끼', 110], ['펭귄', 130], ['햄스터', 90]];
   const FLOOR = [['없음', 0], ['꽃밭', 40], ['눈밭', 40], ['뭉게구름', 70], ['무지개 고리', 90], ['별 무대', 120]];
 
   function hat(H, n) {
@@ -1776,6 +1777,35 @@ window.CHX = (() => {
       if (!baby) [[.1, -.155], [0, -.17], [-.09, -.18]].forEach(([y, z]) => add(b, K(), '#ffd23e', [0, y, z], [.026, .06, .026], [-1.35, 0, 0])); if (!baby) add(m, K(), '#ffd23e', [0, .37, -.05], [.024, .055, .024], [-.5, 0, 0]);
       [-1, 1].forEach(s => { const q = new T.Group(), z = by(.1, .2, .33); q.position.set(s * .1, .05, -.11); const w = add(q, G('bat', () => shape(p => { p.moveTo(0, 0); p.quadraticCurveTo(.25, .75, 1, 1); p.quadraticCurveTo(.98, .5, 1.12, .12); p.quadraticCurveTo(.82, .22, .74, -.12); p.quadraticCurveTo(.5, .1, .36, -.22); p.quadraticCurveTo(.2, -.02, 0, -.12); p.closePath(); }, .05)), by('#ffcdee', '#ffb3e6', '#ff9ade'), [0, 0, 0], [s * z, z, .18]); w.rotation.y = s * .25; q.userData.s = s; b.add(q); wings.push(q); });
     }
+    if (n === 8) {
+      const o = '#f0c48c', d = '#a9693a', w = '#fff8ec', b = part([0, .02, 0], by(.84, .98, 1.12)), m = part([0, .24, .06], by(1.16, 1.03, 1)); if (full) m.position.y += .05;
+      add(b, S(), o, [0, .16, -.05], [.14, .13, .18]); add(b, S(), w, [0, .15, .06], [.09, .1, .08], [0, 0, 0], F); add(m, S(), o, [0, .34, .07], [.15, .14, .135]); add(m, S(), w, [0, .3, .175], [.075, .055, .065]); add(m, S(), '#3a2a2c', [0, .33, .235], [.028, .02, .018], [0, 0, 0], F); look(m, .065, .37, .19, .022);
+      add(m, S(), d, [.07, .375, .165], [.043, .05, .02], [0, .35, 0], F); eyes(m, .065, .37, .197, .02 * by(1.4, 1.12, 1)); [-1, 1].forEach(s => { const e = by(.065, .09, .11); add(m, S(), d, [s * .155, .41 - e * .75, .05], [.036, e, .06], [0, 0, s * .22]); add(b, S(), w, [s * .075, .03, .07], [.047, .04, .062]); add(b, S(), o, [s * .085, .03, -.14], [.047, .035, .055]); });
+      if (baby) add(b, S(), o, [0, .23, -.21], [.035, .05, .035]); else { add(b, S(), o, [0, .29, -.22], [by(0, .04, .055), by(0, .1, .13), by(0, .04, .055)], [-.35, 0, 0]); add(b, S(), w, [0, by(0, .37, .4), by(0, -.25, -.26)], by(0, .04, .06)); add(m, S(), '#ff7b95', [0, .262, .222], [.02, .028, .012], [.2, 0, 0], F); }
+      if (full) { add(m, R(.2), '#e5434f', [0, .225, .06], [.105, .105, .16], [1.571, 0, 0]); add(m, K(), '#e5434f', [0, .16, .165], [.075, .1, .025], [3.25, 0, 0]); add(m, St(), '#ffe27a', [0, .175, .19], .024, [0, 0, 0], F); add(b, S(), d, [.04, .27, -.1], [.07, .03, .08], [0, 0, 0], F); }
+      else if (t === 1) { add(m, R(.14), '#3f8fe0', [0, .225, .06], [.098, .098, .14], [1.571, 0, 0]); }
+    }
+    if (n === 9) {
+      const o = by('#fff3f0', '#fff', '#fffaf4'), k = '#ffb3c6', b = part([0, .02, 0], by(.84, 1, 1.1)), m = part([0, .24, .05], by(1.16, 1.03, 1)), e = by(.07, .13, .17); if (full) m.position.y += .05;
+      add(b, S(), o, [0, .16, -.03], [.14, .145, .15]); add(b, S(), o, [0, .13, -.19], by(.045, .055, .07)); add(m, S(), o, [0, .34, .06], [.145, .135, .13]); [-1, 1].forEach(s => { const fold = full && s > 0; const q = new T.Group(); q.position.set(s * .065, .44, .03); q.rotation.z = s * -.14; m.add(q); add(q, S(), o, [0, fold ? e * .5 : e * .85, 0], [.042, fold ? e * .6 : e, .028]); add(q, S(), k, [0, fold ? e * .5 : e * .85, .02], [.022, (fold ? e * .6 : e) * .75, .016], [0, 0, 0], F); if (fold) { add(q, S(), o, [.05, e * .95, .02], [.085, .04, .028], [0, 0, -.45]); } add(b, S(), o, [s * .075, .025, .06], [.05, .035, .085]); add(b, S(), o, [s * .07, .15, .12], [.032, .045, .035]); });
+      add(m, S(), '#ff7b95', [0, .335, .188], [.018, .013, .013], [0, 0, 0], F); look(m, .062, .365, .165, .023); blush(m, .092, .315, .162); [-1, 1].forEach(s => add(m, S(), '#ffffff', [s * .012, .295, .18], [.011, .018, .008], [0, 0, 0], F));
+      if (t === 1) { add(b, K(), '#ff8a2e', [.0, .15, .185], [.03, .12, .03], [3.1416, 0, .5]); [-.3, .3].forEach(r => add(b, Lf(), '#58bb48', [.035, .2, .185], [.025, .05, .025], [0, 0, r - .5])); }
+      if (full) { for (let i = 0; i < 8; i++) add(b, S(), '#ffe9ef', [Math.cos(i * .785) * .095, .255, Math.sin(i * .785) * .095 + .02], .045, [0, 0, 0], F); for (let i = 0; i < 5; i++) add(m, S(), '#ff8fb5', [-.1 + Math.cos(i * 1.257) * .032, .46 + Math.sin(i * 1.257) * .032, .1], [.024, .024, .015], [0, 0, 0], F); add(m, S(), '#ffd23e', [-.1, .46, .115], .018, [0, 0, 0], F); }
+    }
+    if (n === 10) {
+      const o = by('#a9b4c8', '#3f5480', '#27375f'), b = part([0, .02, 0], by(.84, 1, 1.12)), m = part([0, .3, 0], by(1.15, 1.03, 1)); if (full) m.position.y += .035;
+      add(b, S(), o, [0, .2, 0], [.15, .19, .14]); add(b, S(), '#ffffff', [0, .18, .05], [.11, .155, .105], [0, 0, 0], F); add(m, S(), o, [0, .4, .01], [.13, .12, .12]); [-1, 1].forEach(s => { add(m, S(), '#ffffff', [s * .045, .395, .06], [.055, .065, .072], [0, 0, 0], F); add(b, S(), '#ff9a2e', [s * .065, .015, .06], [.05, .018, .07]); });
+      add(m, K(), '#ff9a2e', [0, .375, .15], [.03, .06, .02], [1.571, 0, 0]); look(m, .05, .41, .125, .02); wing(b, o, .13, .19, 0, .035, by(.07, .1, .12)); if (baby) { [-.2, .1, .35].forEach(r => add(m, S(), o, [r * .09, .52, 0], [.012, .035, .012], [0, 0, -r * 2])); }
+      if (t === 1) { add(m, R(.22), '#e5434f', [0, .285, .005], [.105, .1, .17], [1.571, 0, 0]); add(b, S(), '#e5434f', [.06, .22, .135], [.028, .07, .018], [0, 0, .15]); }
+      if (full) { [-1, 1].forEach(s => { add(m, S(), '#ffc629', [s * .105, .37, .045], [.03, .05, .045], [0, 0, 0], F); add(m, Lf(), '#ffc629', [s * .06, .47, .05], [.022, .08, .03], [.2, 0, s * -1.1]); }); add(b, S(), '#ffe08a', [0, .31, .105], [.07, .035, .04], [0, 0, 0], F); [-1, 1].forEach(s => add(b, K(), '#e5434f', [s * .035, .3, .15], [.03, .06, .02], [0, 0, s * 1.571])); add(b, S(), '#e5434f', [0, .3, .155], .018); }
+    }
+    if (n === 11) {
+      const o = by('#ffdcae', '#f5bd78', '#eeb067'), w = '#fffaf0', b = part([0, .02, 0], by(.84, 1, 1.18));
+      add(b, S(), o, [0, .19, 0], [.17, .17, .155]); add(b, S(), w, [0, .145, .05], [.125, .115, .12], [0, 0, 0], F); [-1, 1].forEach(s => { add(b, S(), o, [s * .1, .345, .0], [.042, .042, .022]); add(b, S(), '#ffb3c6', [s * .1, .345, .016], [.026, .026, .012], [0, 0, 0], F); const c = by(.045, .055, .078); add(b, S(), w, [s * .085, .185, .115], [c, c * .85, c * .8], [0, 0, 0], full ? {} : F); add(b, S(), '#ffb3a0', [s * .065, .015, .07], [.035, .02, .05]); add(b, S(), '#ffb3a0', [s * .045, by(.1, .115, .12), by(.165, .175, .19)], [.02, .022, .02]); });
+      add(b, S(), '#ff7b95', [0, .225, .162], [.017, .013, .012], [0, 0, 0], F); look(b, .065, .26, .138, .022); add(b, S(), '#ffb3a0', [0, .08, -.16], .025);
+      if (!baby) { add(b, S(), '#c9803f', [0, .3, -.06], [.03, .06, .1], [0, 0, 0], F); add(b, S(), '#5a4636', [0, by(0, .12, .125), .2], [.022, .034, .013]); add(b, S(), '#f3ead8', [0, by(0, .12, .125), .211], [.007, .024, .008], [0, 0, 0], F); }
+      if (full) { const q = new T.Group(); q.position.set(.02, .37, .02); q.rotation.set(.35, 0, -.2); b.add(q); for (let i = 0; i < 10; i++) add(q, S(), '#ffc629', [Math.cos(i * .628) * .07, .01, Math.sin(i * .628) * .07], [.034, .014, .02], [0, -i * .628, 0], F); add(q, S(), '#7a4a26', [0, .018, 0], [.048, .026, .048]); }
+    }
     g.userData.fly = fly; g.userData.wings = wings; return g;
   }
   function floor(n) {
@@ -1821,7 +1851,7 @@ window.CHX = (() => {
     o: { n: '옷', list: CH.OUT, v: 'full' }, h: { n: '모자', list: CH.HAT.concat(HAT), v: 'hat' }, f: { n: '얼굴', list: FACE, v: 'bust' }, l: { n: '손', list: HAND, v: 'hand' },
     b: { n: '등', list: CH.BACK, v: 'back' }, p: { n: '펫', list: PET, v: 'pet' }, k: { n: '발밑', list: FLOOR, v: 'floor' }, a: { n: '효과', list: CH.AURA, v: 'full' }
   };
-  const petPic = (n, t = 2) => shot('pet' + n + t, () => { const g = pet(n, t); g.scale.setScalar([1.04, 1, .92][t] * [1, 1, 1, 1, 1, 1, .84, .84][n]); g.rotation.y = .3; if (g.userData.fly) g.position.y = .2; return g; }, [.4, .5, 1.95], [0, .27, 0]);
+  const petPic = (n, t = 2) => shot('pet' + n + t, () => { const g = pet(n, t); g.scale.setScalar([1.04, 1, .92][t] * ({ 6: .84, 7: .84, 9: .86, 10: .95 }[n] || 1)); g.rotation.y = .3; if (g.userData.fly) g.position.y = .2; return g; }, [.4, .5, 1.95], [0, .27, 0]);
   /* 집·시설을 작은 그림으로 */
   function shot(key, build, pos, look = [0, .8, 0]) { if (pics[key]) return pics[key]; cam(); const g = build(); S0.add(g); C0.position.set(...pos); C0.lookAt(...look); R0.render(S0, C0); S0.remove(g); return pics[key] = R0.domElement.toDataURL('image/webp', .9); }
   return { petModel: pet, petPic, make, pic, shot, SLOTS };
@@ -2150,7 +2180,7 @@ window.Pet = (() => {
   const T = window.THREE, B = window.Build; if (!T || !B || !window.CHX) return null;
   const { at, grp, sph, cyl, cone, tor, glow, M, low } = B, bx = B.box, PI = Math.PI, SIZE = [.86, 1.02, 1.2], turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   /* 종류마다 걷는 모습: 0 콩콩 뛰기, 1 뒤뚱뒤뚱, 2 날기, 3 미끄러지기 */
-  const GAIT = [0, 0, 1, 0, 2, 2, 3, 2];
+  const GAIT = [0, 0, 1, 0, 2, 2, 3, 2, 0, 0, 1, 0];
   /* 펫 한 마리. body 는 기울고 눌리는 몸, g 는 땅 위의 자리 */
   function make(k, stage = 2, big = 1) {
     const g = new T.Group(), body = new T.Group(), m = CHX.petModel(k, stage), s = SIZE[stage] * big; body.add(m); g.add(body); body.scale.setScalar(s); B.shade(g, .3 * s).position.y = .02;
@@ -2187,7 +2217,14 @@ window.Pet = (() => {
   const cake = new T.Group(); at(cake, cyl(), '#ffffff', 0, .03, 0, [.34, .05, .34]); at(cake, cyl(), '#fff3dc', 0, .16, 0, [.27, .22, .27]); at(cake, cyl(), '#ff9dc2', 0, .28, 0, [.28, .06, .28]); for (let i = 0; i < 6; i++) at(cake, sph(), '#ff3f55', Math.cos(i * 1.047) * .19, .35, Math.sin(i * 1.047) * .19, .055);
   const ball = new T.Group(); at(ball, sph(), '#ffffff', 0, 0, 0, .2); [['#e5434f', 0], ['#ffc629', 1.047], ['#3f8fe0', 2.094]].forEach(([c, a]) => at(ball, tor(.14), c, 0, 0, 0, [.185, .185, .3], [0, a, 0]));
   const tub = new T.Group(); at(tub, cyl(), '#6fb8ee', 0, .2, 0, [.66, .4, .56]); at(tub, tor(.1), '#ffffff', 0, .4, 0, [.63, .53, .7], [PI / 2, 0, 0]); at(tub, cyl(), M('#bfeaff', { roughness: .1 }), 0, .35, 0, [.6, .04, .5]); const foam = []; for (let i = 0; i < 11; i++) foam.push(at(tub, sph(), '#ffffff', Math.cos(i * .571) * .46, .42, Math.sin(i * .571) * .37, .12 + (i % 3) * .03));
-  const props = { bowl, cake, ball, tub }; Object.values(props).forEach(o => { o.traverse(m => { if (m.isMesh) m.castShadow = true; }); o.visible = false; scene.add(o); });
+  /* 쿠키 접시, 과일 접시, 비눗방울 대, 나비 낚싯대 */
+  const cookie = new T.Group(); at(cookie, cyl(), '#ffffff', 0, .03, 0, [.34, .05, .34]); [[-.12, .09, .05], [.13, .09, .07], [0, .09, -.13], [.01, .16, .0]].forEach(([x, y, z], i) => { const c = grp(cookie, x, y, z, i); at(c, cyl(), '#d9964e', 0, 0, 0, [.15, .06, .15]); for (let j = 0; j < 5; j++) at(c, low(), '#5a3524', Math.cos(j * 1.4) * .085 * (j ? 1 : 0), .032, Math.sin(j * 1.4) * .085, .024); });
+  const fruit = new T.Group(); at(fruit, cyl(), '#8fd3f0', 0, .03, 0, [.36, .06, .36]); [['#ff3f55', -.17, .1, .1, .1], ['#ffb020', .16, .13, .06, .12], ['#8d6bff', 0, .1, -.17, .07], ['#8d6bff', .1, .1, -.18, .07], ['#8d6bff', .05, .17, -.17, .07], ['#7ccf4a', -.13, .14, -.1, .11], ['#ff3f55', .0, .1, .2, .09]].forEach(([c, x, y, z, k]) => { const q = grp(fruit, x, y, z); at(q, sph(), c, 0, 0, 0, k); at(q, cone(), '#3f9d4a', 0, k, 0, [k * .35, k * .4, k * .35]); });
+  const wand = new T.Group(); at(wand, cyl(), '#ff7bb0', 0, .45, 0, [.03, .9, .03]); at(wand, tor(.12), '#ff7bb0', 0, 1.06, 0, [.17, .17, .25]);
+  const rod = new T.Group(); at(rod, cyl(), '#b07a48', 0, .8, 0, [.03, 1.6, .03]); const moth = new T.Group(); scene.add(moth); moth.visible = false; const flaps = [-1, 1].map(v => { const q = grp(moth, 0, 0, 0); at(q, sph(), '#4fa3f7', v * .12, .05, 0, [.12, .1, .015]); at(q, sph(), '#ffd23e', v * .09, -.07, 0, [.08, .07, .015]); q.userData.v = v; return q; }); at(moth, sph(), '#3a2a2c', 0, 0, 0, [.025, .1, .025]); const string = new T.Mesh(new T.CylinderGeometry(.008, .008, 1, 5), M('#ffffff')); scene.add(string); string.visible = false;
+  const film = new T.MeshStandardMaterial({ color: '#b9e4ff', transparent: true, opacity: .68, roughness: .04, metalness: .1 }), bubs = Array.from({ length: 7 }, () => { const q = new T.Mesh(sph(), film); q.visible = false; scene.add(q); return q; }), SNACK = { f: bowl, c: cake, k: cookie, r: fruit }, CRUMB = { f: '#c98a4b', c: '#ff9dc2', k: '#d9964e', r: '#ff5d6c' };
+  const tidy = () => { Object.values(props).forEach(o => o.visible = false); [cake, cookie, fruit].forEach(o => o.children.forEach(m => m.visible = true)); moth.visible = string.visible = false; bubs.forEach(q => q.visible = false); };
+  const props = { bowl, cake, ball, tub, cookie, fruit, wand, rod }; Object.values(props).forEach(o => { o.traverse(m => { if (m.isMesh) m.castShadow = true; }); o.visible = false; scene.add(o); });
   const heartG = (() => { const s = new T.Shape(); s.moveTo(0, -.9); s.bezierCurveTo(-1.5, .1, -.9, 1.2, 0, .5); s.bezierCurveTo(.9, 1.2, 1.5, .1, 0, -.9); return new T.ExtrudeGeometry(s, { depth: .4, bevelEnabled: true, bevelSize: .1, bevelThickness: .1, bevelSegments: 2 }); })(), starG = B.star(), dropG = low(); let bits = [];
   const bit = (geo, c, x, y, z, s, vy, o = {}) => { const m = new T.Mesh(geo, typeof c === 'string' ? glow(c, .35) : c); m.position.set(x, y, z); m.scale.setScalar(.001); scene.add(m); bits.push({ m, s, vy, vx: (Math.random() - .5) * (o.w || .5), vz: (Math.random() - .5) * .3, g: o.g || 0, life: o.life || 1.3, t: 0, spin: o.spin || 0, pull: o.pull }); };
   const hearts = (n = 5) => { for (let i = 0; i < n; i++) bit(heartG, '#ff5d8a', me.x + (Math.random() - .5) * .7, .75 * me.s + Math.random() * .3, me.z + .2, .1 + Math.random() * .05, .7 + Math.random() * .5); }, stars = (n = 6) => { for (let i = 0; i < n; i++) bit(starG, '#ffc629', me.x + (Math.random() - .5) * .8, .6 * me.s + Math.random() * .4, me.z + .1, .1, .5 + Math.random() * .6, { spin: 4 }); };
@@ -2197,7 +2234,7 @@ window.Pet = (() => {
   let me = null, key = '', mood = 'ok', act = null, seat = 0, still = 0, next = null, near = 1, onGrow = null;
   /* 모습 바꾸기. 자리와 방향은 그대로 */
   const swap = (k, stage) => { const old = me; me = make(k, stage, 1.55); if (old) { me.x = old.x; me.z = old.z; me.ry = old.ry; old.free(); } else { me.x = 0; me.z = .3; } scene.add(me.g); }, calm = () => { glowing.forEach(m => m.visible = false); dim(1); near = 1; };
-  const grow = stage => { act = { n: 'g', t: 0, next: 0, to: stage }; Object.values(props).forEach(o => o.visible = false); me.trick = 0; me.body.rotation.y = 0; };
+  const grow = stage => { act = { n: 'g', t: 0, next: 0, to: stage }; tidy(); me.trick = 0; me.body.rotation.y = 0; };
   /* 2초쯤 빛을 모으고, 빛 구슬 안에서 새 모습으로 바뀌어 터지듯 나옴 */
   function growing(dt, q, o, A) {
     const t = A.t, X = 0, Z = .45, ease = u => u * u * (3 - 2 * u), hold = 2.5; me.go(dt, X, Z, 2.4); if (t > .5) me.face(dt, 0); near = t < hold ? 1 - .3 * ease(Math.min(1, t / hold)) : t < 5 ? .7 : .7 + .3 * ease(Math.min(1, (t - 5) / .8)); dim(t < hold ? 1 - .5 * ease(Math.min(1, t / 1.2)) : Math.min(1, .5 + (t - hold) * 1.1));
@@ -2212,23 +2249,31 @@ window.Pet = (() => {
     }
   }
   /* 지금 보여 줄 펫과 기분 */
-  function set(k, stage, m) { const q = k + ':' + stage; mood = m; if (q === key) return; const grew = me && key.split(':')[0] === String(k) && stage > me.stage; key = q; if (grew) { next = stage; return; } next = null; calm(); swap(k, stage); act = null; Object.values(props).forEach(o => o.visible = false); }
+  function set(k, stage, m) { const q = k + ':' + stage; mood = m; if (q === key) return; const grew = me && key.split(':')[0] === String(k) && stage > me.stage; key = q; if (grew) { next = stage; return; } next = null; calm(); swap(k, stage); act = null; tidy(); }
   const sadNow = () => ['sick', 'warn', 'hungry', 'bored', 'dirty'].includes(mood);
   /* f 먹이, c 케이크, p 공놀이, w 목욕, h 치료, l 쓰다듬기 */
-  function play(n) { if (!me || act && act.n === 'g') return; Object.values(props).forEach(o => o.visible = false); act = { n, t: 0, k: 0, next: 0, ate: 0 }; me.trick = 0; me.body.rotation.y = 0; food.forEach(f => f.visible = true); if (n === 'p') { ball.position.set(1.3, 2.2, .5); act.b = { x: 1.3, z: .5, y: 2.2, vy: 0, vx: -.6, vz: 0 }; } }
+  function play(n) { if (!me || act && act.n === 'g') return; tidy(); act = { n, t: 0, k: 0, next: 0, ate: 0 }; me.trick = 0; me.body.rotation.y = 0; food.forEach(f => f.visible = true); if (n === 'p') { ball.position.set(1.3, 2.2, .5); act.b = { x: 1.3, z: .5, y: 2.2, vy: 0, vx: -.6, vz: 0 }; } }
   const pop = (o, t, x, y, z) => { o.visible = true; const u = Math.min(1, t * 2.6), b = Math.abs(Math.cos(u * PI * 1.5)) * (1 - u); o.position.set(x, y + b * 1.3, z); o.scale.setScalar(Math.min(1, t * 5) * 1.15); }, bye = (o, u) => { o.scale.setScalar(Math.max(.001, 1.15 * (1 - u))); if (u >= 1) o.visible = false; };
   function tick(dt, q, ctl = {}) {
     yard.userData.ticks.forEach(o => o.userData.live(o, q)); bits = bits.filter(b => { b.t += dt; b.vy -= b.g * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; b.m.rotation.z += b.spin * dt; if (b.pull && me) { b.m.position.x += (me.x - b.m.position.x) * dt * 3; b.m.position.z += (me.z - b.m.position.z) * dt * 3; } const u = b.t / b.life; b.m.scale.setScalar(Math.max(.001, b.s * Math.min(1, u * 6) * (u > .7 ? (1 - u) / .3 : 1))); if (u < 1) return true; scene.remove(b.m); return false; });
     if (!me) return; if (!act && next !== null) { const s = next; next = null; grow(s); } const o = {}, A = act; if (A) A.t += dt;
     if (A && A.n === 'g') growing(dt, q, o, A);
     else if (mood === 'cen' || mood === 'rest') { me.go(dt, .2, .4, 1); me.face(dt, .5); o.sy = .82; o.rx = .1; if ((seat += dt) > 1.6) { seat = 0; bit(dropG, '#bcd4ff', me.x + .3, .8 * me.s, me.z, .07, .4, { life: 1.8, w: .2 }); } }
-    else if (A && (A.n === 'f' || A.n === 'c')) {
-      const p = A.n === 'f' ? bowl : cake, X = .62, Z = .75; if (A.t < 6) pop(p, A.t, X, .01, Z); const d = A.t > .5 ? me.go(dt, X - .62 * me.s, Z, 2.6) : 9;
-      if (d < .08 || A.k) { A.k = 1; A.ate += dt; me.face(dt, PI / 2); const c = Math.sin(A.ate * 15); if (A.ate < 3) { o.rx = .38 + c * .2; o.sy = 1 + c * .05; if ((A.next -= dt) < 0) { A.next = .22; const n = Math.floor(A.ate / 3 * food.length); food.forEach((f, i) => f.visible = i >= n || A.n === 'c'); if (A.n === 'c') cake.children.forEach((m, i) => { if (i > 1) m.visible = i > 1 + Math.floor(A.ate / 3 * 8); }); for (let i = 0; i < 2; i++) bit(dropG, A.n === 'f' ? '#c98a4b' : '#ff9dc2', X, .4, Z, .035, 1.1, { g: 5, life: .6, w: 1.6 }); } } else { if (!A.done) { A.done = 1; me.trick = .8; hearts(7); } me.face(dt, .2); if (A.ate > 3.6) bye(p, (A.ate - 3.6) * 2); if (A.ate > 4.4) { p.visible = false; cake.children.forEach(m => m.visible = true); act = null; } } }
+    else if (A && SNACK[A.n]) {
+      const p = SNACK[A.n], X = .62, Z = .75; if (A.t < 6) pop(p, A.t, X, .01, Z); const d = A.t > .5 ? me.go(dt, X - .62 * me.s, Z, 2.6) : 9;
+      if (d < .08 || A.k) { A.k = 1; A.ate += dt; me.face(dt, PI / 2); const c = Math.sin(A.ate * 15); if (A.ate < 3) { o.rx = .38 + c * .2; o.sy = 1 + c * .05; if ((A.next -= dt) < 0) { A.next = .22; const n = Math.floor(A.ate / 3 * food.length); food.forEach((f, i) => f.visible = i >= n || A.n !== 'f'); if (A.n !== 'f') { const L = p.children, top = L.length - 1; L.forEach((m, i) => { if (i) m.visible = i <= Math.ceil((1 - A.ate / 3) * top); }); } for (let i = 0; i < 2; i++) bit(dropG, CRUMB[A.n], X, .4, Z, .035, 1.1, { g: 5, life: .6, w: 1.6 }); } } else { if (!A.done) { A.done = 1; me.trick = .8; hearts(7); } me.face(dt, .2); if (A.ate > 3.6) bye(p, (A.ate - 3.6) * 2); if (A.ate > 4.4) { tidy(); act = null; } } }
     } else if (A && A.n === 'p') {
       const b = A.b; ball.visible = true; ball.scale.setScalar(1.1); b.vy -= 9 * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt; if (b.y < .23) { b.y = .23; b.vy = Math.abs(b.vy) * .62; } if (Math.abs(b.x) > 2.1) { b.vx = -Math.sign(b.x) * Math.abs(b.vx); b.x = Math.sign(b.x) * 2.1; } if (b.z > 1.4 || b.z < -.7) { b.vz *= -1; b.z = Math.max(-.7, Math.min(1.4, b.z)); } ball.position.set(b.x, b.y, b.z); ball.rotation.x += b.vz * dt * 4; ball.rotation.z -= b.vx * dt * 4;
       const d = me.go(dt, b.x, b.z, 3.1); if (d < .42 * me.s && b.y < .9 && A.t > A.next) { A.next = A.t + .55; A.k++; const a = Math.random() * 2 * PI; b.vx = (b.x > 0 ? -1 : 1) * (1.2 + Math.random()); b.vz = Math.sin(a) * 1.1; b.vy = 4.2 + Math.random(); me.trick = me.trick > 0 ? me.trick : A.k % 2 ? .8 : 0; stars(3); }
       if (A.t > 6.5) { bye(ball, (A.t - 6.5) * 2); if (!A.done) { A.done = 1; hearts(6); } if (A.t > 7.1) act = null; }
+    } else if (A && A.n === 'b') { /* 비눗방울 터뜨리기 */
+      const u = A.t; if (u < 6) { pop(wand, u, -1.5, .01, -.1); wand.rotation.z = Math.sin(q * 3) * .25 - .2; } if (!A.L) A.L = bubs.map((m, i) => ({ m, born: .5 + i * .55, x: 0, y: 0, z: 0, s: .13 + (i % 3) * .04, on: 0 }));
+      let aim = null; A.L.forEach((c, i) => { if (!c.on && u > c.born) { c.on = 1; c.x = -1.3; c.y = 1.15; c.z = 0; c.m.visible = true; } if (c.on !== 1) return; const v = u - c.born; c.x += dt * (.55 + (i % 4) * .13); c.y += (.55 + Math.sin(v * 1.7 + i) * .22 - c.y) * dt * .7; c.z += (.3 + (i % 3) * .35 - c.z) * dt * .6; c.m.position.set(c.x, c.y, c.z); c.m.scale.setScalar(c.s * Math.min(1, v * 4)); if (v > .7 && (!aim || c.x > aim.x)) aim = c; const near = Math.hypot(c.x - me.x, c.z - me.z); if (v > .8 && near < .42 * me.s && c.y < 1.15 || v > 4.5) { c.on = 2; c.m.visible = false; if (near < 1) { me.trick = me.trick > 0 ? me.trick : .8; A.k++; } for (let j = 0; j < 7; j++) bit(dropG, CONF[j % 5], c.x, c.y, c.z, .035, .8 + Math.random(), { g: 4, life: .6, w: 2.6 }); } });
+      if (aim) me.go(dt, aim.x, aim.z, 2.6); else me.go(dt, .2, .5, 1.4); if (u > 6 && A.L.every(c => c.on === 2) || u > 9) { if (!A.done) { A.done = u; hearts(6); A.L.forEach(c => c.m.visible = false); } bye(wand, (u - A.done) * 2); if (u - A.done > .6) { tidy(); act = null; } }
+    } else if (A && A.n === 'n') { /* 나비 낚싯대 쫓기 */
+      const u = A.t, end = 6.4, X = Math.sin(u * 1.5) * 1.35, Z = .5 + Math.cos(u * 2.3) * .55, jump = Math.max(0, Math.sin(u * 2.1)), Y = .75 + jump * .5; if (u < end) { pop(rod, u, 0, .35, -1.15); rod.rotation.set(.5, 0, -Math.sin(u * 1.5) * .45); moth.visible = string.visible = u > .4; moth.position.set(X, Y, Z); moth.rotation.set(-.5, Math.sin(u * 3) * .5, 0); flaps.forEach(w => w.rotation.y = w.userData.v * Math.sin(q * 17) * .9); }
+      rod.updateMatrixWorld(); const a = rod.localToWorld(new T.Vector3(0, 1.6, 0)), b = moth.position, d = a.distanceTo(b); string.position.copy(a).add(b).multiplyScalar(.5); string.scale.set(1, d, 1); string.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+      if (u > .5 && u < end) { me.go(dt, X, Z + .1, 3); if (Math.hypot(X - me.x, Z - me.z) < .5 && u > A.next) { A.next = u + 1.1; me.trick = .8; stars(3); } } if (u >= end) { moth.visible = string.visible = false; if (!A.done) { A.done = 1; hearts(6); } bye(rod, (u - end) * 2); if (u > end + .6) { tidy(); act = null; } }
     } else if (A && A.n === 'w') {
       if (A.t < 4.6) pop(tub, A.t, 0, .01, .55); const d = A.k ? 0 : A.t > .5 ? me.go(dt, 0, .56, 2.4) : 9; if (d < .3) A.k = 1;
       if (A.k && A.t < 4.6) { me.x += (0 - me.x) * dt * 8; me.z += (.55 - me.z) * dt * 8; me.face(dt, Math.sin(q * 3) * .7); o.base = .26; o.rz = Math.sin(q * 16) * .1; foam.forEach((f, i) => f.position.y = .42 + Math.sin(q * 5 + i) * .05); if ((A.next -= dt) < 0) { A.next = .1; bit(sph(), M('#e6f8ff', { transparent: true, opacity: .75, roughness: .05 }), (Math.random() - .5) * 1.1, .6, .55 + (Math.random() - .5) * .6, .05 + Math.random() * .08, .6 + Math.random() * .7, { life: 1.6 }); } }
@@ -2879,7 +2924,7 @@ function town() {
   return panel(t ? '마을 짓기' : '우리 마을', `<div class="body">${go}<div class="head" style="margin-bottom:12px"><div><span class="sub">건설 기금</span><div class="j" style="font-size:34px">${won(S.fund)} <span style="font-size:19px">코인</span></div></div>${t ? '' : btn('기부하기', 'donateOpen', {}, 'g')}</div><p class="sub" style="margin-bottom:14px">매점, 꾸미기, 기부로 학급금고에 들어온 코인만큼 기금이 쌓여요. ${t ? '지어도 학급금고의 코인은 줄지 않아요.' : '기금이 모이면 선생님이 마을에 지어 줘요.'}</p>${sort.map(row).join('')}</div>`);
 }
 /* ── 펫 키우기 ── */
-const petKind = k => CHX.SLOTS.p.list[k][0], STAGE = ['성장 1단계', '성장 2단계', '성장 3단계'], CRY = ['', '삐약', '엉금', '야옹', '붕붕', '후우', '삐빅', '크앙'];
+const petKind = k => CHX.SLOTS.p.list[k][0], STAGE = ['성장 1단계', '성장 2단계', '성장 3단계'], CRY = ['', '삐약', '엉금', '야옹', '붕붕', '후우', '삐빅', '크앙', '멍멍', '깡충', '뒤뚱', '찍찍'];
 /* 기분: [표정, 이름, 하는 말] */
 const FEEL = {
   cen: ['🏥', '돌봄 센터에 있어요', ['여기서 잘 쉬고 있어요. 데리러 와 줘요!']], sick: ['🤒', '아파요', ['으슬으슬… 몸이 안 좋아요.', '오랫동안 기다리다가 힘이 빠졌어요.']], warn: ['😿', '많이 지쳤어요', ['오늘은 꼭 돌봐 줘요. 내일은 아플 것 같아요.']],
@@ -2893,7 +2938,7 @@ const intro = (p, n) => `안녕! 나는 ${h(n || petKind(p.k))}(이)야. ${S.pet
 const bat = c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 && n % 28 > 0; };
 const petBtn = f => f.pet && f.pet.on && !f.pet.cen ? btn('펫 만나기', 'petMeet', { no: f.no }) : '';
 const petFriends = () => { const L = S.town_.filter(x => x.no !== S.me.no && x.pet && x.pet.on); return `<h3 class="gh">친구들의 펫</h3>${L.length ? `<div class="wear gifts">${L.map(x => `<button type="button" data-a="petMeet" data-no="${x.no}">${ph(() => CHX.petPic(x.pet.k, x.pet.s))}<b>${h(x.pet.name || petKind(x.pet.k))}</b>${mark(h(x.name || cd(x.no)), 'own')}</button>`).join('')}</div>` : '<p class="sub">아직 소개한 친구가 없어요.</p>'}`; };
-const petShop = title => `<h3 class="gh">${title}</h3><div class="wear gifts">${CHX.SLOTS.p.list.map((x, i) => i).slice(1).sort((a, b) => S.wear.p[a] - S.wear.p[b]).map(i => { const own = S.me.own.includes('p' + i), now = S.me.avatar.p === i; return `<button type="button" data-a="petGet" data-n="${i}" aria-pressed="${now}" ${now || !own && S.me.wallet < S.wear.p[i] ? 'disabled' : ''}>${ph(() => CHX.petPic(i, now && S.me.pet ? S.me.pet.stage : 0))}<b>${petKind(i)}</b>${now ? mark('함께 있어요', 'on') : own ? mark('데려가기', 'own') : S.me.wallet < S.wear.p[i] ? mark(COIN + won(S.wear.p[i]), 'no') : price(S.wear.p[i])}</button>`; }).join('')}</div>`;
+const petShop = title => `<h3 class="gh">${title}</h3>${[['동물 친구', [1, 2, 3, 4, 8, 9, 10, 11]], ['상상 친구', [5, 6, 7]]].map(([kind, L]) => `<h4 class="kind">${kind}</h4><div class="wear gifts">${L.sort((a, b) => S.wear.p[a] - S.wear.p[b]).map(i => { const own = S.me.own.includes('p' + i), now = S.me.avatar.p === i; return `<button type="button" data-a="petGet" data-n="${i}" aria-pressed="${now}" ${now || !own && S.me.wallet < S.wear.p[i] ? 'disabled' : ''}>${ph(() => CHX.petPic(i, now && S.me.pet ? S.me.pet.stage : 0))}<b>${petKind(i)}</b>${now ? mark('함께 있어요', 'on') : own ? mark('데려가기', 'own') : S.me.wallet < S.wear.p[i] ? mark(COIN + won(S.wear.p[i]), 'no') : price(S.wear.p[i])}</button>`; }).join('')}</div>`).join('')}`;
 function petHome() {
   const v = S.me.pet, C = S.petInfo.cost;
   if (!v) return panel('펫 키우기', `<div class="body"><p class="tip">키우고 싶은 사람만 키워요. 먹이, 놀이, 씻기기는 <b>무료</b>예요. 자동 먹이는 한 주에 ${C.weekly} 코인, 오래 돌보지 않아서 아프면 병원비 ${C.heal} 코인이 들어요.</p>${petShop('누구와 함께할까요?')}${petFriends()}</div>`);
@@ -2904,7 +2949,7 @@ function petHome() {
     ${v.wait ? '<p class="tip">새 이름은 선생님이 확인하면 친구들에게 보여요.</p>' : ''}
     ${v.cen ? `<div class="hint"><p>${v.ready ? '돌봄 센터에서 잘 쉬고 있어요. 언제든 데려올 수 있어요.' : '치료하는 중이에요. 다음 평일에 데리러 오세요.'}</p>${v.ready ? btn('데려오기', 'petCenter', {}, 'g') : ''}</div>` : v.sick ? `<div class="hint"><p>몸이 아파요. 병원에 가면 바로 낫고, 돌봄 센터에서는 하루 쉬면 나아요.</p><div class="acts">${btn(`병원 ${COIN}${C.heal}`, 'petCare', { k: 'heal' }, 'g')}${btn('돌봄 센터 (무료)', 'petCenter', { go: 1 })}</div></div>` : `<div class="needs">${need('배부름', v.food, 3, v.food < 1 ? '배불러요' : v.food < 2 ? '괜찮아요' : '배고파요')}${need('재미', v.play, 3, v.play < 1 ? '신나요' : v.play < 2 ? '괜찮아요' : '심심해요')}${need('깨끗함', v.wash, 4, v.wash < 1 ? '반짝반짝' : v.wash < 3 ? '괜찮아요' : '씻고 싶어요')}</div>
     <div class="cares">${act('먹이 주기', 'f', '🍚', v.fed, '냠냠 끝')}${act('놀아 주기', 'p', '⚽', v.play < 1, '신났어요')}${act('씻겨 주기', 'w', '🛁', v.wash < 1, '깨끗해요')}</div>
-    <h3 class="gh">특별한 간식</h3><div class="cares treat">${C.treat.map((t, i) => `<button type="button" class="care" data-a="petCare" data-k="t${i}" ${v.joy || S.me.wallet < t[1] ? 'disabled' : ''}><span>${['🍪', '🏐', '🍰'][i]}</span><b>${t[0]}</b>${price(t[1])}</button>`).join('')}</div><p class="tip">${v.joy ? '오늘은 이미 아주 행복해요!' : '안 사 줘도 괜찮아요. 돌보기만 해도 잘 자라요.'}</p>`}
+    ${['간식', '장난감'].map(kind => `<h3 class="gh">${{ 간식: '맛있는 간식', 장난감: '신나는 장난감' }[kind]}</h3><div class="cares treat">${C.treat.map((t, i) => t[2] !== kind ? '' : `<button type="button" class="care" data-a="petCare" data-k="t${i}" ${v.joy || S.me.wallet < t[1] ? 'disabled' : ''}><span>${['🍪', '🏐', '🍰', '🍓', '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><g fill="#CDEBFF" stroke="#3F8FE0" stroke-width="2.5"><circle cx="16" cy="23" r="12"/><circle cx="32" cy="11" r="6"/><circle cx="33" cy="30" r="4"/></g><path d="M9 21a8 8 0 0 1 5-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>', '🦋'][i]}</span><b>${t[0]}</b>${price(t[1])}</button>`).join('')}</div>`).join('')}<p class="tip">${v.joy ? '오늘은 이미 아주 행복해요! 내일 또 골라 주세요.' : '간식과 장난감 중에서 하루에 하나만 골라요. 안 사 줘도 돌보기만 하면 잘 자라요.'}</p>`}
     ${v.pat.length ? `<p class="pats">${[...new Set(v.pat)].slice(0, 4).map(h).join(', ')} 친구가 쓰다듬어 줬어요!</p>` : ''}
     <div class="acts mid">${btn(v.name || v.wait ? '이름 바꾸기' : '이름 지어 주기', 'petName', {}, 's')}${btn(v.on ? '소개 바꾸기' : '친구들에게 소개하기', 'petIntro', {}, 's')}${v.cen || v.sick ? '' : btn(v.auto ? '자동 먹이 끄기' : `자동 먹이 켜기 (한 주 ${C.weekly} 코인)`, 'petAuto', v.auto ? {} : { on: 1 }, 's') + btn('돌봄 센터에 맡기기', 'petCenter', { go: 1 }, 's')}</div>
     ${v.stage && !v.cen && !v.sick ? `<div class="acts mid">${btn('자라는 순간 다시 보기', 'petAgain', {}, 's')}</div>` : ''}${petFriends()}${petShop('다른 펫')}</div>`);
@@ -3126,7 +3171,7 @@ const ACT = {
   emo: () => { ui.emo = !ui.emo; ui.more = false; ui.eto = 0; const e = $('.poses.act'); if (e) e.outerHTML = poses(); },
   emote: d => { const k = Number(d.k), to = emoteTo(); if (Date.now() - (ui.elast || 0) < 1600) return; ui.elast = Date.now(); Village.emote(0, k); if (k === 0 || k === 5) Village.pose('cheer'); ACT.emo(); if (!to.length) return; raw('emote', { to, k }).then(r => { if (!r.ok) return toast(r.msg, true); const n = to.map(x => { const f = S.town_.find(q => q.no === x); return f ? f.name || cd(x) : ''; }).join(', '); toast(r.extra.sent ? `${n}에게 보냈어요` : `${n} 친구는 지금 접속해 있지 않아요`); hot(); }); },
   emoteBack: d => { ui.got = null; gotBox(); ui.emo = true; ui.more = false; ui.eto = Number(d.no); if (!['home', 'room'].includes(ui.view)) { ui.view = 'home'; render(); } else { const e = $('.poses.act'); if (e) e.outerHTML = poses(); } }, emoteRest: () => { ui.rest = Date.now() + 600000; ui.got = null; gotBox(); toast('10분 동안 이모티콘을 받지 않아요.'); }, emoteOk: () => { ui.got = null; gotBox(); },
-  petCare: d => call('petCare', { k: d.k }).then(r => { ui.petl = undefined; if (r && r.ok && window.Village) { if (window.Pet) Pet.play({ f: 'f', p: 'p', w: 'w', heal: 'h', t0: 'c', t1: 'p', t2: 'c' }[d.k]); if (ui.view === 'pet') { render(); if (innerWidth <= 760) $('.panel .body').scrollTop = 0; } } }),
+  petCare: d => call('petCare', { k: d.k }).then(r => { ui.petl = undefined; if (r && r.ok && window.Village) { if (window.Pet) Pet.play({ f: 'f', p: 'p', w: 'w', heal: 'h', t0: 'k', t1: 'p', t2: 'c', t3: 'r', t4: 'b', t5: 'n' }[d.k]); if (ui.view === 'pet') { render(); if (innerWidth <= 760) $('.panel .body').scrollTop = 0; } } }),
   petGet: d => { const n = Number(d.n), own = S.me.own.includes('p' + n), c = S.wear.p[n], C = S.petInfo.cost, go = () => call('dress', { ...S.me.avatar, p: n, names: { p: petKind(n) } }).then(r => { if (r && r.ok) { ui.petl = undefined; toast(own ? '함께 나왔어요!' : '새 식구가 생겼어요! 이름을 지어 주세요.'); } }); own ? go() : ask(`${petKind(n)}을(를) 데려올까요?`.replace(/(.)을\(를\)/, (m, x) => x + (bat(x) ? '을' : '를')), `<b>${won(c)} 코인</b>을 쓰면 ${won(S.me.wallet - c)} 코인이 남아요.<br>먹이, 놀이, 씻기기는 무료예요. 자동 먹이를 켜면 한 주에 ${C.weekly} 코인이 들어요. 평일에 자주 돌봐 줄 수 있나요?`, '네, 데려올래요', go); },
   petName: () => form('펫 이름 짓기', [{ name: 'name', label: '이름 (8글자까지)', value: S.me.pet.name || S.me.pet.wait, max: 8 }], f => call('petName', f), { text: '사람의 진짜 이름은 쓰지 않아요.', ok: '정하기' }), petAuto: d => call('petAuto', { on: !!d.on }), petCenter: d => d.go ? ask('돌봄 센터에 맡길까요?', '맡기는 동안 돈이 들지 않고, 시간이 멈춰서 배고프거나 아프지 않아요. 언제든 데려올 수 있어요.', '맡기기', () => call('petCenter', { go: true })) : call('petCenter', {}),
   petIntro: () => { const v = S.me.pet, o = l => l.map((x, i) => [String(i), x]); form('친구들에게 소개하기', [{ name: 'a', label: '성격', value: String(v.a), opts: o(S.petInfo.is) }, { name: 'b', label: '좋아하는 것', value: String(v.b), opts: o(S.petInfo.like) }], f => call('petIntro', { a: Number(f.a), b: Number(f.b), on: true }), { text: '소개하면 친구들이 내 펫을 만나고 쓰다듬을 수 있어요.', ok: '소개하기', extra: v.on ? [['소개 거두기', 'off']] : [], on: () => call('petIntro', { a: v.a, b: v.b, on: false }) }); },
