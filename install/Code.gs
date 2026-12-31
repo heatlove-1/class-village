@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.9.1';
+var VERSION = '1.10';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -475,9 +475,8 @@ var STUDENT_ = {
       move_([{ no: who.no, amt: -t[1], type: '펫 간식', memo: t[0] }], by_(who)); petSave_(who.no, v.k, function (r) { r.j = now; }); return { msg: t[0] + ' 덕분에 아주 행복해해요!' };
     }
     if (!has_(say, k)) fail_('할 수 없는 일이에요.');
-    var before = v.stage;
     petSave_(who.no, v.k, function (r) { r[k] = now; if (r.d !== now) { r.d = now; r.g++; } });
-    return { msg: myPet_(who).stage > before ? '와! 펫이 쑥 자랐어요!' : say[k] };
+    return { msg: say[k] };
   },
   petName: function (d, who) { var v = myPet_(who), n = text_(d.name, 8, '이름'); if (!/^[가-힣a-zA-Z0-9 ]+$/.test(n)) fail_('이름에는 한글, 영어, 숫자만 쓸 수 있어요.'); petSave_(who.no, v.k, function (r) { r.nw = n; }); return { msg: n + '! 멋진 이름이에요. 선생님이 확인하면 친구들에게 보여요.' }; },
   petAuto: function (d, who) {

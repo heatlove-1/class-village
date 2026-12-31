@@ -200,7 +200,7 @@ const Village = (() => {
   function view(m, id) {
     const was = mode; mode = m; if (m !== 'walk') { chat = null; meet = ''; } if (D && D.students && !inn() && m !== 'dress') door(m === 'visit' ? id : 0); mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
     if (inn()) { const z = window.Room.size, jump = was !== 'room' && was !== 'edit'; scene = window.Room.scene; fitRoom(); if (jump) Object.assign(C, { x: 0, z: C.tz, d: C.td * 1.12, h: C.th, y: C.ty }); }
-    else if (m === 'pet') { scene = window.Pet.scene; C.tx = 0; C.tz = .2; C.td = Math.max(8.6 * tight(), 7.2 / (.536 * cam.aspect * Math.max(.4, 1 - pad.tr / (cv.clientWidth || 1))) * .62); C.th = .32; C.ty = .55; if (was !== 'pet') Object.assign(C, { x: 0, z: .2, d: C.td * 1.1, h: C.th, y: C.ty }); }
+    else if (m === 'pet') { scene = window.Pet.scene; C.tx = 0; C.tz = .2; C.td = Math.max(8.6 * tight(), 7.2 / (.536 * cam.aspect * Math.max(.4, 1 - pad.tr / (cv.clientWidth || 1))) * .62); C.pd = C.td; C.th = .32; C.ty = .55; if (was !== 'pet') Object.assign(C, { x: 0, z: .2, d: C.td * 1.1, h: C.th, y: C.ty }); }
     else if (m === 'dress') { scene = studio; C.x = C.tx = C.z = C.tz = 0; C.td = C.d = 8.6 * tight(); C.th = C.h = .12; C.ty = C.y = 1.2; }
     else {
       scene = isle; const jump = !was || was === 'dress' || was === 'title' || was === 'room' || was === 'edit' || was === 'pet';
@@ -221,7 +221,7 @@ const Village = (() => {
   const inset = (r, b) => { pad.tr = r; pad.tb = b; wake(); };
 
   function step(dt) {
-    clock += dt; bubbles(dt); if (inn()) { const [x, z] = dirs(); fitRoom(); place(1 - Math.exp(-dt * 5)); window.Room.step(dt, clock, { x, z, run: fast || keys.run, steer, edit: mode === 'edit' }); return; } if (mode === 'pet') { window.Pet.tick(dt, clock); place(1 - Math.exp(-dt * 5)); return; } if (mode === 'walk') { moveMe(dt); follow(); } if (pal) { if (me && mode !== 'visit') window.Pet.follow(pal, dt, clock, { x: me.x, z: me.z, ry: me.ry, on: moving && mode === 'walk', y: .07 }, map && map.free, petSad); else if (me) window.Pet.follow(pal, dt, clock, { x: me.x, z: me.z, ry: 0 }, null, petSad); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0 && scene === isle) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
+    clock += dt; bubbles(dt); if (inn()) { const [x, z] = dirs(); fitRoom(); place(1 - Math.exp(-dt * 5)); window.Room.step(dt, clock, { x, z, run: fast || keys.run, steer, edit: mode === 'edit' }); return; } if (mode === 'pet') { window.Pet.tick(dt, clock); if (C.pd) C.td = C.pd * window.Pet.near; place(1 - Math.exp(-dt * 5)); return; } if (mode === 'walk') { moveMe(dt); follow(); } if (pal) { if (me && mode !== 'visit') window.Pet.follow(pal, dt, clock, { x: me.x, z: me.z, ry: me.ry, on: moving && mode === 'walk', y: .07 }, map && map.free, petSad); else if (me) window.Pet.follow(pal, dt, clock, { x: me.x, z: me.z, ry: 0 }, null, petSad); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0 && scene === isle) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
     if (mode === 'dress') { if (model) { model.userData.tick(dt, clock); model.rotation.y = spin; } }
     else {
       people.concat(npcs).forEach(p => {
