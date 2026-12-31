@@ -114,5 +114,5 @@ const CHX = (() => {
   const petPic = n => shot('pet' + n, () => { const g = pet(n); if (g.userData.fly) g.position.y = .2; return g; }, [.4, .5, 1.95], [0, .27, 0]);
   /* 집·시설을 작은 그림으로 */
   function shot(key, build, pos, look = [0, .8, 0]) { if (pics[key]) return pics[key]; cam(); const g = build(); S0.add(g); C0.position.set(...pos); C0.lookAt(...look); R0.render(S0, C0); S0.remove(g); return pics[key] = R0.domElement.toDataURL('image/webp', .9); }
-  return { petPic, make, pic, shot, SLOTS };
+  return { petModel: pet, petPic, make, pic, shot, SLOTS };
 })();
