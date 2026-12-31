@@ -11,18 +11,9 @@ const Walk = (() => {
   /* 시설 앞에 서는 자리까지의 거리 */
   const FRONT = { vault: 3.2, shop: 3, fountain: 3.2, playground: 3.2, track: 5.1, arcade: 3.6, quiz: 3.8, pond: 3.2, camp: 3, library: 3.1, wheel: 2.6 };
 
-  function make({ rx, rz, lots, fences, places, built, trees }) {
-    const W = Math.ceil((rx + 9) / Q), H = Math.ceil((rz + 9) / Q), w = 2 * W + 1, h = 2 * H + 1, wall = new Uint8Array(w * h);
-    const id = (i, j) => (j + H) * w + i + W, cx = x => Math.round(x / Q), inside = (i, j) => i >= -W && i <= W && j >= -H && j <= H;
-    const box = (l, r, b, f) => { for (let j = Math.ceil(b / Q); j <= f / Q; j++) for (let i = Math.ceil(l / Q); i <= r / Q; i++) if (inside(i, j)) wall[id(i, j)] = 1; };
-    for (let j = -H; j <= H; j++) for (let i = -W; i <= W; i++) if (Math.hypot(i * Q / (rx + 4.6), j * Q / (rz + 4.8)) > 1) wall[id(i, j)] = 1; // 풀밭 밖
-    lots.forEach(([x, z], n) => {
-      box(x - 1.9, x + 1.9, z - 2.4, z + .6);
-      if (fences[n]) { box(x - 2.95, x + 2.95, z - 2.75, z - 2.25); box(x - 2.95, x - 2.45, z - 2.5, z + 2.5); box(x + 2.45, x + 2.95, z - 2.5, z + 2.5); box(x - 2.95, x - .8, z + 2.25, z + 2.75); box(x + .8, x + 2.95, z + 2.25, z + 2.75); }
-    });
-    for (const k in places) if (k === 'vault' || k === 'shop' || built.includes(k)) BLOCK[k].forEach(b => box(places[k].x + b[0], places[k].x + b[1], places[k].z + b[2], places[k].z + b[3]));
-    trees.forEach(([x, z]) => box(x - .45, x + .45, z - .45, z + .45));
-
+  /* 막힌 칸 지도(wall)만 있으면 되는 길 찾기. 마을과 집 안이 함께 씀 */
+  function grid(W, H, Q, wall) {
+    const w = 2 * W + 1, h = 2 * H + 1, id = (i, j) => (j + H) * w + i + W, cx = x => Math.round(x / Q), inside = (i, j) => i >= -W && i <= W && j >= -H && j <= H;
     const open = (i, j) => inside(i, j) && !wall[id(i, j)], free = (x, z) => open(cx(x), cx(z));
     /* 막힌 곳을 누르면 가장 가까운 빈 곳으로 */
     function snap(x, z) {
@@ -48,6 +39,26 @@ const Walk = (() => {
     }
     return { free, snap, path, clear };
   }
-  return { make, FRONT };
+  /* 집 안: 가로 W, 세로 D 인 방에 가구가 놓인 자리를 막음 */
+  function room(W, D, boxes) {
+    const q = .25, a = Math.ceil(W / 2 / q), b = Math.ceil(D / 2 / q), w = 2 * a + 1, wall = new Uint8Array(w * (2 * b + 1)), R = .34;
+    for (let j = -b; j <= b; j++) for (let i = -a; i <= a; i++) { const x = i * q, z = j * q; if (Math.abs(x) > W / 2 - .4 || z < -D / 2 + .3 || z > D / 2 - .25 || boxes.some(o => Math.abs(x - o.x) < o.w / 2 + R - .1 && Math.abs(z - o.z) < o.d / 2 + R - .12)) wall[(j + b) * w + i + a] = 1; }
+    return grid(a, b, q, wall);
+  }
+  function make({ rx, rz, lots, fences, places, built, trees }) {
+    const W = Math.ceil((rx + 9) / Q), H = Math.ceil((rz + 9) / Q), w = 2 * W + 1, h = 2 * H + 1, wall = new Uint8Array(w * h);
+    const id = (i, j) => (j + H) * w + i + W, cx = x => Math.round(x / Q), inside = (i, j) => i >= -W && i <= W && j >= -H && j <= H;
+    const box = (l, r, b, f) => { for (let j = Math.ceil(b / Q); j <= f / Q; j++) for (let i = Math.ceil(l / Q); i <= r / Q; i++) if (inside(i, j)) wall[id(i, j)] = 1; };
+    for (let j = -H; j <= H; j++) for (let i = -W; i <= W; i++) if (Math.hypot(i * Q / (rx + 4.6), j * Q / (rz + 4.8)) > 1) wall[id(i, j)] = 1; // 풀밭 밖
+    lots.forEach(([x, z], n) => {
+      box(x - 1.9, x + 1.9, z - 2.4, z + .6);
+      if (fences[n]) { box(x - 2.95, x + 2.95, z - 2.75, z - 2.25); box(x - 2.95, x - 2.45, z - 2.5, z + 2.5); box(x + 2.45, x + 2.95, z - 2.5, z + 2.5); box(x - 2.95, x - .8, z + 2.25, z + 2.75); box(x + .8, x + 2.95, z + 2.25, z + 2.75); }
+    });
+    for (const k in places) if (k === 'vault' || k === 'shop' || built.includes(k)) BLOCK[k].forEach(b => box(places[k].x + b[0], places[k].x + b[1], places[k].z + b[2], places[k].z + b[3]));
+    trees.forEach(([x, z]) => box(x - .45, x + .45, z - .45, z + .45));
+
+    return grid(W, H, Q, wall);
+  }
+  return { make, room, FRONT };
 })();
 if (typeof module !== 'undefined') module.exports = Walk;

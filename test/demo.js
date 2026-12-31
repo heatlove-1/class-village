@@ -5,6 +5,7 @@
   T('setup', { town: '무지개 마을', count: 24, start: 5000 }).extra.pins.forEach(function (p) { pins[p.no] = p.pin; });
   var s = T('state').state, J = {}; s.jobs.forEach(function (j) { J[j.name] = j.id; });
   N.forEach(function (n, i) { var u = 'kid' + (i + 1); as(u, 'login', { code: tag_(i + 1), pin: pins[i + 1] }); as(u, 'rename', { name: n }); });
+  T('nameOk', { nos: N.map(function (n, i) { return i + 1; }), ok: true });
   [[1, '매점 주인'], [2, '매점 주인'], [3, '우체부'], [4, '우체부'], [5, '우체부'], [6, '환경 지킴이'], [7, '환경 지킴이'], [8, '환경 지킴이'], [9, '칠판 지킴이'], [10, '마을 기자']].forEach(function (x) { T('student', { no: x[0], name: N[x[0] - 1], job: J[x[1]] }); });
   T('grant', { nos: Array.from({ length: 22 }, function (x, i) { return i + 1; }), amount: 90, memo: '마을 개장 축하금' }); T('grant', { nos: [1, 3, 7, 12], amount: 160, memo: '협동 놀이 우승' });
   [[1, { z: 3, c: 4, o: 1, h: 12, l: 2 }], [2, { z: 2, c: 1, o: 0, h: 11 }], [3, { z: 0, c: 2, h: 10, p: 1 }], [4, { z: 4, c: 6, f: 3 }], [7, { z: 7, c: 3, h: 13, p: 2 }], [12, { z: 11, c: 5, h: 2, b: 2 }], [9, { z: 9, c: 8, f: 1, l: 1 }], [5, { z: 1, h: 1 }], [6, { z: 10, c: 7, k: 1 }], [8, { z: 5, c: 2, f: 5, l: 3 }]].forEach(function (x) { var d = { z: 0, c: 0, o: 0, h: 0, f: 0, l: 0, b: 0, p: 0, k: 0, a: 0, names: {} }; for (var k in x[1]) { d[k] = x[1][k]; d.names[k] = { h: '모자', f: '얼굴 장식', l: '손에 드는 것', b: '등 장식', p: '펫', k: '발밑 장식', o: '옷' }[k]; } as('kid' + x[0], 'dress', d); });
@@ -18,8 +19,17 @@
   setCfg_('건물', JSON.stringify(['fountain', 'playground', 'track', 'pond', 'library'])); setCfg_('다음목표', 'arcade'); setCfg_('건설기금', 1320); cfgCache_ = null;
   /* 절반쯤만 접속해 있는 것처럼 */
   N.forEach(function (n, i) { if (i % 2) delete FAKE.cache['ON' + (i + 1)]; else FAKE.cache['ON' + (i + 1)] = String(Date.now() + 1e9); });
+  /* 체험용 집 안과 응원, 새 집 모양 */
+  (function () {
+    var set = function (no, room, own) { var s = find_(read_('학생'), '번호', no); s['방'] = JSON.stringify(room); s['보유'] = JSON.stringify(json_(s['보유'], []).concat(own)); write_('학생', s); };
+    set(1, { A: 2, B: 3, C: 0, i: [[0, -5, -3, 0], [4, 3, -4, 0], [30, 2, 0, 0], [17, 6, 1, 3], [14, -2, -5, 0], [38, 1, 4, 0], [16, 7, -5, 0]] }, ['A2', 'B3', 'Q4', 'Q30', 'Q17', 'Q14', 'Q38', 'Q16']);
+    [3, 5, 8, 9, 11, 13, 14, 15, 17, 19].forEach(function (no, i) { var s = find_(read_('학생'), '번호', no), o = json_(s['집'], {}); o.S = 8 + i % 8; o.N = i % 5; o.D = i % 7; s['집'] = JSON.stringify(o); write_('학생', s); });
+    as('kid3', 'cheer', { no: 7, k: 0 }); as('kid12', 'cheer', { no: 7, k: 3 });
+  })();
   FAKE.user = 'kid7';
   var chain = function (o) { return { withSuccessHandler: function (f) { o.s = f; return chain(o); }, withFailureHandler: function (f) { o.f = f; return chain(o); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
+  setInterval(function () { var u = FAKE.user; for (var k in FAKE.cache) { var m = /^KN(\d+)\.(\d+)$/.exec(k); if (m && 'kid' + m[1] !== u && Date.now() - parseInt(FAKE.cache[k]) > 2500) { FAKE.user = 'kid' + m[1]; api('answer', { no: Number(m[2]), ok: true }, '', false, ''); FAKE.user = u; FAKE.cache['ON' + m[1]] = String(Date.now() + 1e9); } } }, 1000);
+  FAKE.come = function () { var u = FAKE.user; FAKE.user = 'kid3'; api('knock', { no: 7 }, '', false, ''); FAKE.user = u; FAKE.cache.ON3 = String(Date.now() + 1e9); }; setTimeout(function () { if (FAKE.user === 'kid7') FAKE.come(); }, 45000);
   window.google = { script: { run: chain({}) } };
   var paint = function () { document.querySelectorAll('.demo button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === FAKE.user || (b.dataset.u === 'new' && FAKE.user === 'kid23'))); }); };
   document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });

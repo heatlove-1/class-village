@@ -2,7 +2,7 @@
 const Village = (() => {
   const T = window.THREE, B = window.Build; if (!T || !B || !window.CHX) return null;
   const { at, grp } = B, PI = Math.PI, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let fast = false, hop = { y: .08, h: 0, v: 0 }, npcs = [], chat = null, meet = '', map = null, me = null, seat = null, keys = {}, steer = null, dest = null, nearKey = '', nearCb = null, stray = false, treesAt = [], peek = 0, shot = 0;
+  let fast = false, stk = { x: 0, z: 0 }, hop = { y: .08, h: 0, v: 0 }, npcs = [], chat = null, meet = '', map = null, me = null, seat = null, keys = {}, steer = null, dest = null, nearKey = '', nearCb = null, stray = false, treesAt = [], peek = 0, shot = 0;
   let R, cv, cam, isle, studio, scene, sun, mode = '', raf = 0, last = 0, clock = 0, D = null, keyLand = '', land = null, pickCb = null;
   const C = { x: 0, z: 0, d: 70, h: .62, tx: 0, tz: 0, td: 70, th: .62, y: 1.4, ty: 1.4 }, pad = { r: 0, b: 0, tr: 0, tb: 0 };
   const houses = new Map(), places = new Map(); let people = [], runners = [], coins = [], clouds = [], hero = null, model = null, heroKey = '', spin = 0, mark = null, sea = null, LOT = [], RX = 31, RZ = 23.5;
@@ -71,20 +71,23 @@ const Village = (() => {
   /* ── 손가락과 마우스 ── */
   function drag() {
     const P = new Map(); let moved = 0, pinch = 0, hold = 0; const span = () => { const a = [...P.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
-    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) { moved = 0; if (mode === 'walk') hold = setTimeout(() => { steer = ground2(e); wake(); }, 260); } if (P.size === 2) pinch = span(); });
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 1) { moved = 0; if (mode === 'edit') window.Room.down(ray(e)); if (mode === 'walk' || mode === 'room') hold = setTimeout(() => { steer = ground2(e); wake(); }, 260); } if (P.size === 2) pinch = span(); });
     cv.addEventListener('pointermove', e => {
       const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
       if (P.size === 2) { const s = span(); if (pinch) zoom(pinch / s); pinch = s; return; }
-      if (mode === 'walk') { if (moved > 12 || steer) { clearTimeout(hold); steer = ground2(e); } } else if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
+      if (mode === 'edit') { if (moved > 8) window.Room.move(ray(e)); } else if (mode === 'walk' || mode === 'room') { if (moved > 12 || steer) { clearTimeout(hold); steer = ground2(e); } } else if (mode === 'dress') spin += dx * .011; else if (mode === 'town') { const k = C.td * .536 / cv.clientHeight; pan(-dx * k, -dy * k / Math.sin(C.h)); } wake();
     });
-    const up = e => { clearTimeout(hold); if (P.delete(e.pointerId) && !P.size && moved < 12 && !steer && e.type === 'pointerup') tap(e); steer = null; pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = e => { clearTimeout(hold); if (mode === 'edit' && window.Room.hold() && moved > 8 && !window.Room.up()) pickCb({ clash: 1 }); if (P.delete(e.pointerId) && !P.size && moved < 12 && !steer && e.type === 'pointerup') tap(e); steer = null; pinch = 0; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { if (mode !== 'town') return; e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false });
   }
   function pan(x, z) { C.tx = Math.max(-RX, Math.min(RX, C.tx + x)); C.tz = Math.max(-RZ, Math.min(RZ + 6, C.tz + z)); C.x = C.tx; C.z = C.tz; wake(); }
   function zoom(k) { if (mode !== 'town') return; C.td = Math.max(15, Math.min(160 * RX / 31, C.td * k)); wake(); }
+  /* 집 안: 화면의 한 점에서 뻗는 선 */
+  const ray = e => { const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position); return { o: cam.position, d: v }; }, inn = () => mode === 'room' || mode === 'edit';
   /* 화면의 한 점이 가리키는 땅 위치 */
   function ground2(e, y = .1) { const r = cv.getBoundingClientRect(), v = new T.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam).sub(cam.position), t = -(cam.position.y - y) / v.y; return t < 0 || t > 400 ? null : [cam.position.x + v.x * t, cam.position.z + v.z * t]; }
   function tap(e) {
+    if (mode === 'edit') { window.Room.tap(ray(e)); return wake(); } if (mode === 'room') { if (window.Room.go(ray(e), calm.matches) === 'me') play(); return wake(); }
     if (mode === 'dress') return play(); if (mode === 'title' || mode === 'house' || mode === 'visit') return; const G = ground2(e, .8); if (!G) return; const [x, z] = G;
     if (mode === 'walk') { const f = ground2(e); if (me && f && Math.hypot(f[0] - me.x, f[1] + .5 - me.z) < 1.1) return play(); const n = f && npcs.find(p => Math.abs(p.g.position.x - f[0]) < .95 && f[1] < p.g.position.z + .7 && f[1] > p.g.position.z - 2.6); if (n && me) { const c = n.g.position; if (Math.hypot(c.x - me.x, c.z - me.z) < 3) return pickCb({ npc: n.npc }); walkTo(c.x + 1.4, c.z + .5); if (calm.matches) return pickCb({ npc: n.npc }); meet = n.npc; return; } }
     let best = null, bd = 1;
@@ -109,9 +112,9 @@ const Village = (() => {
   function clearHouse(h) { isle.remove(h.g); B.free(h.g); isle.remove(h.t); drop(h.t); }
   let folkKey = '';
   function folk() {
-    const k = JSON.stringify([D.students.map(s => [s.no, s.avatar, !!s.name]), D.built, D.me, D.title]); if (k === folkKey) return; folkKey = k;
+    const k = JSON.stringify([D.students.map(s => [s.no, s.avatar, !!(s.name || s.here)]), D.built, D.me, D.title]); if (k === folkKey) return; folkKey = k;
     people.forEach(p => { isle.remove(p.g); if (p.g3) CH.free(p.g3); if (!p.flat) CH.free(p.g); }); people = []; hero = null;
-    const S = D.students, spare = []; S.forEach((s, i) => { if (D.title ? i < 6 : !s.name) return; if (s.no === D.me) { add3(s.avatar, me.x, me.z, 1.05); hero = people[people.length - 1]; hero.g.rotation.y = me.ry; } else spare.push([s, LOT[i]]); });
+    const S = D.students, spare = []; S.forEach((s, i) => { if (D.title ? i < 6 : !(s.name || s.here)) return; if (s.no === D.me) { add3(s.avatar, me.x, me.z, 1.05); hero = people[people.length - 1]; hero.g.rotation.y = me.ry; } else spare.push([s, LOT[i]]); });
     if (D.title) { [[-2.9, 5.6], [-1.75, 6.6], [-.55, 5.9], [.75, 6.8], [1.9, 5.8], [3.0, 6.7]].forEach(([x, z], i) => add3(S[i].avatar, x, z, 1.05)); }
     /* 운동장 네 명, 시설마다 몇 명, 나머지는 자기 집 앞 (번호 순서로 정해서 내가 누구든 같은 모습) */
     const run = D.built.includes('track') ? spare.splice(0, 4) : [], hang = D.built.filter(b => b !== 'track'); run.forEach(([s], i) => add2(s.avatar, 0, 0, { run: i, no: s.no }));
@@ -142,20 +145,22 @@ const Village = (() => {
   function walkTo(x, z) { if (!me) return; meet = ''; me.lap = 0; me.act = ''; if (calm.matches) { const q = map.snap(x, z); if (q) { me.x = q[0]; me.z = q[1]; stray = true; } wake(); setTimeout(wake, 60); return; } me.way = map.path(me.x, me.z, x, z); if (me.way.length) { const e = me.way[me.way.length - 1]; dest.position.set(e[0], .13, e[1]); dest.visible = true; } wake(); }
   const lapAt = u => { const L = 4.4, r = 4.05, per = 4 * L + 2 * PI * r; u = ((u + L) % per + per) % per; if (u < 2 * L) return [-L + u, r]; u -= 2 * L; if (u < PI * r) { const a = PI / 2 - u / r; return [L + Math.cos(a) * r, Math.sin(a) * r]; } u -= PI * r; if (u < 2 * L) return [L - u, -r]; const a = -PI / 2 - (u - 2 * L) / r; return [-L + Math.cos(a) * r, Math.sin(a) * r]; }, LAP = 4 * 4.4 + 2 * PI * 4.05;
   function lap() { if (!me || calm.matches) return false; const q = B.PLACES.track; me.way = map.path(me.x, me.z, q.x, q.z + 4.05); me.lap = -1; stray = true; wake(); return true; }
+  /* 방향키와 화면 조이스틱을 합친 방향 */
+  const dirs = () => { const x = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), z = (keys.d ? 1 : 0) - (keys.u ? 1 : 0); return x || z ? [x, z] : [stk.x, stk.z]; };
   function moveMe(dt) {
     if (!me || !hero) return; const u = hero.g.userData; let vx = 0, vz = 0; const sp = fast || keys.run ? 8.4 : 4.6;
     if (me.lap > 0) { me.lap += dt * 7.2; const q = B.PLACES.track, a = lapAt(me.lap), b = lapAt(me.lap + .3); me.x = q.x + a[0]; me.z = q.z + a[1]; me.ry = Math.atan2(b[0] - a[0], b[1] - a[1]); if (me.lap >= LAP) { me.lap = 0; u.act('cheer', 1.8); u.mood('joy', 1.8); } }
     else {
-      const kx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), kz = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+      const [kx, kz] = dirs();
       if (kx || kz) { vx = kx; vz = kz; me.way = []; me.lap = 0; } else if (steer) { vx = steer[0] - me.x; vz = steer[1] - me.z; me.way = []; me.lap = 0; if (Math.hypot(vx, vz) < .5) vx = vz = 0; }
       else if (me.way.length) { const w = me.way[0]; vx = w[0] - me.x; vz = w[1] - me.z; const l = Math.hypot(vx, vz); if (l < sp * dt + .02) { me.x = w[0]; me.z = w[1]; me.way.shift(); if (me.way.length) { vx = me.way[0][0] - me.x; vz = me.way[0][1] - me.z; } else { vx = vz = 0; if (me.lap === -1) me.lap = .001; if (meet) { const id = meet; meet = ''; setTimeout(() => pickCb({ npc: id }), 0); } } } }
-      const l = Math.hypot(vx, vz); if (l > .001) { const a = vx / l * sp * dt, b = vz / l * sp * dt; stray = true; me.act = ''; if (kx || kz || steer) meet = ''; if (chat && Math.hypot(me.x - chat.g.position.x, me.z - chat.g.position.z) > 3.4) { chat = null; pickCb({ bye: 1 }); } if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(vx, vz); }
+      const l = Math.hypot(vx, vz); if (l > .001) { const k = kx || kz ? Math.min(1, Math.max(.45, l)) : 1, a = vx / l * sp * k * dt, b = vz / l * sp * k * dt; stray = true; me.act = ''; if (kx || kz || steer) meet = ''; if (chat && Math.hypot(me.x - chat.g.position.x, me.z - chat.g.position.z) > 3.4) { chat = null; pickCb({ bye: 1 }); } if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(vx, vz); }
     }
     const go = me.lap > 0 || Math.hypot(vx, vz) > .001; if (go && u.now() !== 'walk') u.act('walk'); if (!go && u.now() === 'walk') u.act('idle'); if (!me.way.length) dest.visible = false; else dest.scale.setScalar(1 + Math.sin(clock * 7) * .12);
     const Z = B.PLACES.quiz, y = D.built.includes('quiz') && Math.hypot((me.x - Z.x) / 3.1, (me.z - Z.z) / 2.7) < 1 ? .5 : me.lap > 0 ? .16 : .08; hero.g.position.x = me.x; hero.g.position.z = me.z; hop.y += (y - hop.y) * Math.min(1, dt * 12); if (hop.v || hop.h) { hop.v -= 21 * dt; hop.h += hop.v * dt; if (hop.h <= 0) hop.h = hop.v = 0; } hero.g.position.y = hop.y + hop.h; let d = (go || me.act ? me.ry : 0) - hero.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); hero.g.rotation.y += d * Math.min(1, dt * 11);
   }
   /* 뛰어오르기: 땅에 닿아 있을 때만 */
-  function jump() { if (!me || !hero || mode !== 'walk' || calm.matches || hop.h || hop.v) return; if (me.act && me.act !== 'talk') { me.act = ''; hero.g.userData.act('idle'); } hop.v = 7.4; hero.g.userData.mood('joy', .7); wake(); }
+  function jump() { if (mode === 'room' && !calm.matches) return window.Room.jump(); if (!me || !hero || mode !== 'walk' || calm.matches || hop.h || hop.v) return; if (me.act && me.act !== 'talk') { me.act = ''; hero.g.userData.act('idle'); } hop.v = 7.4; hero.g.userData.mood('joy', .7); wake(); }
   /* 가까이 있는 집이나 시설 */
   function around() { let best = null, bd = 2.3; if (me && !(me.lap > 0)) { D.students.forEach(s => { const a = anchor(s.no === D.me ? { no: s.no } : { no: s.no }), d = Math.hypot(a[0] - me.x, a[1] - me.z); if (d < bd) { bd = d; best = { no: s.no }; } }); for (const k in B.PLACES) { const a = anchor({ place: k }), d = Math.hypot(a[0] - me.x, a[1] - me.z) - (k === 'track' ? 1.2 : .4); if (d < bd) { bd = d; best = { place: k }; } } } const key = best ? best.place || 'n' + best.no : '-'; if (key !== nearKey) { nearKey = key; if (nearCb) nearCb(best); } }
   /* 캐릭터 앞을 가리는 집과 건물은 잠깐 치움 */
@@ -173,18 +178,20 @@ const Village = (() => {
     p.vis = p.g.position.toArray(); p.g.position.set(L[0] + 1.5, .06, L[1] + 3.5); p.s.scale.x = 2.32; if (me) { me.x = L[0] - .3; me.z = L[1] + 3.7; me.way = []; me.ry = 0; me.act = ''; if (hero) { hero.g.position.set(me.x, .08, me.z); hero.g.rotation.y = .5; hero.g.userData.act('cheer', 1.2); } }
   }
   function view(m, id) {
-    const was = mode; mode = m; if (m !== 'walk') { chat = null; meet = ''; } if (D && D.students && m !== 'dress') door(m === 'visit' ? id : 0); mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
-    if (m === 'dress') { scene = studio; C.x = C.tx = C.z = C.tz = 0; C.td = C.d = 8.6; C.th = C.h = .12; C.ty = C.y = 1.2; }
+    const was = mode; mode = m; if (m !== 'walk') { chat = null; meet = ''; } if (D && D.students && !inn() && m !== 'dress') door(m === 'visit' ? id : 0); mark.visible = false; const wide = cam.aspect > .9; if (m !== 'town' || !id) spin = m === 'dress' ? spin : 0;
+    if (inn()) { const z = window.Room.size, jump = was !== 'room' && was !== 'edit'; scene = window.Room.scene; fitRoom(); if (jump) Object.assign(C, { x: 0, z: C.tz, d: C.td * 1.12, h: C.th, y: C.ty }); }
+    else if (m === 'dress') { scene = studio; C.x = C.tx = C.z = C.tz = 0; C.td = C.d = 8.6; C.th = C.h = .12; C.ty = C.y = 1.2; }
     else {
-      scene = isle; const jump = !was || was === 'dress' || was === 'title';
+      scene = isle; const jump = !was || was === 'dress' || was === 'title' || was === 'room' || was === 'edit';
       if (m === 'title') { C.tx = 0; C.tz = 4.2; C.td = wide ? 25 : 34; C.th = .22; C.ty = 3.1; }
       if (m === 'walk') follow();
       if (m === 'visit') { const L = LOT[D.students.findIndex(s => s.no === id)]; C.tx = L[0]; C.tz = L[1] + .8; C.td = wide ? 18 : 25; C.th = .26; C.ty = wide ? .2 : .8; }
       if (m === 'house') { const L = LOT[Math.max(0, D.students.findIndex(s => s.no === D.me))]; C.tx = L[0]; C.tz = L[1]; C.td = wide ? 20 : 27; C.th = .4; C.ty = 1.7; }
       if (m === 'town') { C.th = .72; C.ty = 0; if (id === undefined) { C.tx = 0; C.tz = 3; { const f = Math.max(.4, 1 - pad.tr / (cv.clientWidth || 1)), v = Math.max(.4, 1 - pad.tb / (cv.clientHeight || 1)); C.td = Math.min(150 * RX / 31, Math.max((RX + 6) / (.268 * cam.aspect * f), (RZ + 9) * .68 / (.268 * v))); } } else if (typeof id === 'number') { const L = LOT[D.students.findIndex(s => s.no === id)]; if (L) { C.tx = L[0]; C.tz = L[1]; C.td = 26; C.th = .5; } } else { const p = B.PLACES[id]; C.tx = p.x; C.tz = p.z; C.td = 22 + p.r * 3.6; C.th = .5; C.ty = p.top * .55; mark.visible = true; mark.position.set(p.x, p.top + 2.2, p.z); mark.userData.y = p.top + 2; } }
       if (jump) { Object.assign(C, { x: C.tx, z: C.tz, d: C.td * (m === 'walk' ? 1.35 : 1), h: C.th, y: C.ty }); }
-    } cv.parentNode.dataset.m = m; steer = null; keys = {}; shot = Math.max(shot, 1); if (m !== 'dress') { near3(); clearView(); } if (calm.matches) place(1); start(); wake();
+    } cv.parentNode.dataset.m = m; steer = null; keys = {}; shot = Math.max(shot, 1); if (scene === isle) { near3(); clearView(); } if (calm.matches) place(1); start(); wake();
   }
+  function fitRoom() { const [, , W, dz] = window.Room.size, w = cv.clientWidth || 1, h = cv.clientHeight || 1, f = Math.max(.4, 1 - pad.tr / w), v = Math.max(.4, 1 - pad.tb / h); C.tx = 0; C.tz = .1; C.th = .72; C.ty = .75; C.td = Math.max((W + 1.4) / (.536 * cam.aspect * f), (dz * .72 + 3.4) / (.536 * v)) + dz * .32; }
   function place(k) {
     for (const [a, b] of [['x', 'tx'], ['z', 'tz'], ['d', 'td'], ['h', 'th'], ['y', 'ty']]) C[a] += (C[b] - C[a]) * k; pad.r += (pad.tr - pad.r) * k; pad.b += (pad.tb - pad.b) * k;
     cam.position.set(C.x, C.y + Math.sin(C.h) * C.d, C.z + Math.cos(C.h) * C.d); cam.lookAt(C.x, C.y, C.z); const w = cv.clientWidth || 1, h = cv.clientHeight || 1; pad.r || pad.b ? cam.setViewOffset(w, h, pad.r / 2, pad.b / 2, w, h) : cam.clearViewOffset(); cam.updateProjectionMatrix();
@@ -192,7 +199,7 @@ const Village = (() => {
   const inset = (r, b) => { pad.tr = r; pad.tb = b; wake(); };
 
   function step(dt) {
-    clock += dt; if (mode === 'walk') { moveMe(dt); follow(); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
+    clock += dt; if (inn()) { const [x, z] = dirs(); fitRoom(); place(1 - Math.exp(-dt * 5)); window.Room.step(dt, clock, { x, z, run: fast || keys.run, steer, edit: mode === 'edit' }); return; } if (mode === 'walk') { moveMe(dt); follow(); } place(1 - Math.exp(-dt * 4.2)); if (mode !== 'dress' && (peek -= dt) < 0) { peek = .22; near3(); clearView(); if (mode === 'walk') around(); }
     if (mode === 'dress') { if (model) { model.userData.tick(dt, clock); model.rotation.y = spin; } }
     else {
       people.concat(npcs).forEach(p => {
@@ -211,8 +218,8 @@ const Village = (() => {
   }
   /* 이름표는 화면에서 비슷한 크기로 보이게 */
   function tags() { const f = s => { const d = s.position.distanceTo(cam.position), k = Math.max(mode === 'town' ? .24 : .46, Math.min(1.7, d / 78)), w = s.userData.w || (s.userData.w = s.scale.x); s.scale.set(w * k, w * k * .293, 1); s.visible = mode !== 'title' && d > 9 && s.userData.on !== false; }; houses.forEach((h, no) => { f(h.t); if (mode !== 'town' && !stray && no === D.me) h.t.visible = false; }); places.forEach(p => f(p.s)); npcs.forEach(p => { f(p.tag); if (p.tag.position.distanceTo(cam.position) > 36 || !p.g.visible) p.tag.visible = false; }); }
-  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress') R.shadowMap.needsUpdate = true;
-    else if (shot > 0) { /* 가려서 숨긴 건물의 그림자도 남도록 모두 보이게 두고 그림자를 뜸 */ shot--; const off = []; [...places.values(), ...houses.values()].forEach(q => { if (!q.g.visible) { off.push(q.g); q.g.visible = true; } }); R.shadowMap.needsUpdate = true; R.render(scene, cam); off.forEach(g => g.visible = false); }
+  function draw(dt) { if (!scene) return; if (dt) step(dt); if (mode === 'dress' || (scene !== isle && inn() && window.Room.take())) R.shadowMap.needsUpdate = true;
+    else if (shot > 0 && scene === isle) { /* 가려서 숨긴 건물의 그림자도 남도록 모두 보이게 두고 그림자를 뜸 */ shot--; const off = []; [...places.values(), ...houses.values()].forEach(q => { if (!q.g.visible) { off.push(q.g); q.g.visible = true; } }); R.shadowMap.needsUpdate = true; R.render(scene, cam); off.forEach(g => g.visible = false); }
     R.render(scene, cam); }
   let slow = 0, seen = 0, ratio = Math.min(devicePixelRatio || 1, 1.5);
   function loop(t) {
@@ -225,18 +232,18 @@ const Village = (() => {
 
   /* ── 방향키 ── */
   const KEY = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', KeyW: 'u', KeyS: 'd', KeyA: 'l', KeyD: 'r', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump' };
-  addEventListener('keydown', e => { const k = KEY[e.code], f = document.activeElement; if (!k || mode !== 'walk' || hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (f && /INPUT|SELECT|TEXTAREA/.test(f.tagName))) return; if (k === 'jump') { if (f && f.matches('button:focus-visible,a:focus-visible')) return; e.preventDefault(); if (!e.repeat) jump(); return; } if (k === 'run') { keys.run = 1; return; } e.preventDefault(); if (calm.matches) { const q = { u: [0, -1.5], d: [0, 1.5], l: [-1.5, 0], r: [1.5, 0] }[k]; if (me && map.free(me.x + q[0], me.z + q[1])) walkTo(me.x + q[0], me.z + q[1]); return; } keys[k] = 1; });
-  addEventListener('keyup', e => { delete keys[KEY[e.code]]; }); addEventListener('blur', () => { keys = {}; steer = null; });
+  addEventListener('keydown', e => { const k = KEY[e.code], f = document.activeElement; if (!k || !['walk', 'room', 'edit'].includes(mode) || hidden || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || (f && /INPUT|SELECT|TEXTAREA/.test(f.tagName))) return; if (mode === 'edit') { const q = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] }[k]; if (q && window.Room.sel !== null) { e.preventDefault(); window.Room.nudge(...q); wake(); } return; } if (k === 'jump') { if (f && f.matches('button:focus-visible,a:focus-visible')) return; e.preventDefault(); if (!e.repeat) jump(); return; } if (k === 'run') { keys.run = 1; return; } e.preventDefault(); if (calm.matches && mode === 'walk') { const q = { u: [0, -1.5], d: [0, 1.5], l: [-1.5, 0], r: [1.5, 0] }[k]; if (me && map.free(me.x + q[0], me.z + q[1])) walkTo(me.x + q[0], me.z + q[1]); return; } keys[k] = 1; if (calm.matches) wake(); });
+  addEventListener('keyup', e => { delete keys[KEY[e.code]]; }); addEventListener('blur', () => { keys = {}; stk = { x: 0, z: 0 }; steer = null; });
 
   /* ── 밖에서 쓰는 것 ── */
-  function pose(a) { if (!me || !hero) return; me.way = []; me.lap = 0; me.act = a; me.ry = 0; hero.g.userData.act(a, a === 'sit' ? 0 : 2); hero.g.userData.mood('joy', 2); wake(); }
+  function pose(a) { if (mode === 'room') { window.Room.pose(a); return wake(); } if (!me || !hero) return; me.way = []; me.lap = 0; me.act = a; me.ry = 0; hero.g.userData.act(a, a === 'sit' ? 0 : 2); hero.g.userData.mood('joy', 2); wake(); }
   function greet(no) { const p = people.find(q => q.no === no); if (p && p.g3) { p.g3.userData.act('cheer', 1.6); p.g3.userData.mood('joy', 1.8); return true; } return false; }
 
   function dress(look) { const k = JSON.stringify(look); if (k === heroKey) return; heroKey = k; if (model) { studio.remove(model); CH.free(model); } model = CHX.make(look); model.scale.setScalar(1.45); studio.add(model); model.userData.act('cheer', .7); wake(); }
   function preview(h) { const s = D.students.find(q => q.no === D.me); if (s) { set({ ...D, students: D.students.map(q => q === s ? { ...q, house: { ...h } } : q) }); wake(); } }
   const who = () => mode === 'dress' ? model : hero && hero.g;
-  function play() { const g = who(); if (g && !calm.matches) { g.userData.mood('joy', 1.5); g.userData.act(['cheer', 'dance', 'spin'][Math.floor(Math.random() * 3)], 1.5); } }
-  function rain(n = 14) { if (!hero || calm.matches || mode === 'dress') return; play(); const m = B.M('#ffb51f', { metalness: .3, roughness: .35 }); for (let i = 0; i < n; i++) { const o = at(isle, B.cyl(), m, hero.g.position.x + (Math.random() - .5) * 1.4, 1.6 + Math.random(), hero.g.position.z + .3, [.16, .05, .16], [PI / 2, 0, 0]); coins.push({ m: o, v: 3 + Math.random() * 2, x: (Math.random() - .5) * 2 }); } }
+  function play() { if (mode === 'room') return calm.matches ? 0 : window.Room.act(['cheer', 'dance', 'spin'][Math.floor(Math.random() * 3)], 1.5); const g = who(); if (g && !calm.matches) { g.userData.mood('joy', 1.5); g.userData.act(['cheer', 'dance', 'spin'][Math.floor(Math.random() * 3)], 1.5); } }
+  function rain(n = 14) { if (!hero || calm.matches || scene !== isle) return; play(); const m = B.M('#ffb51f', { metalness: .3, roughness: .35 }); for (let i = 0; i < n; i++) { const o = at(isle, B.cyl(), m, hero.g.position.x + (Math.random() - .5) * 1.4, 1.6 + Math.random(), hero.g.position.z + .3, [.16, .05, .16], [PI / 2, 0, 0]); coins.push({ m: o, v: 3 + Math.random() * 2, x: (Math.random() - .5) * 2 }); } }
   const ICON = {
     tasks: g => { at(g, B.box(), '#c5834e', 0, 1, 0, [1.7, 2.1, .16]); at(g, B.box(), '#fffdf4', 0, .95, .1, [1.4, 1.7, .06]); at(g, B.box(), '#8fa3b5', 0, 2.02, .12, [.7, .26, .14]);[1.45, .95, .45].forEach((y, i) => { at(g, B.sph(), i < 2 ? '#3fae6a' : '#d9e2dc', -.42, y, .16, [.17, .17, .06]); at(g, B.box(), '#b9c9bf', .2, y, .14, [.75, .13, .04]); }); g.rotation.y = -.35; },
     book: g => { [0, 1, 2, 3].forEach(i => at(g, B.cyl(), i % 2 ? '#ffd257' : '#ffbf2e', -.4 + i * .03, .12 + i * .24, 0, [.62, .22, .62])); const c = at(g, B.cyl(), '#ffc83d', .55, .78, .35, [.72, .18, .72], [PI / 2, 0, -.25]); at(g, B.cyl(), '#ffe08a', .55, .78, .45, [.52, .06, .52], [PI / 2, 0, 0]); },
@@ -245,5 +252,5 @@ const Village = (() => {
   const icon = k => k === 'store' ? CHX.shot('i-s', () => { const g = B.place('shop'); g.rotation.y = -.35; return g; }, [0, 4, 13.5], [0, 2.05, 0]) : k === 'town' ? CHX.shot('i-t', () => { const g = B.place('fountain'); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [0, 6, 12.5], [0, 1.3, 0]) : CHX.shot('i-' + k, () => { const g = new T.Group(); ICON[k](g); return g; }, [0, 2.2, 7], [0, k === 'book' ? .6 : 1, 0]);
   const homePic = (h, big) => CHX.shot('hm' + JSON.stringify(h) + (big || ''), () => B.house(h), big ? [3, 5, 15.5] : [4.5, 6.5, 18], [0, big ? 1.9 : 1.6, 0]);
   const placePic = id => CHX.shot('pl-' + id, () => { const g = B.place(id); g.userData.ticks.forEach(o => o.userData.live(o, 1)); return g; }, [B.PLACES[id].r * 1.4, B.PLACES[id].r * 1.9 + 2, B.PLACES[id].r * 4.9 + 4], [0, B.PLACES[id].top * .4, 0]);
-  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, jump, run: on => { fast = on; }, pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, talk, bye: () => { chat = null; wake(); }, npc: id => { const p = npcs.find(q => q.npc === id); if (!p) return null; const v = p.g.position.clone().setY(1).project(cam), r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, p.g.position.x, p.g.position.z]; }, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
+  return { mount(h, cb, near) { pickCb = cb; nearCb = near; setup(h); }, set, view, put, lap, jump, run: on => { fast = on; }, stick: (x, z) => { stk.x = x; stk.z = z; wake(); }, sign, wake: () => wake(), pose, greet, again: () => { nearKey = ''; }, get spot() { return me && { x: me.x, z: me.z }; }, walkTo, talk, bye: () => { chat = null; wake(); }, npc: id => { const p = npcs.find(q => q.npc === id); if (!p) return null; const v = p.g.position.clone().setY(1).project(cam), r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height, p.g.position.x, p.g.position.z]; }, inset, zoom: k => { zoom(k); }, dress, preview, play, rain, show, icon, homePic, placePic, get mode() { return mode; }, get stats() { return R.info.render; } };
 })();

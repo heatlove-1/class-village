@@ -6,12 +6,12 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.3';
+var VERSION = '1.4';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
-  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집'],
+  '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명'],
   '직업': ['id', '이름', '하는일', '권한', '주급', '정원'],
   '미션': ['id', '이름', '보상', '주기'],
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
@@ -43,16 +43,29 @@ var SLOTS = ['z', 'c', 'o', 'h', 'f', 'l', 'b', 'p', 'k', 'a'];
 
 /** 집 꾸미기 값표 */
 var HOUSE = {
-  S: [0, 120, 180, 200, 220, 200, 300, 400],              // 집 모양: 오두막 버섯집 이층집 한옥 나무 위 집 이글루 로켓 집 성
+  // 집 모양: 오두막 버섯집 이층집 한옥 나무위집 이글루 로켓 성 / 수박 고양이 선물상자 찻주전자 케이크 등대 온실 돛단배
+  S: [0, 120, 180, 200, 220, 200, 300, 400, 140, 160, 180, 200, 240, 260, 280, 350],
   W: [0, 0, 0, 0, 0, 0, 0, 0, 0],                         // 벽 색
   R: [0, 0, 0, 0, 0, 0, 0, 0, 0],                         // 지붕 색
   T: [0, 20, 40, 50, 60, 70, 120],                        // 지붕 장식
-  Y: [0, 30, 40, 40, 50, 60, 80, 100, 110, 150],          // 왼쪽 마당
-  G: [0, 30, 40, 40, 50, 60, 80, 100, 110, 150],          // 오른쪽 마당
-  F: [0, 30, 50, 60, 80, 100],                            // 울타리
-  P: [0, 20, 40, 40, 70]                                  // 앞길
+  Y: [0, 30, 40, 40, 50, 60, 80, 100, 110, 150, 40, 60, 60, 80, 90, 120],  // 왼쪽 마당
+  G: [0, 30, 40, 40, 50, 60, 80, 100, 110, 150, 40, 60, 60, 80, 90, 120],  // 오른쪽 마당
+  F: [0, 30, 50, 60, 80, 100, 40, 90],                    // 울타리
+  P: [0, 20, 40, 40, 70, 30, 80],                         // 앞길
+  N: [0, 20, 30, 40, 50],                                 // 창문
+  D: [0, 10, 10, 10, 30, 40, 50]                          // 문
 };
-var ROOMS = ['S', 'W', 'R', 'T', 'Y', 'G', 'F', 'P'];
+var ROOMS = ['S', 'W', 'R', 'T', 'Y', 'G', 'F', 'P', 'N', 'D'];
+
+/** 집 안 값표. 순서는 src/room.js 와 같아야 함 (test/room.test.js 가 검사) */
+var INSIDE = {
+  A: [0, 0, 40, 40, 50, 60, 60, 70],                      // 벽지
+  B: [0, 0, 40, 40, 50, 60, 70, 80],                      // 바닥
+  C: [0, 250, 600],                                       // 방 크기
+  Q: [0, 0, 0, 0, 60, 30, 50, 60, 40, 80, 90, 80, 150, 70, 15, 40, 30, 40, 30, 35, 90, 70, 100, 120, 130, 110, 90, 60, 80, 30, 40, 50, 20, 25, 30, 25, 30, 35, 40, 60] // 가구
+};
+/** 친구에게 줄 수 있는 응원 스티커. 직접 쓰는 글은 없음 */
+var CHEERS = ['집이 멋져요', '반가워요', '고마워요', '오늘도 힘내요', '다음에 같이 놀아요', '참 잘했어요'];
 
 /** 마을에 지을 수 있는 곳: [이름, 건설비]. 학급금고에 코인이 들어올 때마다 건설 기금이 같은 만큼 쌓임 */
 var BUILDINGS = {
@@ -73,9 +86,14 @@ function doGet() {
 function api(action, data, token, preview, rid) {
   try {
     data = data || {};
+    if (action === 'bell') return { ok: true, bell: bell_(data, token, preview) };
     var who = who_(token, preview);
     if (who.role === 'student' && !preview) CacheService.getScriptCache().put('ON' + who.no, String(now_().getTime()), 180); // 접속 중 표시 (3분 뒤 저절로 사라짐)
     if (action === 'state') return { ok: true, state: state_(who) };
+    if (has_(DOOR_, action)) {
+      if (who.role !== 'student') fail_('학생만 할 수 있어요.');
+      return DOOR_[action](data, who);
+    }
 
     var fn, need;
     if (has_(OPEN_, action)) { fn = OPEN_[action]; need = 'any'; }
@@ -283,7 +301,7 @@ function text_(v, max, label) {
 function name_(v, no) {
   v = text_(v, 8, '별명');
   if (!/^[가-힣a-zA-Z0-9 ]+$/.test(v)) fail_('별명에는 한글, 영어, 숫자만 쓸 수 있어요.');
-  read_('학생').forEach(function (s) { if (s['별명'] === v && s['번호'] !== no) fail_('이미 쓰고 있는 별명이에요.'); });
+  read_('학생').forEach(function (s) { if ((s['별명'] === v || s['새별명'] === v) && s['번호'] !== no) fail_('이미 쓰고 있는 별명이에요.'); });
   return v;
 }
 
@@ -362,10 +380,10 @@ var OPEN_ = {
 var STUDENT_ = {
   rename: function (d, who) {
     var s = find_(read_('학생'), '번호', who.no);
-    if (s['별명']) fail_('별명을 바꾸고 싶으면 선생님께 말해요.');
-    s['별명'] = name_(d.name, who.no);
+    if (s['별명'] || s['새별명']) fail_('별명을 바꾸고 싶으면 선생님께 말해요.');
+    s['새별명'] = name_(d.name, who.no);
     write_('학생', s);
-    return { msg: s['별명'] + ', 마을에 온 걸 환영해요!' };
+    return { msg: s['새별명'] + ', 마을에 온 걸 환영해요!' };
   },
 
   /** 할 일을 다 했다고 알리기 (한 번 더 누르면 거두기) */
@@ -410,8 +428,106 @@ var STUDENT_ = {
   },
 
   dress: function (d, who) { wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); return { msg: '멋지게 갈아입었어요!' }; },
-  house: function (d, who) { wear_(d, who, HOUSE, ROOMS, '집', '집 꾸미기'); return { msg: '우리 집이 새로워졌어요!' }; }
+  house: function (d, who) { wear_(d, who, HOUSE, ROOMS, '집', '집 꾸미기'); return { msg: '우리 집이 새로워졌어요!' }; },
+
+  /** 집 안 꾸미기: 놓은 가구 가운데 아직 없는 것만 삼 */
+  room: function (d, who) {
+    var used = {}, items = (Array.isArray(d.i) ? d.i : []).map(function (x) {
+      var q = (Array.isArray(x) ? x : []).slice(0, 4).map(Number);
+      if (q.length !== 4 || q.some(function (v) { return Math.floor(v) !== v; }) || INSIDE.Q[q[0]] === undefined || used[q[0]] || Math.abs(q[1]) > 14 || Math.abs(q[2]) > 14 || q[3] < 0 || q[3] > 3) fail_('놓을 수 없는 가구가 있어요.');
+      used[q[0]] = 1; return q;
+    });
+    var want = [['A', d.A], ['B', d.B], ['C', d.C]].concat(items.map(function (q) { return ['Q', q[0]]; }));
+    var s = find_(read_('학생'), '번호', who.no), own = json_(s['보유'], []), list = [], names = d.names || {};
+    want.forEach(function (w) {
+      var n = Number(w[1]), price = INSIDE[w[0]][n], id = w[0] + n;
+      if (Math.floor(n) !== n || price === undefined) fail_('고를 수 없는 모습이에요.');
+      if (price > 0 && own.indexOf(id) < 0) { list.push({ no: who.no, amt: -price, type: '집 안 꾸미기', memo: String(names[id] || '가구').replace(/[<>=]/g, '').slice(0, 12), ref: id }); own.push(id); }
+    });
+    move_(list, by_(who));
+    s = find_(read_('학생'), '번호', who.no);
+    s['방'] = JSON.stringify({ A: Number(d.A), B: Number(d.B), C: Number(d.C), i: items }); s['보유'] = JSON.stringify(own);
+    write_('학생', s);
+    return { msg: '집 안이 새로워졌어요!' };
+  },
+
+  /** 응원 스티커: 정해진 말만, 한 친구에게 하루 한 번 */
+  cheer: function (d, who) {
+    var k = int_(d.k, 0, CHEERS.length - 1, '스티커'), s = find_(read_('학생'), '번호', Number(d.no)), day = day_();
+    if (!s || s['번호'] === who.no || !(s['별명'] || s['새별명'])) fail_('스티커를 줄 수 없는 친구예요.');
+    var list = json_(s['응원'], []);
+    if (list.some(function (c) { return c[0] === who.no && c[2] === day; })) fail_('이 친구에게는 오늘 이미 스티커를 줬어요. 내일 또 줄 수 있어요.');
+    list.push([who.no, k, day]); s['응원'] = JSON.stringify(list.slice(-30));
+    write_('학생', s);
+    return { msg: "'" + CHEERS[k] + "' 스티커를 붙였어요!" };
+  }
 };
+
+/* ───────── 똑똑: 친구 집에 들어가기 (시트에 남기지 않고 잠깐만 기억) ───────── */
+
+var KNOCK_ = 60000, STAY_ = 45000, PASS_ = 1200000;
+function cacheAll_(keys, life) {
+  var got = CacheService.getScriptCache().getAll(keys), t = now_().getTime(), out = {};
+  keys.forEach(function (k) { var v = got[k] ? String(got[k]).split(':') : null; if (v && t - Number(v[0]) < life) out[k] = v[1] || '1'; });
+  return out;
+}
+function cachePut_(key, val, life) { CacheService.getScriptCache().put(key, now_().getTime() + ':' + val, Math.ceil(life / 1000)); }
+
+var DOOR_ = {
+  knock: function (d, who) {
+    var no = Number(d.no), students = read_('학생'), s = find_(students, '번호', no);
+    if (!s || no === who.no) fail_('갈 수 없는 집이에요.');
+    if (!online_([s])[no]) return { ok: false, msg: (s['별명'] || tag_(no)) + ' 친구는 지금 접속해 있지 않아요. 집에는 친구가 있을 때만 들어갈 수 있어요.', extra: { off: true } };
+    var pass = 'PS' + no + '.' + who.no, ans = 'AN' + who.no + '.' + no;
+    if (cacheAll_([pass], PASS_)[pass]) return { ok: true, extra: { pass: true } };
+    if (cacheAll_([ans], KNOCK_)[ans] === 'n') return { ok: false, msg: '지금은 바쁘대요. 조금 뒤에 다시 두드려 보세요.', extra: { busy: true } };
+    CacheService.getScriptCache().remove(ans);
+    cachePut_('KN' + no + '.' + who.no, '1', KNOCK_);
+    return { ok: true, extra: { wait: true } };
+  },
+  /** 집주인이 들어오게 하거나, 다음에 놀자고 하거나, 와 있는 친구를 배웅함 */
+  answer: function (d, who) {
+    var no = Number(d.no), c = CacheService.getScriptCache(), kn = 'KN' + who.no + '.' + no;
+    if (d.ok) {
+      if (!cacheAll_([kn], KNOCK_)[kn]) return { ok: false, msg: '친구가 기다리다 돌아갔어요.' };
+      cachePut_('PS' + who.no + '.' + no, '1', PASS_);
+    } else { c.remove('PS' + who.no + '.' + no); c.remove('IN' + who.no + '.' + no); }
+    c.remove(kn); cachePut_('AN' + no + '.' + who.no, d.ok ? 'y' : 'n', KNOCK_);
+    return { ok: true };
+  },
+  leaveHome: function (d, who) { var c = CacheService.getScriptCache(), k = Number(d.no) + '.' + who.no; c.remove('KN' + k); c.remove('IN' + k); c.remove('PS' + k); return { ok: true }; },
+  /** 집 안 모습: 우리 집이거나 허락받은 집만 */
+  peek: function (d, who) {
+    var no = Number(d.no), s = find_(read_('학생'), '번호', no), pass = 'PS' + no + '.' + who.no;
+    if (!s) fail_('갈 수 없는 집이에요.');
+    if (no !== who.no && !(cacheAll_([pass], PASS_)[pass] && online_([s])[no])) return { ok: false, msg: '친구가 문을 열어 줘야 들어갈 수 있어요.' };
+    if (no !== who.no) cachePut_('IN' + no + '.' + who.no, '1', STAY_);
+    return { ok: true, extra: { room: room_(s) } };
+  }
+};
+
+/** 초인종: 몇 초마다 부르므로 시트를 읽지 않고 잠깐 기억해 둔 것만 봄 */
+function bell_(d, token, preview) {
+  var me = Session.getActiveUser().getEmail(), c = CacheService.getScriptCache(), no = 0;
+  if (preview || !me || me === Session.getEffectiveUser().getEmail()) no = token ? Number(c.get('T' + String(token).slice(0, 80))) : 0;
+  else {
+    var key = 'AC' + hash_('acct:' + me); no = Number(c.get(key)) || 0;
+    if (!no) { var who = who_(token, preview); no = who.no || 0; if (no) c.put(key, String(no), 300); }
+  }
+  if (!no) return null;
+  if (!preview) c.put('ON' + no, String(now_().getTime()), 180);
+  var kn = [], inn = [], out = { knocks: [], guests: [] };
+  for (var i = 1; i <= 60; i++) { kn.push('KN' + no + '.' + i); inn.push('IN' + no + '.' + i); }
+  var a = cacheAll_(kn, KNOCK_), b = cacheAll_(inn, STAY_);
+  for (i = 1; i <= 60; i++) { if (a['KN' + no + '.' + i]) out.knocks.push(i); if (b['IN' + no + '.' + i]) out.guests.push(i); }
+  if (d.at) {
+    var h = Number(d.at), ps = 'PS' + h + '.' + no, an = 'AN' + no + '.' + h, on = 'ON' + h, v = c.get(on);
+    out.on = !!v && now_().getTime() - Number(v) < 180000;
+    out.pass = !!cacheAll_([ps], PASS_)[ps]; out.ans = cacheAll_([an], KNOCK_)[an] || '';
+    if (d.inn && out.pass && out.on) cachePut_('IN' + h + '.' + no, '1', STAY_);
+  }
+  return out;
+}
 
 /** 고른 모습 가운데 아직 없는 것만 사고, 모습을 저장 */
 function wear_(d, who, table, slots, col, type) {
@@ -535,7 +651,7 @@ var TEACHER_ = {
   student: function (d) {
     var students = read_('학생'), s = find_(students, '번호', Number(d.no));
     if (!s) fail_('없는 번호예요.');
-    s['별명'] = String(d.name || '').trim() ? name_(d.name, s['번호']) : '';
+    s['별명'] = String(d.name || '').trim() ? name_(d.name, s['번호']) : ''; s['새별명'] = '';
     if (d.job) {
       var j = find_(read_('직업'), 'id', d.job);
       if (!j) fail_('없는 직업이에요.');
@@ -545,6 +661,18 @@ var TEACHER_ = {
     s['직업'] = d.job || '';
     write_('학생', s);
     return { msg: '저장했어요.' };
+  },
+
+  /** 학생이 적은 별명을 확인해야 친구들에게 보임 */
+  nameOk: function (d) {
+    var nos = (d.nos || []).map(Number), k = 0;
+    read_('학생').forEach(function (s) {
+      if (!s['새별명'] || nos.indexOf(s['번호']) < 0) return;
+      if (d.ok) s['별명'] = s['새별명'];
+      s['새별명'] = ''; write_('학생', s); k++;
+    });
+    if (!k) fail_('확인할 별명이 없어요.');
+    return { msg: d.ok ? '별명 ' + k + '개를 확인했어요.' : '별명을 다시 정하게 했어요.' };
   },
 
   grant: function (d) {
@@ -792,6 +920,8 @@ function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < s
 /* ───────── 화면에 보낼 내용 ───────── */
 
 function avatar_(s) { var a = json_(s['캐릭터'], {}), o = {}; SLOTS.forEach(function (k) { o[k] = WEAR[k][a[k]] === undefined ? 0 : a[k]; }); return o; }
+/** 집 안: 처음에는 무료 가구 네 개가 놓여 있음 */
+function room_(s) { var r = json_(s['방'], {}); return { A: r.A || 0, B: r.B || 0, C: r.C || 0, i: Array.isArray(r.i) ? r.i : [[0, -5, -3, 0], [1, 4, -5, 0], [2, 4, -3, 2], [3, 0, 1, 0]] }; }
 function house_(s) { var a = json_(s['집'], { W: s['번호'] % 9, R: (s['번호'] * 5) % 9 }), o = {}; ROOMS.forEach(function (k) { o[k] = HOUSE[k][a[k]] === undefined ? 0 : a[k]; }); return o; }
 function txOut_(t, names) { return { id: t.id, at: t['시각'], no: t['번호'], name: names ? names[t['번호']] || '' : '', type: t['종류'], amt: t['금액'], vault: t['금고'], memo: t['메모'], by: t['처리'], undone: !!t['취소'] }; }
 function orderOut_(o, names) { return { id: o.id, at: o['시각'], no: o['번호'], name: names[o['번호']] || '', item: o['이름'], qty: o['수량'], cost: o['금액'], state: o['상태'], by: o['처리'] }; }
@@ -803,20 +933,20 @@ function state_(who) {
 
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
-  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, today: day_() };
+  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, today: day_() };
   out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
   if (who.role === 'student') {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
-    out.me = { no: s['번호'], name: s['별명'], wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
+    out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
     out.need = Number(cfg_('확인횟수'));
     out.tasks = tasks_(who.no);
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
     var on = online_(students);
-    out.town_ = students.map(function (x) { return { on: !!on[x['번호']], no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
+    out.town_ = students.map(function (x) { return { on: !!on[x['번호']], here: !!(x['별명'] || x['새별명']), no: x['번호'], name: x['별명'], avatar: avatar_(x), house: house_(x) }; });
     if (j && j['권한'] === 'shop') out.shop = shop_(orders, names, students);
     return out;
   }
@@ -826,7 +956,7 @@ function state_(who) {
   out.wallets = students.reduce(function (a, s) { return a + s['지갑']; }, 0);
   out.week = { in: 0, out: 0 };
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
-  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
+  out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
   out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], seats: j['정원'], used: count[j.id] || 0 }; });
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);
