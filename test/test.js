@@ -69,6 +69,9 @@ s = total(); const each = Math.floor(s.treasury / 24); ok(T('grant', { nos: s.st
 { const me = () => as('kid1', 'state').state.me, w0 = me().wallet; if (w0 < 60) { ok(T('grant', { nos: [1], amount: 60, memo: '검사' })); } const w = me().wallet, base = { A: 1, B: 0, C: 0, i: [[0, -5, -3, 0], [14, 0, 0, 1]] }; assert.equal(me().room.i.length, 4);
   ok(as('kid1', 'room', base)); assert.equal(me().wallet, w - 15); assert.deepEqual(me().room, base); ok(as('kid1', 'room', { ...base, i: [[14, 2, 0, 0]] })); assert.equal(me().wallet, w - 15, '한 번 산 가구는 다시 안 냄'); total();
   for (const bad of [{ i: [[99, 0, 0, 0]] }, { i: [[0, 0, 0, 0], [0, 1, 1, 0]] }, { i: [[0, 50, 0, 0]] }, { i: [[0, .5, 0, 0]] }, { i: [[0, 0, 0, 4]] }, { A: 9 }, { B: 'x' }, { i: ['constructor'] }]) no(as('kid1', 'room', { ...base, ...bad })); no(as('kid1', 'room', { ...base, C: 2 }), /모자라/); assert.equal(me().room.C, 0); total();
+/* 내 현황과 용돈 기입장 인쇄: 남은 돈이 지갑과 맞고, 남의 것은 못 봄 */
+  for (const sp of ['week', 'month', 'all']) { const [b] = ok(as('kid1', 'ledger', { span: sp, nos: [2] })).extra.books; assert.equal(b.no, 1); assert.equal(b.start + b.rows.reduce((a, t) => a + t.amt, 0), me().wallet); if (sp === 'all') assert.equal(b.start, 0); }
+  no(as('kid1', 'books', { nos: [2], span: 'all' }), /선생님만/); assert.equal(ok(T('books', { nos: [1, 2], span: 'month' })).extra.books.length, 2); { const q = as('kid1', 'state').state.mine; assert.equal(Object.values(q.kinds).reduce((a, b) => a + b, 0), q.month.out); }
 /* 똑똑: 접속 확인, 허락, 배웅 */
   const bell = (u, d = {}) => { F.user = u; return ctx.api('bell', d, '', false, '').bell; }, k = (a, d, u) => as(u, a, d);
   shift += 4 * 60000; no(k('knock', { no: 2 }, 'kid1'), /접속해 있지/); bell('kid2'); no(k('peek', { no: 2 }, 'kid1'), /열어 줘야/); assert(ok(k('knock', { no: 2 }, 'kid1')).extra.wait); assert.deepEqual([...bell('kid2').knocks], [1]); assert.deepEqual([...bell('kid3').knocks], []);

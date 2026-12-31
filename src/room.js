@@ -83,7 +83,7 @@ const Room = (() => {
 
   /* ── 방 ── */
   const scene = new T.Scene(); scene.add(new T.HemisphereLight(0xffffff, 0xffe2c4, 1.9)); const sun = new T.DirectionalLight(0xfff0d8, 1.9); sun.position.set(-5, 11, 9); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .04; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34 }); scene.add(sun, sun.target);
-  let shell = null, shellKey = '', data = null, H = 3.1, map = null, dirty = 1, own = new Map(), people = [], sel = null, grab = null, ring = null, hero = null, me = { x: 0, z: 0, ry: PI, way: [], act: '' }, hop = { h: 0, v: 0 }, tell = null, sign = null, tagKey = '';
+  let shell = null, shellKey = '', data = null, H = 3.1, map = null, dirty = 1, own = new Map(), people = [], sel = null, grab = null, ring = null, hero = null, me = { x: 0, z: 0, ry: PI, way: [], act: '' }, hop = { h: 0, v: 0, go: 0, t: -9e9 }, tell = null, sign = null, tagKey = '';
   function walls() {
     const key = [data.A, data.B, data.C].join(); if (key === shellKey) return; shellKey = key; dirty = 1; if (shell) { scene.remove(shell); shell.traverse(o => { if (o.userData.mine) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
     const [, , W, D] = SIZE[data.C]; shell = new T.Group(); scene.add(shell);
@@ -102,7 +102,7 @@ const Room = (() => {
     sign = fn || sign; const key = JSON.stringify(list); if (key === tagKey) return; const had = new Set(people.map(p => p.no)); tagKey = key; people.forEach(p => { scene.remove(p.g, p.t); CH.free(p.g); p.t.material.map.dispose(); p.t.material.dispose(); }); people = [];
     const D = SIZE[data.C][3]; list.forEach((o, i) => { const g = CHX.make(o.look); g.traverse(m => { if (m.isMesh) m.castShadow = false; }); B.shade(g); scene.add(g); const t = sign(o.name, 1.9); scene.add(t); const p = { g, t, no: o.no, wait: 2 + i }; if (i) { const s = map.snap([0, 1.1, 2.3, -2.2, 3.2, -3.2][i % 6], D / 2 - 1) || [0, D / 2 - .4]; g.position.set(s[0], .03, s[1]); p.home = s; g.userData.act('cheer', 1.4); } people.push(p); }); hero = people[0] || null; if (hero) { hero.g.position.set(me.x, .03, me.z); t0(); } function t0() { hero.t.visible = false; }
   }
-  function enter() { const D = SIZE[data.C][3], s = map.snap(-.6, D / 2 - .8) || [0, D / 2 - .4]; Object.assign(me, { x: s[0], z: s[1], ry: 0, way: [], act: '' }); hop = { h: 0, v: 0 }; sel = grab = null; mark(); }
+  function enter() { const D = SIZE[data.C][3], s = map.snap(-.6, D / 2 - .8) || [0, D / 2 - .4]; Object.assign(me, { x: s[0], z: s[1], ry: 0, way: [], act: '' }); hop = { h: 0, v: 0, go: 0, t: -9e9 }; sel = grab = null; mark(); }
 
   /* ── 가구 고르고 옮기기 ── */
   function mark() { if (!ring) { ring = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#ffc83d', transparent: true, opacity: .55, depthWrite: false })); scene.add(ring); } const q = data && data.i.find(x => x[0] === sel); ring.visible = !!q; if (!q) return; const b = box(q), D = SIZE[data.C][3], bad = !okAt(q, data.i); ring.material.color.set(bad ? '#ff4a5d' : '#ffc83d'); ring.scale.set(b.w + .3, b.k === 1 ? 1.35 : b.d + .3, 1); if (b.k === 1) { ring.rotation.set(0, 0, 0); ring.position.set(b.x, b.z, -D / 2 + .015); } else { ring.rotation.set(-PI / 2, 0, 0); ring.position.set(b.x, .03, b.z); } }
@@ -121,19 +121,20 @@ const Room = (() => {
 
   /* ── 걷기 ── */
   function go(r, still) { const p = plane(r, 0), D = SIZE[data.C][3]; if (!p) return; if (Math.hypot(p[0] - me.x, p[1] + .5 - me.z) < .8) return 'me'; me.act = ''; if (still) { const s = map.snap(p[0], p[1]); if (s) { me.x = s[0]; me.z = s[1]; } return; } me.way = map.path(me.x, me.z, p[0], Math.max(-D / 2, p[1])); }
-  function jump() { if (!hop.h && !hop.v && hero) { hop.v = 7; hero.g.userData.mood('joy', .7); } }
+  function jump() { if (!hop.h && !hop.v && hero) { hop.v = 7; hop.go = performance.now() - hop.t < 1500; hero.g.userData.mood('joy', .7); } }
   function pose(a) { if (!hero) return; me.way = []; me.act = a; me.ry = 0; hero.g.userData.act(a, a === 'sit' ? 0 : 2); hero.g.userData.mood('joy', 2); }
   function step(dt, clock, ctl) {
     own.forEach(o => o.g.userData.ticks.forEach(k => k.userData.live(k, clock)));
     if (hero && !ctl.edit) {
-      const u = hero.g.userData, sp = ctl.run ? 6.6 : 3.8; let x = ctl.x, z = ctl.z; if (x || z) me.way = []; else if (ctl.steer) { x = ctl.steer[0] - me.x; z = ctl.steer[1] - me.z; me.way = []; if (Math.hypot(x, z) < .3) x = z = 0; } else if (me.way.length) { const w = me.way[0]; x = w[0] - me.x; z = w[1] - me.z; if (Math.hypot(x, z) < sp * dt + .02) { me.x = w[0]; me.z = w[1]; me.way.shift(); x = z = 0; if (me.way.length) { x = me.way[0][0] - me.x; z = me.way[0][1] - me.z; } } }
-      const l = Math.hypot(x, z), on = l > .001; if (on) { const k = Math.min(1, ctl.x || ctl.z ? Math.max(.45, l) : 1), a = x / l * sp * k * dt, b = z / l * sp * k * dt; me.act = ''; if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(x, z); }
+      const u = hero.g.userData, sp = (ctl.run ? 6.6 : 3.8) * (hop.h > 0 ? 1.15 : 1); let x = ctl.x, z = ctl.z; if (x || z) me.way = []; else if (ctl.steer) { x = ctl.steer[0] - me.x; z = ctl.steer[1] - me.z; me.way = []; if (Math.hypot(x, z) < .3) x = z = 0; } else if (me.way.length) { const w = me.way[0]; x = w[0] - me.x; z = w[1] - me.z; if (Math.hypot(x, z) < sp * dt + .02) { me.x = w[0]; me.z = w[1]; me.way.shift(); x = z = 0; if (me.way.length) { x = me.way[0][0] - me.x; z = me.way[0][1] - me.z; } } }
+      if (hop.h > 0 && hop.go && !x && !z) { x = Math.sin(me.ry); z = Math.cos(me.ry); }
+      const l = Math.hypot(x, z), on = l > .001; if (on) { if (!hop.h) hop.t = performance.now(); const k = Math.min(1, ctl.x || ctl.z ? Math.max(.45, l) : 1), a = x / l * sp * k * dt, b = z / l * sp * k * dt; me.act = ''; if (me.way.length || map.free(me.x + a, me.z + b)) { me.x += a; me.z += b; } else if (map.free(me.x + a, me.z)) me.x += a; else if (map.free(me.x, me.z + b)) me.z += b; me.ry = Math.atan2(x, z); }
       if (on && u.now() !== 'walk') u.act('walk'); if (!on && u.now() === 'walk') u.act('idle'); if (hop.v || hop.h) { hop.v -= 21 * dt; hop.h += hop.v * dt; if (hop.h <= 0) hop.h = hop.v = 0; }
       hero.g.position.set(me.x, .03 + hop.h, me.z); const d = (on || !me.act ? me.ry : 0) - hero.g.rotation.y; hero.g.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 11); u.tick(on && ctl.run ? dt * 1.7 : dt, clock);
     } else if (hero) hero.g.userData.tick(dt, clock);
     people.forEach((p, i) => { p.g.visible = !ctl.edit; if (i) { p.t.visible = !ctl.edit; p.t.position.set(p.g.position.x, 2.35, p.g.position.z); const u = p.g.userData; if ((p.wait -= dt) < 0) { p.wait = 4 + Math.random() * 5; u.act(Math.random() < .5 ? 'cheer' : 'dance', 1.4); } const a = Math.atan2(me.x - p.g.position.x, me.z - p.g.position.z) - p.g.rotation.y; p.g.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * Math.min(1, dt * 5); u.tick(dt, clock); } });
     }
   const take = () => { const d = dirty; dirty = 0; return d; };
-  return { ...pure, scene, set, cast, enter, down, move, up, tap, nudge, turn, go, jump, pose, step, take, pic, swatch, on: f => { tell = f; }, pick: id => { sel = id; mark(); }, hold: () => !!grab, get size() { return SIZE[data ? data.C : 0]; }, get sel() { return sel; }, get here() { return { x: me.x, z: me.z }; }, act: (a, t) => hero && hero.g.userData.act(a, t), greet: no => { const p = people.find(q => q.no === no); if (p) p.g.userData.act('cheer', 1.6); } };
+  return { ...pure, scene, set, cast, enter, down, move, up, tap, nudge, turn, go, jump, pose, step, take, pic, swatch, on: f => { tell = f; }, pick: id => { sel = id; mark(); }, hold: () => !!grab, get size() { return SIZE[data ? data.C : 0]; }, get sel() { return sel; }, get air() { return hop.h; }, get here() { return { x: me.x, z: me.z }; }, act: (a, t) => hero && hero.g.userData.act(a, t), greet: no => { const p = people.find(q => q.no === no); if (p) p.g.userData.act('cheer', 1.6); } };
 })();
 if (typeof module !== 'undefined') module.exports = Room;

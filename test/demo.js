@@ -32,10 +32,11 @@
   FAKE.come = function () { var u = FAKE.user; FAKE.user = 'kid3'; api('knock', { no: 7 }, '', false, ''); FAKE.user = u; FAKE.cache.ON3 = String(Date.now() + 1e9); }; setTimeout(function () { if (FAKE.user === 'kid7') FAKE.come(); }, 45000);
   window.google = { script: { run: chain({}) } };
   var paint = function () { document.querySelectorAll('.demo button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.u === FAKE.user || (b.dataset.u === 'new' && FAKE.user === 'kid23'))); }); };
-  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });
+  document.querySelector('.demo').addEventListener('click', function (e) { var u = e.target.dataset.u; if (!u) return; FAKE.user = u === 'new' ? 'kid23' : u; paint(); token = ''; ui.view = ''; ui.draft = ui.room = null; ui.spot = null; was = ''; ui.pins = null; ui.talk = null; ui.inn = ui.wait = null; ui.guests = []; ui.knocks = []; bellBox(); S = null; call('state').then(function () { if (u === 'new' && S && S.role === 'guest') toast('체험판에서는 이름표 ' + tag_(23) + ', PIN ' + pins[23] + '을 적어 보세요.'); }); });
   try { sessionStorage.removeItem('town'); } catch (e) { }
   paint();
   document.addEventListener('DOMContentLoaded', function () {
+    printNow = function () { toast('실제 프로그램에서는 여기서 용돈 기입장이 인쇄돼요.'); };
     ACT.print = function () { toast('실제 프로그램에서는 여기서 카드가 인쇄돼요.'); };
     ACT.paperGo = function () { toast('실제 프로그램에서는 여기서 현황이 인쇄돼요.'); };
     ACT.report = function () { toast('실제 프로그램에서는 엑셀로 열 수 있는 결산 파일이 내려받아져요.'); };

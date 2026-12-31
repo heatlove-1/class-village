@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.4';
+var VERSION = '1.5';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -451,6 +451,9 @@ var STUDENT_ = {
     return { msg: '집 안이 새로워졌어요!' };
   },
 
+  /** 용돈 기입장 전체 (인쇄용) */
+  ledger: function (d, who) { return { extra: { books: books_([who.no], d.span) } }; },
+
   /** 응원 스티커: 정해진 말만, 한 친구에게 하루 한 번 */
   cheer: function (d, who) {
     var k = int_(d.k, 0, CHEERS.length - 1, '스티커'), s = find_(read_('학생'), '번호', Number(d.no)), day = day_();
@@ -793,6 +796,9 @@ var TEACHER_ = {
 
   dismiss: function () { setCfg_('알림', ''); return {}; },
 
+  /** 고른 학생들의 용돈 기입장 (인쇄용) */
+  books: function (d) { return { extra: { books: books_((d.nos || []).map(Number), d.span) } }; },
+
   report: function () {
     return {
       extra: {
@@ -923,6 +929,28 @@ function avatar_(s) { var a = json_(s['캐릭터'], {}), o = {}; SLOTS.forEach(f
 /** 집 안: 처음에는 무료 가구 네 개가 놓여 있음 */
 function room_(s) { var r = json_(s['방'], {}); return { A: r.A || 0, B: r.B || 0, C: r.C || 0, i: Array.isArray(r.i) ? r.i : [[0, -5, -3, 0], [1, 4, -5, 0], [2, 4, -3, 2], [3, 0, 1, 0]] }; }
 function house_(s) { var a = json_(s['집'], { W: s['번호'] % 9, R: (s['번호'] * 5) % 9 }), o = {}; ROOMS.forEach(function (k) { o[k] = HOUSE[k][a[k]] === undefined ? 0 : a[k]; }); return o; }
+/** 내 현황판에 쓸 숫자: 이번 주와 이번 달에 들어오고 나간 돈, 이번 주에 받을 주급 */
+function mine_(s, j, tx, need) {
+  var week = monday_(), month = day_().slice(0, 7), out = { week: { in: 0, out: 0 }, month: { in: 0, out: 0 }, kinds: {}, ok: 0, pay: 0, paid: cfg_('마지막주급') === 'W' + week };
+  tx.forEach(function (t) {
+    if (t['번호'] !== s['번호'] || t['취소'] || t['종류'] === '되돌림') return;
+    var k = t['금액'] > 0 ? 'in' : 'out', n = Math.abs(t['금액']), day = t['시각'].slice(0, 10);
+    if (day >= week) out.week[k] += n;
+    if (day.slice(0, 7) === month) { out.month[k] += n; if (k === 'out') out.kinds[t['종류']] = (out.kinds[t['종류']] || 0) + n; }
+  });
+  read_('확인').forEach(function (c) { if (c['번호'] === s['번호'] && c['종류'] === 'job' && c['상태'] === '승인' && !c['지급']) out.ok++; });
+  out.pay = j ? Math.round(j['주급'] * Math.min(1, out.ok / need)) : Number(cfg_('기본소득'));
+  return out;
+}
+
+/** 용돈 기입장: 고른 기간의 거래와 그 전까지 남은 돈. span 은 week, month, all */
+function books_(nos, span) {
+  var from = span === 'week' ? monday_() : span === 'month' ? day_().slice(0, 7) + '-01' : '', tx = read_('거래');
+  return read_('학생').filter(function (s) { return nos.indexOf(s['번호']) >= 0; }).map(function (s) {
+    var rows = tx.filter(function (t) { return t['번호'] === s['번호'] && t['시각'].slice(0, 10) >= from; });
+    return { no: s['번호'], name: s['별명'] || s['새별명'], from: from, to: day_(), start: rows.reduce(function (a, t) { return a - t['금액']; }, s['지갑']), end: s['지갑'], rows: rows.map(function (t) { return { at: t['시각'], type: t['종류'], memo: t['메모'], amt: t['금액'] }; }) };
+  });
+}
 function txOut_(t, names) { return { id: t.id, at: t['시각'], no: t['번호'], name: names ? names[t['번호']] || '' : '', type: t['종류'], amt: t['금액'], vault: t['금고'], memo: t['메모'], by: t['처리'], undone: !!t['취소'] }; }
 function orderOut_(o, names) { return { id: o.id, at: o['시각'], no: o['번호'], name: names[o['번호']] || '', item: o['이름'], qty: o['수량'], cost: o['금액'], state: o['상태'], by: o['처리'] }; }
 function itemOut_(i) { return { id: i.id, name: i['이름'], price: Number(i['값']), stock: i['재고'] }; }
@@ -941,6 +969,7 @@ function state_(who) {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
     out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
     out.need = Number(cfg_('확인횟수'));
+    out.mine = mine_(s, j, tx, out.need);
     out.tasks = tasks_(who.no);
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
