@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.6';
+var VERSION = '1.7';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -24,7 +24,7 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -523,7 +523,19 @@ function cacheAll_(keys, life) {
 }
 function cachePut_(key, val, life) { CacheService.getScriptCache().put(key, now_().getTime() + ':' + val, Math.ceil(life / 1000)); }
 
+/** 친구에게 보내는 이모티콘. 직접 쓰는 글은 없고, 시트에도 남기지 않음 */
+var EMOTES = ['안녕!', '좋아!', '하하!', '최고야!', '고마워!', '축하해!', '우아!', '미안해'];
+
 var DOOR_ = {
+  emote: function (d, who) {
+    if (cfg_('표정') !== 'O') return { ok: false, msg: '지금은 선생님이 이모티콘 보내기를 꺼 두었어요.' };
+    var k = int_(d.k, 0, EMOTES.length - 1, '이모티콘'), c = CacheService.getScriptCache(), mine = 'ES' + who.no, t = now_().getTime();
+    if (t - Number(c.get(mine) || 0) < 1500) return { ok: true, extra: { sent: 0 } };
+    c.put(mine, String(t), 10);
+    var nos = (Array.isArray(d.to) ? d.to : []).slice(0, 6).map(Number), list = read_('학생').filter(function (s) { return nos.indexOf(s['번호']) >= 0 && s['번호'] !== who.no; }), on = online_(list), n = 0;
+    list.forEach(function (s) { if (on[s['번호']]) { cachePut_('EM' + s['번호'] + '.' + who.no, String(k), 30000); n++; } });
+    return { ok: true, extra: { sent: n } };
+  },
   /** 생일인 친구에게 줄 수 있는 선물: 한도 안에서, 아직 없는 것만 */
   giftList: function (d, who) {
     var s = bdayKid_(Number(d.no), who.no);
@@ -575,6 +587,9 @@ function bell_(d, token, preview) {
   for (var i = 1; i <= 60; i++) { kn.push('KN' + no + '.' + i); inn.push('IN' + no + '.' + i); }
   var a = cacheAll_(kn, KNOCK_), b = cacheAll_(inn, STAY_);
   for (i = 1; i <= 60; i++) { if (a['KN' + no + '.' + i]) out.knocks.push(i); if (b['IN' + no + '.' + i]) out.guests.push(i); }
+  var em = []; for (i = 1; i <= 60; i++) em.push('EM' + no + '.' + i);
+  var got = c.getAll(em), t = now_().getTime(); out.emotes = [];
+  em.forEach(function (key, i) { var v = got[key] ? String(got[key]).split(':') : null; if (v && t - Number(v[0]) < 30000) out.emotes.push([i + 1, Number(v[1]), Number(v[0])]); });
   if (d.at) {
     var h = Number(d.at), ps = 'PS' + h + '.' + no, an = 'AN' + no + '.' + h, on = 'ON' + h, v = c.get(on);
     out.on = !!v && now_().getTime() - Number(v) < 180000;
@@ -854,7 +869,7 @@ var TEACHER_ = {
   },
 
   settings: function (d) {
-    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
+    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '표정': d.emote === 'X' ? 'X' : 'O', '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
     Object.keys(v).forEach(function (k) { setCfg_(k, v[k]); });
     return { msg: '저장했어요.' };
   },
@@ -1028,7 +1043,7 @@ function state_(who) {
 
   var students = read_('학생'), names = {};
   students.forEach(function (s) { names[s['번호']] = s['별명']; });
-  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
+  var out = { role: who.role, installed: true, version: VERSION, town: cfg_('마을이름'), treasury: Number(cfg_('금고')), fund: fund_(), built: built_(), target: cfg_('다음목표'), places: Object.keys(BUILDINGS).map(function (k) { return { id: k, name: BUILDINGS[k][0], cost: cost_(k) }; }), wear: WEAR, home: HOUSE, inside: INSIDE, cheerList: CHEERS, emoteList: EMOTES, emoteOn: cfg_('표정') === 'O', cards: CARDS, giftOnly: GIFT_ONLY, giftMax: Number(cfg_('선물한도')), today: day_() };
   out.tags = {}; students.forEach(function (s) { out.tags[s['번호']] = tag_(s['번호']); });
   var items = read_('물건'), orders = read_('주문'), tx = read_('거래');
 
