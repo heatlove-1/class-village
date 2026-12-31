@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.9';
+var VERSION = '1.9.1';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
