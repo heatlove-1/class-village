@@ -35,6 +35,11 @@
     put(7, '예금', [[5, '맡김', 60], [4, '이자', 1, '한 주 2%'], [3, '맡김', 40], [3, '이자', 1, '한 주 2%'], [2, '이자', 2, '한 주 2%'], [1, '이자', 2, '한 주 2%']]); put(7, '적금', [5, 4, 3, 2, 1].map(function (w, i) { return [w, '적금', 10, (i + 1) + '번째']; }), { '회차': 5, '주금액': 10, '마지막': '' });
     put(3, '예금', [[2, '맡김', 90]]); put(12, '적금', [[3, '적금', 20, '1번째'], [2, '적금', 20, '2번째']], { '회차': 2, '주금액': 20 }); put(1, '예금', [[1, '맡김', 45]]);
   })();
+  /* 체험용 마을 지킴이 */
+  (function () {
+    T('job', { name: '마을 지킴이', desc: '칭찬할 친구 찾고 규칙 알리기', pay: 45, seats: 2, perm: 'guard' }); var st = T('state').state; T('student', { no: 13, name: N[12], job: st.jobs.filter(function (j) { return j.perm === 'guard'; })[0].id });
+    var g = st.rules.filter(function (r) { return !r.fine; }), b = st.rules.filter(function (r) { return r.fine; }); as('kid13', 'guardAsk', { no: 6, id: g[0].id }); as('kid13', 'guardAsk', { no: 15, id: b[0].id }); as('kid13', 'ruleNews', { id: g[1].id });
+  })();
   /* 체험용 은행원과 소득세 */
   (function () {
     T('job', { name: '은행원', desc: '은행 창구에서 신청 처리하기', pay: 50, seats: 2, perm: 'bank' }); T('student', { no: 11, name: N[10], job: T('state').state.jobs.filter(function (j) { return j.perm === 'bank'; })[0].id });
