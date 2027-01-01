@@ -9,7 +9,7 @@
  * @OnlyCurrentDoc
  */
 
-var VERSION = '1.19';
+var VERSION = '1.20';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -1402,7 +1402,7 @@ function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < s
 /* ───────── 화면에 보낼 내용 ───────── */
 
 /** 선생님이 설 수 있는 곳: 처음부터 있는 곳과 다 지은 시설 */
-function stand_(id) { return ['fountain', 'vault', 'shop', 'gift'].indexOf(id) >= 0 || built_().indexOf(id) >= 0; }
+function stand_(id) { return ['fountain', 'vault', 'shop', 'gift', 'bank'].indexOf(id) >= 0 || built_().indexOf(id) >= 0; }
 function teacher_() {
   var a = json_(cfg_('선생님모습'), { z: 6, c: 4, o: 10, r: 1, e: 1, f: 7, n: 8 }), o = {}; SLOTS.forEach(function (k) { o[k] = WEAR[k][a[k]] === undefined ? 0 : a[k]; });
   return { on: cfg_('선생님등장') === 'O', look: o, name: cfg_('선생님이름') || '선생님', say: cfg_('선생님말'), place: stand_(cfg_('선생님자리')) ? cfg_('선생님자리') : 'fountain' };

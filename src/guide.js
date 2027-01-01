@@ -34,9 +34,12 @@ const Guide = (() => {
     vault: { name: '꿀꿀', job: '금고지기', at: 'vault', look: { z: 11, c: 7, o: 2, h: 5 }, hi: S => `학급금고에 지금 ${n(S.treasury)} 코인이 있어요. 우리 반 모두의 돈이에요.`, ask: [
       ['이 돈은 어디에 써요?', () => '주급, 일급, 미션 코인이 여기에서 나가요. 여러분이 매점이나 꾸미기에 쓴 코인은 다시 여기로 돌아와요.'],
       ['기부하면 어떻게 돼요?', () => '학급금고도 늘고 건설 기금도 늘어요. 누가 얼마를 했는지는 친구들에게 보이지 않아요. 하고 싶은 만큼만 하면 돼요.', ['기부하기', 'donateOpen']],
-      ['은행은 뭐 하는 곳이에요?', S => S.bank ? `쓰지 않을 코인을 맡겨 두는 곳이에요. 한 주 동안 그대로 두면 ${S.bank.rate}% 이자가 붙고, 언제든 다시 찾을 수 있어요.` : '코인을 맡겨 두는 곳이에요. 지금은 문을 닫았어요.', S => S.bank ? ['은행 가기', 'go', { v: 'bank' }] : null],
       ['세금은 왜 내요?', S => S.tax && S.tax.rate ? `모두가 함께 쓰는 것을 만들려고 조금씩 모으는 돈이에요. 주급과 일급에서 ${S.tax.rate}%를 내고, 마을을 짓는 데 보태요.` : '모두가 함께 쓰는 것을 만들려고 조금씩 모으는 돈이에요. 지금 우리 마을은 세금을 걷지 않아요.'],
       ['내 돈은 어디서 봐요?', S => `지금 지갑에 ${n(S.me.wallet)} 코인이 있어요. 언제 들어오고 나갔는지는 용돈 기입장에 있어요.`, ['용돈 기입장 보기', 'go', { v: 'book' }]]] },
+    bank: { name: '짤랑', job: '은행 안내원', at: 'bank', look: { z: 0, c: 1, o: 2, f: 1 }, hi: S => S.bank && S.bank.on ? '어서 와요! 여기는 마을 은행이에요. 예금, 적금, 이자가 궁금하면 자세히 알려 줄게요.' : '어서 와요! 지금은 은행 문을 닫았지만, 은행이 어떤 곳인지는 알려 줄 수 있어요.', ask: [
+      ['예금이 뭐예요?', S => `쓰지 않을 코인을 맡겨 두는 거예요.${S.bank && S.bank.on ? ` 한 주 동안 그대로 두면 ${S.bank.rate}% 이자가 붙고,` : ''} 언제든 다시 찾을 수 있어요.`, ['예금 자세히 배우기', 'learn', { id: 'bank', k: 0 }]],
+      ['적금이 뭐예요?', () => '매주 같은 돈을 모으기로 약속하는 거예요. 끝까지 지키면 보너스를 더 받아요.', ['적금 자세히 배우기', 'learn', { id: 'bank', k: 2 }]],
+      ['이자가 뭐예요?', () => '돈을 맡겨 준 고마움으로 은행이 조금 더 주는 돈이에요. 오래 맡길수록 많아져요.', ['이자 자세히 배우기', 'learn', { id: 'bank', k: 1 }]]] },
     shop: { name: '깡총', job: '매점 안내원', at: 'shop', look: { z: 3, c: 6, o: 3, h: 14 }, hi: S => { const k = S.items.filter(i => i.stock > 0).length; return k ? `어서 와요! 오늘은 물건이 ${k}가지 있어요.` : '어서 와요! 지금은 물건이 다 팔렸어요.'; }, ask: [
       ['물건은 어떻게 사요?', () => '물건을 골라 주문하고, 매점 주인 친구에게 가서 받으면 돼요.', ['물건 보기', 'go', { v: 'store' }]],
       ['코인은 언제 나가요?', () => '주문할 때가 아니라 물건을 받을 때 나가요. 받기 전에는 주문을 취소할 수 있어요.'],
@@ -65,9 +68,9 @@ const Guide = (() => {
   /* 지금 마을에 나와 있는 주민과 서 있는 곳. 시설을 지어야 그곳 주민이 이사 온다 */
   function list(S) {
     const g = goal(S), out = [];
-    for (const id in WHO) { const w = WHO[id]; if (id === 'chief') out.push({ id, place: 'fountain', dx: -2.7 }); else if (id === 'build') out.push(g ? { id, place: g.id, dx: 2.5 } : { id, place: 'fountain', dx: 2.7 }); else if (['vault', 'shop', 'gift'].includes(w.at) || on(S, w.at)) out.push({ id, place: w.at, dx: w.at === 'track' ? -4.4 : -2.5 }); }
+    for (const id in WHO) { const w = WHO[id]; if (id === 'chief') out.push({ id, place: 'fountain', dx: -2.7 }); else if (id === 'build') out.push(g ? { id, place: g.id, dx: 2.5 } : { id, place: 'fountain', dx: 2.7 }); else if (['vault', 'shop', 'gift', 'bank'].includes(w.at) || on(S, w.at)) out.push({ id, place: w.at, dx: w.at === 'track' ? -4.4 : -2.5 }); }
     const L = out.map(o => ({ ...o, look: WHO[o.id].look, label: `${WHO[o.id].job} ${WHO[o.id].name}` })), t = S.teacher;
-    if (t && t.on) { const p = ['vault', 'shop', 'gift'].includes(t.place) || on(S, t.place) ? t.place : 'fountain'; L.push({ id: 'teacher', place: p, dx: p === 'fountain' || p === 'track' ? 4.3 : 3, look: t.look, label: t.name, big: 1.9, walk: 1 }); }
+    if (t && t.on) { const p = ['vault', 'shop', 'gift', 'bank'].includes(t.place) || on(S, t.place) ? t.place : 'fountain'; L.push({ id: 'teacher', place: p, dx: p === 'fountain' || p === 'track' ? 4.3 : 3, look: t.look, label: t.name, big: 1.9, walk: 1 }); }
     return L;
   }
   /* 선생님: 담임 화면에서 정한 모습과 한마디로 말함 */

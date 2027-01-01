@@ -54,7 +54,7 @@ def page(title, meta='', bar='', pre=''):
             + guide() + '<div id="wait"></div>\n<div id="world"></div>\n<main id="app"></main>\n<dialog></dialog>\n<div id="stick" aria-hidden="true"><i></i></div>\n<div id="pop"><div id="bell" role="status" aria-live="polite"></div><div id="got" role="status" aria-live="polite"></div></div>\n<div id="sheet" role="dialog" aria-label="미리 보기"></div>\n<div id="toast" role="status" aria-live="polite"></div>\n'
             + (script(pre) if pre else '') + script(three)
             + module('char', 'var CH=', 'window.CH=', 'CH') + module('extra', 'const CHX = ', 'window.CHX = ', 'CHX')
-            + module('build', 'const Build = ', 'window.Build = ', 'Build') + module('walk', 'const Walk = ', 'window.Walk = ', 'Walk') + module('guide', 'const Guide = ', 'window.Guide = ', 'Guide') + module('pet', 'const Pet = ', 'window.Pet = ', 'Pet') + module('room', 'const Room = ', 'window.Room = ', 'Room') + module('village', 'const Village = ', 'window.Village = ', 'Village')
+            + module('build', 'const Build = ', 'window.Build = ', 'Build') + module('walk', 'const Walk = ', 'window.Walk = ', 'Walk') + module('guide', 'const Guide = ', 'window.Guide = ', 'Guide') + module('learn', 'const Learn = ', 'window.Learn = ', 'Learn') + module('pet', 'const Pet = ', 'window.Pet = ', 'Pet') + module('room', 'const Room = ', 'window.Room = ', 'Room') + module('village', 'const Village = ', 'window.Village = ', 'Village')
             + script(read('src/qrcode.js')) + script(read('src/app.js')) + '</body>\n</html>\n')
 
 

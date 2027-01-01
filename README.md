@@ -2,7 +2,7 @@
 
 학급 코인으로 움직이는 교실 운영 프로그램입니다. 학생은 직업과 미션으로 코인을 벌고, 매점과 꾸미기에 쓰고, 그 코인이 학급금고로 돌아와 우리 반 섬에 새 시설이 지어집니다.
 
-만든 이: SmartVibe · 현재 버전 1.19
+만든 이: SmartVibe · 현재 버전 1.20
 
 - **[설치하기](https://heatlove-1.github.io/class-village/setup/)**: 내려받을 파일 없이 코드를 복사해 구글 시트에 붙여 넣습니다.
 - **[체험판](https://heatlove-1.github.io/class-village/)**: 설치하지 않고 눌러 볼 수 있습니다.
@@ -49,6 +49,7 @@
 | `src/build.js`, `src/village.js` | 집·시설 모형과 섬 마을 |
 | `src/walk.js` | 걸을 수 있는 곳과 길 찾기 |
 | `src/guide.js` | 안내 주민의 자리와 대사 |
+| `src/learn.js` | 기관마다 자세히 배우기의 글과 문제 |
 | `src/room.js` | 집 안, 가구, 방 안 걷기 |
 | `test/` | 가짜 구글 시트, 자동 검사, 체험판 예시 |
 

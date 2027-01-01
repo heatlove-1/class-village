@@ -1,7 +1,7 @@
 /* 길 찾기 검사: 모든 집과 시설 앞까지 걸어갈 수 있고, 벽을 뚫고 지나가지 않는지 */
 const Walk = require('../src/walk.js'), assert = require('assert'), fs = require('fs');
 const P = {}; for (const m of fs.readFileSync(__dirname + '/../src/build.js', 'utf8').matchAll(/^\s+(\w+): \{ x: (-?[\d.]+), z: (-?[\d.]+), r: ([\d.]+)/gm)) P[m[1]] = { x: +m[2], z: +m[3], r: +m[4] };
-assert.equal(Object.keys(P).length, 12);
+assert.equal(Object.keys(P).length, 13);
 const slots = 30, k = Math.max(1, slots * 6.9 / 172); let count = 0;
 for (const n of [24, 30]) for (const built of [[], Object.keys(P)]) for (const fence of [0, 1]) {
   const q = Math.max(1, n * 6.9 / 172), rx = 31 * q, rz = 23.5 * q, lots = Array.from({ length: n }, (x, i) => { const a = i / n * 2 * Math.PI; return [Math.cos(a) * rx, Math.sin(a) * rz]; });
