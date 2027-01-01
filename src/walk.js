@@ -40,9 +40,9 @@ const Walk = (() => {
     return { free, snap, path, clear };
   }
   /* 집 안: 가로 W, 세로 D 인 방에 가구가 놓인 자리를 막음 */
-  function room(W, D, boxes) {
+  function room(W, D, boxes, ok) {
     const q = .25, a = Math.ceil(W / 2 / q), b = Math.ceil(D / 2 / q), w = 2 * a + 1, wall = new Uint8Array(w * (2 * b + 1)), R = .34;
-    for (let j = -b; j <= b; j++) for (let i = -a; i <= a; i++) { const x = i * q, z = j * q; if (Math.abs(x) > W / 2 - .4 || z < -D / 2 + .3 || z > D / 2 - .25 || boxes.some(o => Math.abs(x - o.x) < o.w / 2 + R - .1 && Math.abs(z - o.z) < o.d / 2 + R - .12)) wall[(j + b) * w + i + a] = 1; }
+    for (let j = -b; j <= b; j++) for (let i = -a; i <= a; i++) { const x = i * q, z = j * q; if (Math.abs(x) > W / 2 - .4 || z < -D / 2 + .3 || z > D / 2 - .25 || ok && !ok(x, z) || boxes.some(o => Math.abs(x - o.x) < o.w / 2 + R - .1 && Math.abs(z - o.z) < o.d / 2 + R - .12)) wall[(j + b) * w + i + a] = 1; }
     return grid(a, b, q, wall);
   }
   function make({ rx, rz, lots, fences, places, built, trees }) {
