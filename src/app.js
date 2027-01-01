@@ -56,8 +56,10 @@ function render() {
   else if (t) html = !S.installed ? setup() : ui.pins ? pins() : teacher();
   else html = !S.me.name ? naming() : student();
   app.innerHTML = html; document.body.dataset.v = S.role === 'student' && S.me.name ? ui.view : t && S.installed && !desk ? 't-' + ui.view : '';
-  const same = at0 === S.role + ui.view + (ui.work || ''); at0 = S.role + ui.view + (ui.work || ''); keep.forEach(([c, y, x]) => { const e = [...document.querySelectorAll('.wear,.body,.tabs,.rail')].find(q => q.className === c); if (e) { if (same || c === 'rail' || c.startsWith('rail')) e.scrollTop = y; e.scrollLeft = x; } });
+  const same = at0 === S.role + ui.view + (ui.work || ''); at0 = S.role + ui.view + (ui.work || ''); keep.forEach(([c, y, x]) => { const e = [...document.querySelectorAll('.wear,.body,.tabs,.rail')].find(q => q.className === c || c.startsWith('rail') && q.classList.contains('rail')); if (e) { if (same || c === 'rail' || c.startsWith('rail')) e.scrollTop = y; e.scrollLeft = x; } });
   document.body.classList.toggle('walks', S.role === 'student' && !!S.me.name && !!window.Village && ['home', 'room'].includes(ui.view));
+  /* 옆으로 미는 메뉴: 고른 것이 가운데 오게, 오른쪽에 더 있으면 흐리게 표시 */
+  const rl = $('.rail'); if (rl && rl.scrollWidth > rl.clientWidth + 4) { const c = rl.querySelector('[aria-current]'); if (c && !same) { const x = c.offsetLeft - (rl.clientWidth - c.offsetWidth) / 2; rl.scrollLeft = x; } const f = () => rl.classList.toggle('more', rl.scrollLeft + rl.clientWidth < rl.scrollWidth - 12); rl.onscroll = f; f(); }
   const P = $('.panel'); document.body.classList.toggle('has', !!P); if (P && pan) P.style.animation = 'none';
   if (window.Village) try { scene(desk, P); } catch (e) { console.warn(e); window.Village = null; }
   clearTimeout(timer);
@@ -275,7 +277,7 @@ const T_MENU = [['today', '오늘'], ['town', '마을'], ['mine', '선생님'], 
 /* 메뉴 그림 */
 const T_PIC = { mine: () => CHX.pic({ ...S.teacher.look, p: 0 }, 'bust'), today: () => Village.icon('tasks'), town: () => Village.icon('town'), kids: () => CHX.pic({ z: 3, c: 6, o: 9 }, 'bust'), jobs: () => CHX.pic({ z: 2, c: 8, o: 0, h: 14 }, 'bust'), shopT: () => Village.icon('store'), log: () => Village.icon('book'), paper: () => Village.icon('print'), set: () => Village.icon('gear') };
 /* 표가 들어가서 창을 넓게 쓰는 메뉴 */
-const T_SHORT = { jobs: '규칙', log: '기록' }, T_WIDE = ['kids', 'log', 'paper'], T_LOOK = { today: 'vault', jobs: 'fountain', shopT: 'shop' };
+const T_SHORT = { jobs: '일·규칙', log: '기록' }, T_WIDE = ['kids', 'log', 'paper'], T_LOOK = { today: 'vault', jobs: 'fountain', shopT: 'shop' };
 function teacher() {
   if (!T_MENU.some(m => m[0] === ui.view)) ui.view = 'today';
   const v = ui.view, alarm = { today: S.checks.length + S.students.filter(s => s.wait).length + S.students.filter(s => s.petWait).length, shopT: S.shop.waiting.length };
