@@ -6,13 +6,13 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.12';
+var VERSION = '1.13';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
   '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일', '펫'],
-  '직업': ['id', '이름', '하는일', '권한', '주급', '정원'],
+  '직업': ['id', '이름', '하는일', '권한', '주급', '정원', '방법'],  // 방법: 비어 있으면 주급, '일'이면 일급 ('주급' 칸이 하루치)
   '미션': ['id', '이름', '보상', '주기'],
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
   '물건': ['id', '이름', '값', '재고'],
@@ -24,7 +24,7 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '기본방법': '주', '마지막일급': '', '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -885,8 +885,12 @@ var TEACHER_ = {
     if (!list.length) fail_('이미 처리한 일이에요.');
     move_(list.filter(function (c) { return c['종류'] === 'mission' && c['보상'] > 0; })
       .map(function (c) { return { no: c['번호'], amt: c['보상'], type: '미션', memo: c['이름'], ref: c.id }; }), '선생님');
-    list.forEach(function (c) { c['상태'] = '승인'; });
-    writeCol_('확인', '상태', list);
+    /* 일급 직업은 확인받는 그때 하루치가 나감 */
+    var jobs = read_('직업'), daily = [];
+    list.forEach(function (c) { var j = c['종류'] === 'job' && find_(jobs, 'id', c['대상']); if (j && j['방법'] === '일') { c._pay = j; daily.push(c); } });
+    move_(daily.filter(function (c) { return c._pay['주급'] > 0; }).map(function (c) { return { no: c['번호'], amt: c._pay['주급'], type: '일급', memo: c._pay['이름'], ref: c.id }; }), '선생님');
+    list.forEach(function (c) { c['상태'] = '승인'; }); daily.forEach(function (c) { c['지급'] = 'O'; });
+    writeCol_('확인', '상태', list); if (daily.length) writeCol_('확인', '지급', daily);
     return { msg: list.length + '건을 승인했어요.' };
   },
 
@@ -904,7 +908,23 @@ var TEACHER_ = {
 
   job: function (d) {
     var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': d.perm === 'shop' ? 'shop' : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 30, '인원') };
+    o['방법'] = d.how === '일' ? '일' : '';
+    var old = d.id && find_(read_('직업'), 'id', d.id); if (old && old['방법'] !== '일' && o['방법'] === '일') settle_([old]);
     return save_('직업', 'J', d.id, o);
+  },
+  /** 모든 직업을 한꺼번에 주급이나 일급으로. 한 주를 5일로 보고 금액을 맞춤 */
+  jobsPay: function (d) {
+    var to = d.how === '일' ? '일' : '', list = read_('직업').filter(function (j) { return (j['방법'] === '일' ? '일' : '') !== to; });
+    if (!list.length) fail_('이미 모두 ' + (to ? '일급' : '주급') + '이에요.');
+    if (to) settle_(list);
+    list.forEach(function (j) { j['방법'] = to; j['주급'] = to ? Math.max(j['주급'] > 0 ? 1 : 0, Math.round(j['주급'] / 5)) : Math.min(10000, j['주급'] * 5); write_('직업', j); });
+    return { msg: '직업 ' + list.length + '개를 ' + (to ? '일급' : '주급') + '으로 바꿨어요.' };
+  },
+  /** 직업이 없는 학생에게 오늘 기본 소득 주기 */
+  basicDay: function () {
+    if (cfg_('기본방법') !== '일') fail_('기본 소득을 일급으로 정했을 때만 쓸 수 있어요.');
+    if (cfg_('마지막일급') === 'D' + day_()) fail_('오늘 기본 소득은 이미 줬어요.');
+    return { msg: basicDay_() + '명에게 오늘 기본 소득을 줬어요.' };
   },
   jobDel: function (d) {
     var j = find_(read_('직업'), 'id', d.id);
@@ -980,7 +1000,7 @@ var TEACHER_ = {
   },
 
   settings: function (d) {
-    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '표정': d.emote === 'X' ? 'X' : 'O', '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
+    var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '기본방법': d.basicHow === '일' ? '일' : '주', '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '표정': d.emote === 'X' ? 'X' : 'O', '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
     Object.keys(v).forEach(function (k) { setCfg_(k, v[k]); });
     return { msg: '저장했어요.' };
   },
@@ -1051,18 +1071,35 @@ function seats_(n) {
 
 /** 이번 주급 계산: 직업이 있으면 승인받은 횟수만큼, 없으면 기본 소득 */
 function payPlan_() {
-  var need = Number(cfg_('확인횟수')), basic = Number(cfg_('기본소득')), jobs = read_('직업'), count = {};
+  var need = Number(cfg_('확인횟수')), basic = cfg_('기본방법') === '일' ? 0 : Number(cfg_('기본소득')), jobs = read_('직업'), count = {};
   var checks = read_('확인').filter(function (c) { return c['종류'] === 'job' && c['상태'] === '승인' && !c['지급']; });
   checks.forEach(function (c) { count[c['번호']] = (count[c['번호']] || 0) + 1; });
   var list = [], full = 0;
   read_('학생').forEach(function (s) {
-    var j = find_(jobs, 'id', s['직업']);
+    var j = find_(jobs, 'id', s['직업']); if (j && j['방법'] === '일') return;
     var amt = j ? Math.round(j['주급'] * Math.min(1, (count[s['번호']] || 0) / need)) : basic;
     full += j ? j['주급'] : basic;
     if (amt > 0) list.push({ no: s['번호'], amt: amt, type: j ? '주급' : '기본 소득', memo: j ? j['이름'] : '한 주' });
   });
   return { list: list, checks: checks, full: full };
 }
+
+/** 주급에서 일급으로 바꿀 때: 이번 주에 이미 확인받은 만큼을 옛 주급으로 먼저 줌 */
+function settle_(jobs) {
+  var need = Number(cfg_('확인횟수')), checks = read_('확인').filter(function (c) { return c['종류'] === 'job' && c['상태'] === '승인' && !c['지급'] && find_(jobs, 'id', c['대상']); }), sum = {};
+  checks.forEach(function (c) { var k = c['번호'] + '|' + c['대상']; sum[k] = (sum[k] || 0) + 1; });
+  move_(Object.keys(sum).map(function (k) { var p = k.split('|'), j = find_(jobs, 'id', p[1]); return { no: Number(p[0]), amt: Math.round(j['주급'] * Math.min(1, sum[k] / need)), type: '주급', memo: j['이름'] }; }).filter(function (x) { return x.amt > 0; }), '선생님');
+  checks.forEach(function (c) { c['지급'] = 'O'; }); if (checks.length) writeCol_('확인', '지급', checks);
+}
+
+/** 기본 소득이 일급이면 직업이 없는 학생에게 하루치 */
+function basicDay_() {
+  var n = Number(cfg_('기본소득')), jobs = read_('직업'), list = read_('학생').filter(function (s) { return !find_(jobs, 'id', s['직업']) && (s['별명'] || s['새별명']); });
+  if (n > 0) move_(list.map(function (s) { return { no: s['번호'], amt: n, type: '기본 소득', memo: '하루' }; }), '자동');
+  setCfg_('마지막일급', 'D' + day_()); return n > 0 ? list.length : 0;
+}
+/** 평일 새벽마다. 방학으로 멈춘 동안에는 쉼 */
+function basicAuto_() { if (cfg_('기본방법') !== '일' || cfg_('펫쉼') || Number(Utilities.formatDate(now_(), TZ, 'u')) > 5 || cfg_('마지막일급') === 'D' + day_()) return; basicDay_(); }
 
 function payday_() {
   var p = payPlan_();
@@ -1078,7 +1115,7 @@ function reset_() {
     var sh = sheet_(name);
     if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEMA[name].length).clearContent();
   });
-  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('펫쉼', ''); setCfg_('펫쉰날', 0); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
+  setCfg_('금고', 0); setCfg_('마지막주급', ''); setCfg_('마지막일급', ''); setCfg_('알림', ''); setCfg_('건설기금', 0); setCfg_('건물', '[]'); setCfg_('펫쉼', ''); setCfg_('펫쉰날', 0); setCfg_('다음목표', 'track'); setCfg_('학년도', schoolYear_());
   issue_(Number(cfg_('시작금고')), '시작 코인');
 }
 
@@ -1106,7 +1143,7 @@ function auto_(e, job) {
     SpreadsheetApp.flush();
   } catch (err) {
     cfgCache_ = null;
-    setCfg_('알림', err.forUser ? '자동 주급을 주지 못했어요. ' + err.message : '자동 실행 중에 문제가 생겼어요.');
+    setCfg_('알림', err.forUser ? '자동으로 돈을 주지 못했어요. ' + err.message : '자동 실행 중에 문제가 생겼어요.');
   } finally { lock.releaseLock(); }
 }
 
@@ -1114,7 +1151,7 @@ function auto_(e, job) {
 function autoPayday(e) { auto_(e, function () { if (cfg_('마지막주급') !== 'W' + monday_()) payday_(); }); }
 
 /** 매일 새벽 1시쯤: 학년도가 바뀌었으면(3월 1일) 학생 기록을 비움 */
-function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); petDaily_(); }); }
+function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < schoolYear_()) reset_(); tidyBday_(); petDaily_(); basicAuto_(); }); }
 
 /* ───────── 화면에 보낼 내용 ───────── */
 
@@ -1131,8 +1168,9 @@ function mine_(s, j, tx, need) {
     if (day >= week) out.week[k] += n;
     if (day.slice(0, 7) === month) { out.month[k] += n; if (k === 'out') out.kinds[t['종류']] = (out.kinds[t['종류']] || 0) + n; }
   });
-  read_('확인').forEach(function (c) { if (c['번호'] === s['번호'] && c['종류'] === 'job' && c['상태'] === '승인' && !c['지급']) out.ok++; });
-  out.pay = j ? Math.round(j['주급'] * Math.min(1, out.ok / need)) : Number(cfg_('기본소득'));
+  var daily = j && j['방법'] === '일';
+  read_('확인').forEach(function (c) { if (c['번호'] !== s['번호'] || c['종류'] !== 'job' || c['상태'] !== '승인') return; if (daily ? c['날짜'].slice(1) >= week : !c['지급']) out.ok++; });
+  out.pay = daily ? j['주급'] * out.ok : j ? Math.round(j['주급'] * Math.min(1, out.ok / need)) : Number(cfg_('기본소득'));
   return out;
 }
 
@@ -1160,8 +1198,8 @@ function state_(who) {
 
   if (who.role === 'student') {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
-    out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop' } : null, basic: Number(cfg_('기본소득')) };
-    out.need = Number(cfg_('확인횟수'));
+    out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop', daily: j['방법'] === '일' } : null, basic: Number(cfg_('기본소득')), basicDaily: cfg_('기본방법') === '일' };
+    out.need = j && j['방법'] === '일' ? 5 : Number(cfg_('확인횟수'));
     out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
@@ -1182,16 +1220,17 @@ function state_(who) {
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
   var got = {}; gifts_().forEach(function (g) { if (g['보낸이']) got[g['받는이']] = (got[g['받는이']] || 0) + 1; });
   out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', petWait: petWaits_(s), pet: petCard_(s), gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
-  out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], seats: j['정원'], used: count[j.id] || 0 }; });
+  out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], daily: j['방법'] === '일', seats: j['정원'], used: count[j.id] || 0 }; });
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);
-  out.checks = read_('확인').filter(function (c) { return c['상태'] === '대기'; }).map(function (c) { return { id: c.id, day: c['날짜'].slice(1), no: c['번호'], name: names[c['번호']] || '', kind: c['종류'], what: c['이름'], pay: c['종류'] === 'mission' ? c['보상'] : 0 }; });
+  out.checks = read_('확인').filter(function (c) { return c['상태'] === '대기'; }).map(function (c) { return { id: c.id, day: c['날짜'].slice(1), no: c['번호'], name: names[c['번호']] || '', kind: c['종류'], what: c['이름'], pay: c['종류'] === 'mission' ? c['보상'] : (function (j) { return j && j['방법'] === '일' ? j['주급'] : 0; })(find_(jobs, 'id', c['대상'])) }; });
   out.shop = shop_(orders, names, students);
   out.tx = tx.slice(-200).reverse().map(function (t) { return txOut_(t, names); });
-  out.settings = { basic: Number(cfg_('기본소득')), need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1), gift: Number(cfg_('선물한도')), cash: Number(cfg_('생일축하금')) };
+  out.settings = { basic: Number(cfg_('기본소득')), basicHow: cfg_('기본방법') === '일' ? '일' : '주', need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1), gift: Number(cfg_('선물한도')), cash: Number(cfg_('생일축하금')) };
   out.paid = cfg_('마지막주급') === 'W' + week;
   out.payNow = plan.list.reduce(function (a, x) { return a + x.amt; }, 0);
-  out.payFull = plan.full;
+  out.payFull = plan.full; out.basicPaid = cfg_('마지막일급') === 'D' + day_();
+  out.weekCost = plan.full + students.reduce(function (a, s) { var j = find_(jobs, 'id', s['직업']); return a + (j ? j['방법'] === '일' ? j['주급'] * 5 : 0 : cfg_('기본방법') === '일' ? Number(cfg_('기본소득')) * 5 : 0); }, 0);
   out.auto = cfg_('자동실행') === 'O';
   out.notice = cfg_('알림');
   out.daysLeft = daysToReset_();

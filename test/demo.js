@@ -41,9 +41,7 @@
   try { sessionStorage.removeItem('town'); } catch (e) { }
   paint();
   document.addEventListener('DOMContentLoaded', function () {
-    printNow = function () { toast('실제 프로그램에서는 여기서 바로 인쇄돼요.'); };
-    ACT.print = function () { toast('실제 프로그램에서는 여기서 카드가 인쇄돼요.'); };
-    ACT.paperGo = function () { toast('실제 프로그램에서는 여기서 현황이 인쇄돼요.'); };
+    NO_PRINT = '체험판 안에서는 인쇄 창이 막혀 있어요. 설치한 프로그램에서는 바로 인쇄돼요.';
     ACT.report = function () { toast('실제 프로그램에서는 엑셀로 열 수 있는 결산 파일이 내려받아져요.'); };
     ACT.preview = function () { toast('체험판에서는 위의 학생 버튼을 눌러 보세요.'); };
   });
