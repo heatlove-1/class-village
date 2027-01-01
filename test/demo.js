@@ -29,6 +29,12 @@
       put(7, 2, { g: 4, f: now - 2, p: now - 1, w: now - 1, d: now - 1, a: 1, b: 0, on: 0, n: '초록이', pat: [] }); put(1, 7, { g: 18, f: now, p: now, w: now, d: now, a: 4, b: 1, on: 1, n: '불꽃', pat: [] }); put(3, 1, { g: 7, f: now, p: now, w: now, d: now, a: 3, b: 2, on: 1, n: '콩이', pat: [] }); put(12, 3, { g: 2, f: now, p: now, w: now, d: now, a: 5, b: 4, on: 1, n: '나비', pat: [] }); })();
     as('kid3', 'cheer', { no: 7, k: 0 }); as('kid12', 'cheer', { no: 7, k: 3 });
   })();
+  /* 체험용 통장: 몇 주 동안 모은 것처럼 */
+  (function () {
+    var ago = function (w) { return day_(new Date(Date.now() - w * 7 * 864e5)) + ' 15:0' + w; }, put = function (no, kind, steps, o) { var n = 0, rows = steps.map(function (x) { n += x[2]; return { id: id_('S'), '시각': ago(x[0]), '번호': no, '계좌': kind, '종류': x[1], '금액': x[2], '남은돈': n, '메모': x[3] || '' }; }); append_('통장', rows); var a = { id: id_('B'), '번호': no, '종류': kind, '남은돈': n, '주최저': n, '조각': 30, '회차': 0, '주금액': 0, '마지막': '', '시작': ago(6).slice(0, 10), '상태': '중' }; for (var k in o) a[k] = o[k]; append_('은행', [a]); };
+    put(7, '예금', [[5, '맡김', 60], [4, '이자', 1, '한 주 2%'], [3, '맡김', 40], [3, '이자', 1, '한 주 2%'], [2, '이자', 2, '한 주 2%'], [1, '이자', 2, '한 주 2%']]); put(7, '적금', [5, 4, 3, 2, 1].map(function (w, i) { return [w, '적금', 10, (i + 1) + '번째']; }), { '회차': 5, '주금액': 10, '마지막': '' });
+    put(3, '예금', [[2, '맡김', 90]]); put(12, '적금', [[3, '적금', 20, '1번째'], [2, '적금', 20, '2번째']], { '회차': 2, '주금액': 20 }); put(1, '예금', [[1, '맡김', 45]]);
+  })();
   FAKE.user = 'kid7';
   var chain = function (o) { return { withSuccessHandler: function (f) { return chain({ s: f, f: o.f }); }, withFailureHandler: function (f) { return chain({ s: o.s, f: f }); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
   setInterval(function () { var u = FAKE.user; for (var k in FAKE.cache) { var m = /^KN(\d+)\.(\d+)$/.exec(k); if (m && 'kid' + m[1] !== u && Date.now() - parseInt(FAKE.cache[k]) > 2500) { FAKE.user = 'kid' + m[1]; api('answer', { no: Number(m[2]), ok: true }, '', false, ''); FAKE.user = u; FAKE.cache['ON' + m[1]] = String(Date.now() + 1e9); } } }, 1000);
