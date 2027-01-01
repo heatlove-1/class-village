@@ -2,13 +2,14 @@
 
 학급 코인으로 움직이는 교실 운영 프로그램입니다. 학생은 직업과 미션으로 코인을 벌고, 매점과 꾸미기에 쓰고, 그 코인이 학급금고로 돌아와 우리 반 섬에 새 시설이 지어집니다.
 
-만든 이: SmartVibe · 현재 버전 1.17
+만든 이: SmartVibe · 현재 버전 1.17.1
+
+- **[설치하기](https://heatlove-1.github.io/class-village/setup/)**: 내려받을 파일 없이 코드를 복사해 구글 시트에 붙여 넣습니다.
+- **[체험판](https://heatlove-1.github.io/class-village/)**: 설치하지 않고 눌러 볼 수 있습니다.
 
 ## 체험판
 
 `index.html`을 열면 학생, 매점 주인, 담임 선생님, 처음 온 학생 화면을 바꿔 가며 눌러 볼 수 있습니다. 체험판의 별명과 코인은 모두 예시이고, 새로 고치면 처음으로 돌아갑니다.
-
-GitHub Pages를 켜면 주소로 바로 열 수 있습니다. (Settings → Pages → Branch: `main` / `(root)`)
 
 ## 할 수 있는 것
 
@@ -21,20 +22,11 @@ GitHub Pages를 켜면 주소로 바로 열 수 있습니다. (Settings → Page
 
 ## 설치하기 (약 10분)
 
-처음 하는 선생님은 [우리 반 마을 설치 안내](docs/설치%20안내.md)를 보면서 따라 하세요. 아래는 짧은 요약입니다.
-
-`install` 폴더의 파일 3개를 씁니다.
-
-1. 학교 구글 계정으로 새 구글 시트를 만들고 **확장 프로그램 → Apps Script**를 엽니다.
-2. `Code.gs`의 내용을 지우고 `install/Code.gs`를 붙여 넣습니다.
-3. **+ → HTML**로 `Index` 파일을 만들고 `install/Index.html`을 붙여 넣습니다.
-4. 프로젝트 설정에서 **appsscript.json 표시**를 켜고 `install/appsscript.json`을 붙여 넣은 뒤 저장합니다.
-5. **배포 → 새 배포 → 웹 앱**을 고릅니다. 실행은 **나**, 액세스는 **도메인 내 모든 사용자**로 둡니다.
-6. 나온 주소를 열고 학생 수를 넣으면 두 글자 이름표, PIN, QR이 담긴 학생 카드가 나옵니다.
+**[설치 페이지](https://heatlove-1.github.io/class-village/setup/)를 열고 순서대로 따라 하세요.** 그림이 없는 글 안내는 [여기](docs/설치%20안내.md)에 있습니다.
 
 선생님과 학생 계정의 @ 뒤 주소가 같아야 합니다. 학생에게 나눠 주기 전에 선생님 계정과 학생 계정 하나로 먼저 시험해 주세요.
 
-**새 버전으로 바꿀 때**는 `Code.gs`와 `Index`를 다시 붙여 넣고 **배포 관리 → 수정 → 새 버전**으로 배포합니다. 학생 기록은 그대로 이어집니다.
+**새 버전으로 바꿀 때**도 [설치 페이지](https://heatlove-1.github.io/class-village/setup/#update)에서 코드를 복사해 바꿉니다. 학생 기록은 그대로 이어집니다.
 
 ## 개인정보
 
@@ -49,6 +41,7 @@ GitHub Pages를 켜면 주소로 바로 열 수 있습니다. (Settings → Page
 | 위치 | 내용 |
 |---|---|
 | `install/Code.gs` | 구글 시트에서 돌아가는 서버 코드 |
+| `setup/index.html` | 설치 페이지. `install`의 코드를 그대로 불러와 복사함 |
 | `src/app.js`, `src/style.css` | 화면과 모양 |
 | `src/char.js`, `src/extra.js` | 십이지 캐릭터와 추가 꾸미기 |
 | `src/build.js`, `src/village.js` | 집·시설 모형과 섬 마을 |

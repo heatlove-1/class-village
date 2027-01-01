@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 마을 설치하기</title>
+<meta name="description" content="내려받을 파일 없이, 단추로 코드를 복사해 구글 시트에 붙여 넣으면 우리 반 마을이 열립니다.">
+<link rel="stylesheet" href="../src/font.css">
+<style>
+:root{--ink:#2A1E3F;--mid:#5E5878;--navy:#33418F;--gold:#FFC629;--red:#E5434F;--green:#1F7A4C;--bg:#E3E9FB;--title:Jua,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.65 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ol,ul{margin:0}h1,h2,h3,.btn,.seg button,.num,.key{font-family:var(--title);font-weight:400;line-height:1.25}
+a{color:#1F4E9C;text-underline-offset:3px}:focus-visible{outline:4px solid #1261C9;outline-offset:3px}
+.hero{background:#7ED2F0 url(village.jpg) center 42%/cover;min-height:330px;display:flex;align-items:flex-end;border-bottom:5px solid var(--ink)}
+.hero>div{width:100%;max-width:860px;margin:0 auto;padding:110px 20px 26px}.hero section{background:var(--navy);color:#fff;border:4px solid var(--ink);border-radius:20px;padding:20px 26px 22px;max-width:600px}
+h1{font-size:38px}.hero p{margin-top:6px}.hero .who{display:block;margin-top:8px;color:#FFE08A;font-size:16px}
+main{max-width:860px;margin:0 auto;padding:26px 20px 70px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:4px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}.seg button{border:0;background:#fff;color:var(--ink);font-size:20px;padding:13px 8px 15px;cursor:pointer}.seg button+button{border-left:4px solid var(--ink)}.seg [aria-selected=true]{background:var(--gold)}
+.ready{margin:22px 0 4px;padding:0 4px}.ready h2{font-size:22px;margin-bottom:5px}.ready ul{padding-left:22px}
+.steps{list-style:none;padding:0;margin-top:22px;display:grid;gap:18px}
+.step{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:20px 24px 24px;display:grid;grid-template-columns:54px 1fr;gap:0 18px}
+.num{width:54px;height:54px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:26px;border:4px solid var(--ink)}
+.step h2{font-size:25px;padding-top:10px;margin-bottom:8px}.step .in{min-width:0}.step ol{padding-left:24px}.step li{margin:7px 0}.step li::marker{font-family:var(--title);color:var(--navy)}
+.step.code{background:#FFF7DC}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:4px solid var(--ink);border-radius:15px;background:var(--gold);color:var(--ink);font-size:21px;padding:10px 22px 13px;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--ink);min-height:58px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.btn.w{background:#fff;font-size:18px;min-height:50px;padding:7px 17px 10px}.btn.done{background:#BDEBD0}.btn:disabled{background:#E3E5EF;color:var(--mid);cursor:wait}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:14px 0}.say{font-size:16px;color:var(--green);font-weight:700}.say.bad{color:#B3262F}
+.key{display:inline-block;background:#fff;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;padding:0 9px 2px;font-size:16px}
+.warn{background:#FFE4E6;border-left:7px solid var(--red);border-radius:8px;padding:10px 15px;margin-top:12px}
+/* 어디를 누르는지 보여 주는 작은 그림 */
+.pic{margin:14px 0 4px;border:2px solid #B9B4C9;border-radius:12px;background:#F8F9FA;overflow:hidden;font-size:15px;line-height:1.4;color:#3C4043;max-width:480px}.pic div{display:flex;align-items:center;gap:8px;padding:9px 14px}.pic div+div{border-top:1px solid #DADCE0}.pic .hit{background:#FFF0B8;color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 3px var(--red)}.pic .r{margin-left:auto}.pic small{color:#5F6368;font-size:14px;min-width:84px}.pic .top{background:#fff;gap:16px;flex-wrap:wrap}.pic .top b{background:#FFF0B8;color:var(--ink);box-shadow:0 0 0 3px var(--red);border-radius:5px;padding:2px 8px}
+details{background:#fff;border:3px solid var(--ink);border-radius:14px;margin-top:10px;padding:0 18px}summary{font-family:var(--title);font-size:19px;padding:12px 0 14px;cursor:pointer}details p{padding-bottom:15px}
+.more{margin-top:40px}.more h2{font-size:25px;margin-bottom:6px}.more h2:not(:first-child){margin-top:34px}.more li{margin:6px 0}.more ul{padding-left:22px}
+#manual{position:fixed;inset:0;background:#2A1E3FCC;padding:4vh 20px;display:grid;place-items:center}#manual[hidden],[hidden]{display:none!important}#manual>div{background:#fff;border:4px solid var(--ink);border-radius:18px;padding:20px;width:min(640px,100%)}#manual textarea{width:100%;height:34vh;font:14px/1.4 monospace;margin:12px 0}
+@media(max-width:600px){body{font-size:17px}h1{font-size:30px}.hero section{padding:16px 18px 18px}.hero>div{padding:90px 14px 18px}main{padding:18px 14px 60px}.step{grid-template-columns:1fr;padding:16px 17px 20px}.num{width:44px;height:44px;font-size:21px}.step h2{font-size:22px}.seg button{font-size:17px}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero"><div><section><h1>우리 반 마을 설치하기</h1><p>내려받을 파일이 없습니다. 단추로 코드를 복사해서 내 구글 시트에 붙여 넣으면 됩니다.</p><span class="who" id="ver">10분쯤 걸려요</span></section></div></header>
+<main>
+<div class="seg" role="tablist" aria-label="무엇을 할까요"><button type="button" role="tab" id="t-new" aria-controls="new" aria-selected="true">처음 설치해요</button><button type="button" role="tab" id="t-up" aria-controls="up" aria-selected="false" tabindex="-1">새 버전으로 바꿔요</button></div>
+
+<div id="new" role="tabpanel" aria-labelledby="t-new">
+<div class="ready"><h2>먼저 확인해 주세요</h2><ul><li>컴퓨터의 크롬에서 하세요.</li><li><b>학교에서 받은 구글 계정</b>으로 로그인하세요. 개인 지메일로는 안 됩니다.</li><li>학생 계정도 @ 뒤의 주소가 선생님과 같아야 합니다.</li></ul></div>
+<ol class="steps">
+<li class="step"><span class="num">1</span><div class="in"><h2>내 구글 시트 만들기</h2><div class="row"><a class="btn" href="https://sheets.new" target="_blank" rel="noopener">새 구글 시트 열기</a></div><ol><li>왼쪽 위 제목을 <b>우리 반 마을</b>로 바꿉니다. 칸에는 아무것도 적지 않습니다.</li><li>위쪽 메뉴에서 <b>확장 프로그램</b>을 누르고 <b>Apps Script</b>를 누릅니다. 새 탭이 열립니다.</li></ol>
+<div class="pic" aria-hidden="true"><div class="top">데이터<span>도구</span><b>확장 프로그램</b><span>도움말</span></div><div>부가기능</div><div>매크로</div><div class="hit">Apps Script</div></div></div></li>
+
+<li class="step code"><span class="num">2</span><div class="in"><h2>첫 번째 코드 붙여 넣기</h2><div class="row"><button type="button" class="btn" data-copy="gs">첫 번째 코드 복사</button><span class="say" role="status"></span></div><ol><li>새로 열린 탭의 하얀 편집 칸을 한 번 누릅니다.</li><li><span class="key">Ctrl</span> + <span class="key">A</span>로 모두 고르고, <span class="key">Ctrl</span> + <span class="key">V</span>로 붙여 넣습니다.</li></ol>
+<div class="pic" aria-hidden="true"><div><b>파일</b><span class="r">+</span></div><div class="hit">Code.gs <span class="r">여기가 골라져 있어야 해요</span></div></div></div></li>
+
+<li class="step code"><span class="num">3</span><div class="in"><h2>두 번째 코드 붙여 넣기</h2><ol><li>왼쪽 ‘파일’ 옆의 <b>+</b>를 누르고 <b>HTML</b>을 고릅니다.</li><li>이름 칸에 <b>Index</b>라고 적고 <span class="key">Enter</span>를 누릅니다. 첫 글자만 대문자이고 <code>.html</code>은 적지 않습니다.</li></ol><div class="row"><button type="button" class="btn w" data-copy="name">이름 Index 복사</button><span class="say" role="status"></span></div>
+<div class="pic" aria-hidden="true"><div><b>파일</b><span class="r" style="background:#FFF0B8;box-shadow:0 0 0 3px #E5434F;border-radius:5px;padding:0 8px;font-weight:700">+</span></div><div>스크립트</div><div class="hit">HTML</div></div>
+<div class="row"><button type="button" class="btn" data-copy="html">두 번째 코드 복사</button><span class="say" role="status"></span></div><ol start="3"><li>새로 생긴 편집 칸을 누르고 <span class="key">Ctrl</span> + <span class="key">A</span>, <span class="key">Ctrl</span> + <span class="key">V</span>를 차례로 누릅니다. 글이 길어서 몇 초 멈춘 것처럼 보일 수 있습니다.</li><li><span class="key">Ctrl</span> + <span class="key">S</span>로 저장합니다.</li></ol></div></li>
+
+<li class="step"><span class="num">4</span><div class="in"><h2>우리 반 주소 만들기</h2><ol><li>오른쪽 위 <b>배포</b>를 누르고 <b>새 배포</b>를 누릅니다.</li><li>‘유형 선택’ 옆의 톱니바퀴를 누르고 <b>웹 앱</b>을 고릅니다.</li><li>아래 그림처럼 두 칸을 맞추고 <b>배포</b>를 누릅니다.</li></ol>
+<div class="pic" aria-hidden="true"><div><small>실행 계정</small>나</div><div class="hit"><small>액세스 권한</small>우리 학교 내 모든 사용자</div></div>
+<p class="warn">액세스 권한은 처음에 ‘나만’으로 되어 있습니다. 꼭 <b>학교 이름이 들어간 것</b>으로 바꿔 주세요. 그냥 ‘모든 사용자’를 고르면 안 됩니다.</p>
+<ol start="4" style="margin-top:12px"><li>권한을 묻는 창이 뜨면 학교 계정을 고르고 허용합니다.</li><li>나온 <b>웹 앱 URL</b>을 복사해 즐겨찾기에 넣습니다. 앞으로는 이 주소만 씁니다.</li></ol></div></li>
+
+<li class="step"><span class="num">5</span><div class="in"><h2>마을 열기</h2><ol><li>방금 만든 주소를 열고 마을 이름과 학생 수를 적은 뒤 <b>마을 열기</b>를 누릅니다.</li><li>이름표와 PIN이 담긴 학생 카드가 나옵니다. <b>바로 인쇄하세요.</b> 화면을 닫으면 PIN을 다시 볼 수 없습니다.</li><li>학생 계정 하나로 먼저 들어가 본 뒤에 카드를 나눠 줍니다.</li></ol></div></li>
+</ol></div>
+
+<div id="up" role="tabpanel" aria-labelledby="t-up" hidden>
+<div class="ready"><h2>학생 기록은 그대로 남습니다</h2><p>주소도 바뀌지 않습니다. 쓰고 있는 우리 반 시트에서 코드 두 개만 새것으로 바꿉니다.</p></div>
+<ol class="steps">
+<li class="step code"><span class="num">1</span><div class="in"><h2>Code.gs 바꾸기</h2><p>우리 반 시트에서 <b>확장 프로그램 → Apps Script</b>를 열고 <b>Code.gs</b>를 누릅니다.</p><div class="row"><button type="button" class="btn" data-copy="gs">첫 번째 코드 복사</button><span class="say" role="status"></span></div><p>편집 칸을 누르고 <span class="key">Ctrl</span> + <span class="key">A</span>, <span class="key">Ctrl</span> + <span class="key">V</span>를 차례로 누릅니다.</p></div></li>
+<li class="step code"><span class="num">2</span><div class="in"><h2>Index.html 바꾸기</h2><p>왼쪽에서 <b>Index.html</b>을 누릅니다.</p><div class="row"><button type="button" class="btn" data-copy="html">두 번째 코드 복사</button><span class="say" role="status"></span></div><p>똑같이 <span class="key">Ctrl</span> + <span class="key">A</span>, <span class="key">Ctrl</span> + <span class="key">V</span>를 누르고 <span class="key">Ctrl</span> + <span class="key">S</span>로 저장합니다.</p></div></li>
+<li class="step"><span class="num">3</span><div class="in"><h2>새 버전으로 배포하기</h2><ol><li><b>배포</b>를 누르고 <b>배포 관리</b>를 누릅니다.</li><li>연필 모양(수정)을 누릅니다.</li><li>버전에서 <b>새 버전</b>을 고르고 <b>배포</b>를 누릅니다.</li></ol>
+<div class="pic" aria-hidden="true"><div>새 배포</div><div class="hit">배포 관리</div><div>테스트 배포</div></div>
+<p class="warn">‘새 배포’를 누르면 주소가 새로 생겨서 학생들은 옛 화면을 보게 됩니다.</p></div></li>
+</ol></div>
+
+<section class="more"><h2>잘 안 될 때</h2>
+<details><summary>메뉴에 Apps Script가 없어요</summary><p>학교 구글 관리자가 막아 둔 것입니다. 정보 담당 선생님께 ‘Apps Script 사용’을 열어 달라고 하세요.</p></details>
+<details><summary>‘Index라는 HTML 파일이 없음’이라고 나와요</summary><p>파일 이름이 <b>Index</b>인지 보세요. <code>index</code>나 <code>Index.html.html</code>이면 안 됩니다. 이름을 고친 뒤 새 버전으로 배포합니다.</p></details>
+<details><summary>학생이 열면 ‘권한이 필요합니다’라고 나와요</summary><p>학생 기기의 크롬에 다른 계정이 로그인되어 있는지 보세요. 학교 계정만 남기고 다시 엽니다. 그래도 안 되면 4단계의 액세스 권한이 학교 모든 사용자인지 확인합니다.</p></details>
+<details><summary>선생님인데 학생 로그인 화면이 나와요</summary><p>설치할 때 쓴 계정이 아닙니다. 계정이 여러 개라면 크롬 프로필을 나눠 쓰세요.</p></details>
+<details><summary>붙여 넣었는데 화면이 그대로예요</summary><p>저장만 하고 배포하지 않은 것입니다. 위의 ‘새 버전으로 바꿔요’ 3단계를 하세요.</p></details>
+<h2>학생이 쓰기 전에</h2><ul><li>모든 기록은 선생님의 구글 시트에만 저장됩니다. 이 페이지나 만든 사람에게는 오지 않습니다.</li><li>실명을 받지 않지만 선생님은 누가 누구인지 알 수 있습니다. 학교운영위원회 심의와 학부모 동의가 필요한지 학교나 교육청 담당자에게 먼저 물어보세요.</li><li>시트를 학생에게 공유하지 마세요.</li></ul>
+<h2>더 보기</h2><ul><li><a href="../">체험판 눌러 보기</a></li><li><a href="https://github.com/heatlove-1/class-village/blob/main/docs/%EC%84%A4%EC%B9%98%20%EC%95%88%EB%82%B4.md">자세한 설치 안내</a></li><li><a href="https://github.com/heatlove-1/class-village">깃허브 저장소</a></li></ul><p style="margin-top:24px">만든 이: SmartVibe</p></section>
+</main>
+<div id="manual" role="dialog" aria-modal="true" aria-label="직접 복사하기" hidden><div><h2>직접 복사해 주세요</h2><p>이 브라우저가 복사 단추를 막았습니다. 아래 글이 모두 골라져 있으니 Ctrl + C를 누르세요.</p><textarea readonly aria-label="복사할 코드"></textarea><button type="button" class="btn w">닫기</button></div></div>
+<script>
+/* 코드는 이 저장소의 install 폴더에서 그대로 가져온다. 코드가 바뀌면 이 페이지도 저절로 새 코드를 복사한다 */
+const FILE = { gs: '../install/Code.gs', html: '../install/Index.html' }, text = { name: 'Index' }, $ = (q, e = document) => e.querySelector(q), all = q => [...document.querySelectorAll(q)];
+const LABEL = new Map(all('[data-copy]').map(b => [b, b.textContent]));
+async function load(k) {
+  const L = all(`[data-copy=${k}]`); L.forEach(b => { b.disabled = true; b.textContent = '코드를 불러오는 중'; });
+  try { const r = await fetch(FILE[k], { cache: 'no-cache' }); if (!r.ok) throw 0; text[k] = await r.text(); L.forEach(b => { b.textContent = LABEL.get(b); }); if (k === 'gs') { const v = /VERSION = '([\d.]+)'/.exec(text.gs); if (v) $('#ver').textContent = `지금 버전 ${v[1]}, 10분쯤 걸려요`; } }
+  catch (e) { L.forEach(b => { b.textContent = '다시 불러오기'; }); }
+  L.forEach(b => { b.disabled = false; });
+}
+function old(t) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } a.remove(); return ok; }
+function byHand(t) { const m = $('#manual'), a = $('textarea', m); m.hidden = false; a.value = t; a.focus(); a.select(); }
+$('#manual .btn').onclick = () => { $('#manual').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#manual').hidden = true; });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return; const k = b.dataset.copy, t = text[k]; if (!t) return load(k);
+  let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (x) { ok = old(t); }
+  if (!ok) return byHand(t); const s = $('.say', b.parentElement); b.classList.add('done'); b.textContent = '복사했어요'; s.textContent = k === 'name' ? '이름 칸에 붙여 넣으세요' : '이제 편집 칸에 붙여 넣으세요';
+  clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); b.textContent = LABEL.get(b); }, 6000);
+});
+const tabs = all('[role=tab]'), pick = (t, f) => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); if (f) t.focus(); };
+tabs.forEach((t, i) => { t.onclick = () => { pick(t); history.replaceState(null, '', i ? '#update' : location.pathname); }; t.onkeydown = e => { if (/Arrow(Left|Right)/.test(e.key)) pick(tabs[1 - i], 1); }; }); if (location.hash === '#update') pick(tabs[1]);
+load('gs'); load('html');
+</script>
+</body>
+</html>
