@@ -173,3 +173,4 @@ body.game dialog.learn,.game~dialog.learn{padding:0}dialog.learn{width:min(620px
 .nav1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px 16px;flex:none}.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid var(--ink)}.dots .past{background:#8DB8F2}.dots .on{background:#FFC629;transform:scale(1.25)}
 @media(max-width:520px){.page1{padding:15px 15px 17px;margin:11px 11px 0}.page1 h3{font-size:21px}.page1 p{font-size:17px}.sum1{gap:6px}.sum1 span{font-size:24px;padding:8px}.sum1 small{font-size:13.5px}.nav1 .btn{padding-inline:13px;font-size:17px}.dots i{width:9px;height:9px}.dots{gap:4px}}
 .hops{justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.wear .myjob{display:inline-block;background:#33418F;color:#fff;font:400 13px/1 var(--title);border-radius:8px;padding:4px 8px 5px;margin:1px auto 3px}
