@@ -37,8 +37,8 @@ var FAKE = { user: 'teacher', owner: 'teacher', sheets: {}, props: {}, cache: {}
     formatDate: function (d, tz, f) { var k = new Date(d.getTime() + 324e5), i = k.toISOString(); if (f === 'u') return String(k.getUTCDay() || 7); return f === 'yyyy-MM-dd' ? i.slice(0, 10) : i.slice(0, 10) + ' ' + i.slice(11, 16); }
   };
   G.ScriptApp = {
-    WeekDay: { FRIDAY: 5 }, getService: function () { return { getUrl: function () { return FAKE.url || ''; } }; }, getProjectTriggers: function () { return FAKE.triggers.slice(); }, deleteTrigger: function (t) { FAKE.triggers = FAKE.triggers.filter(function (x) { return x !== t; }); },
-    newTrigger: function (fn) { var b = {}; ['timeBased', 'onWeekDay', 'atHour', 'inTimezone', 'everyDays'].forEach(function (m) { b[m] = function () { return b; }; }); b.create = function () { var id = 'trg' + uuid(); FAKE.triggers.push({ fn: fn, getUniqueId: function () { return id; } }); }; return b; }
+    WeekDay: { MONDAY: 1, TUESDAY: 2, WEDNESDAY: 3, THURSDAY: 4, FRIDAY: 5 }, getService: function () { return { getUrl: function () { return FAKE.url || ''; } }; }, getProjectTriggers: function () { return FAKE.triggers.slice(); }, deleteTrigger: function (t) { FAKE.triggers = FAKE.triggers.filter(function (x) { return x !== t; }); },
+    newTrigger: function (fn) { var b = {}; ['timeBased', 'onWeekDay', 'atHour', 'inTimezone', 'everyDays'].forEach(function (m) { b[m] = function (v) { if (m === 'onWeekDay') b.day = v; return b; }; }); b.create = function () { var id = 'trg' + uuid(); FAKE.triggers.push({ fn: fn, day: b.day, getUniqueId: function () { return id; } }); }; return b; }
   };
   G.HtmlService = {};
 })(typeof window === 'undefined' ? globalThis : window);

@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.14';
+var VERSION = '1.15';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -25,7 +25,7 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '기본방법': '주', '마지막일급': '', '도장보너스': 0, '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '기본방법': '주', '마지막일급': '', '주급요일': '금', '도장보너스': 0, '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -1019,8 +1019,10 @@ var TEACHER_ = {
   settings: function (d) {
     var v = { '마을이름': text_(d.town, 12, '마을 이름'), '기본소득': int_(d.basic, 0, 10000, '기본 소득'), '기본방법': d.basicHow === '일' ? '일' : '주', '확인횟수': int_(d.need, 1, 5, '확인 횟수'), '건설비': ['0.5', '1', '2'].indexOf(String(d.scale)) >= 0 ? Number(d.scale) : 1, '표정': d.emote === 'X' ? 'X' : 'O', '선물한도': int_(d.gift, 10, 100, '선물 한도'), '생일축하금': int_(d.cash, 0, 1000, '생일 축하금') };
     if (d.stamp !== undefined) v['도장보너스'] = int_(d.stamp, 0, 1000, '도장 보너스');
+    var moved = d.day !== undefined && has_(DAYS, d.day) && d.day !== payDay_(); if (moved) v['주급요일'] = d.day;
     Object.keys(v).forEach(function (k) { setCfg_(k, v[k]); });
-    return { msg: '저장했어요.' };
+    if (moved && cfg_('자동실행') === 'O') { triggers_(); if (cfg_('자동실행') !== 'O') return { msg: '저장했지만 자동 실행이 꺼졌어요. 설정에서 다시 켜 주세요.' }; }
+    return { msg: moved ? '이제 ' + d.day + '요일마다 줘요.' : '저장했어요.' };
   },
 
   auto: function () { triggers_(); return { msg: cfg_('자동실행') === 'O' ? '자동 실행을 켰어요.' : '자동 실행을 켜지 못했어요.' }; },
@@ -1150,10 +1152,13 @@ function reset_() {
 
 /* ───────── 자동 실행 ───────── */
 
+/** 주급과 기본 소득을 주는 요일 */
+var DAYS = { '월': 'MONDAY', '화': 'TUESDAY', '수': 'WEDNESDAY', '목': 'THURSDAY', '금': 'FRIDAY' };
+function payDay_() { var d = cfg_('주급요일'); return has_(DAYS, d) ? d : '금'; }
 function triggers_() {
   try {
     ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
-    ScriptApp.newTrigger('autoPayday').timeBased().onWeekDay(ScriptApp.WeekDay.FRIDAY).atHour(15).inTimezone(TZ).create();
+    ScriptApp.newTrigger('autoPayday').timeBased().onWeekDay(ScriptApp.WeekDay[DAYS[payDay_()]]).atHour(15).inTimezone(TZ).create();
     ScriptApp.newTrigger('autoDaily').timeBased().everyDays(1).atHour(1).inTimezone(TZ).create();
     setCfg_('자동실행', 'O');
   } catch (e) { console.error(e); setCfg_('자동실행', 'X'); }
@@ -1176,7 +1181,7 @@ function auto_(e, job) {
   } finally { lock.releaseLock(); }
 }
 
-/** 매주 금요일 오후 3시쯤 */
+/** 매주 정한 요일 오후 3시쯤 */
 function autoPayday(e) { auto_(e, function () { if (cfg_('마지막주급') !== 'W' + monday_()) payday_(); }); }
 
 /** 매일 새벽 1시쯤: 학년도가 바뀌었으면(3월 1일) 학생 기록을 비움 */
@@ -1232,7 +1237,7 @@ function state_(who) {
     out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
-    out.tasks = tasks_(who.no); out.rules = rules_(); out.stamp = j ? Number(cfg_('도장보너스')) : 0;
+    out.tasks = tasks_(who.no); out.rules = rules_(); out.payDay = payDay_(); out.stamp = j ? Number(cfg_('도장보너스')) : 0;
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
@@ -1256,7 +1261,7 @@ function state_(who) {
   out.checks = read_('확인').filter(function (c) { return c['상태'] === '대기'; }).map(function (c) { return { id: c.id, day: c['날짜'].slice(1), no: c['번호'], name: names[c['번호']] || '', kind: c['종류'], what: c['이름'], pay: c['종류'] === 'mission' ? c['보상'] : (function (j) { return j && j['방법'] === '일' ? j['주급'] : 0; })(find_(jobs, 'id', c['대상'])) }; });
   out.shop = shop_(orders, names, students);
   out.tx = tx.slice(-200).reverse().map(function (t) { return txOut_(t, names); });
-  out.settings = { basic: Number(cfg_('기본소득')), basicHow: cfg_('기본방법') === '일' ? '일' : '주', need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1), gift: Number(cfg_('선물한도')), cash: Number(cfg_('생일축하금')), stamp: Number(cfg_('도장보너스')) };
+  out.settings = { basic: Number(cfg_('기본소득')), basicHow: cfg_('기본방법') === '일' ? '일' : '주', need: Number(cfg_('확인횟수')), scale: String(Number(cfg_('건설비')) || 1), gift: Number(cfg_('선물한도')), cash: Number(cfg_('생일축하금')), stamp: Number(cfg_('도장보너스')), day: payDay_() };
   out.paid = cfg_('마지막주급') === 'W' + week;
   out.payNow = plan.list.reduce(function (a, x) { return a + x.amt; }, 0);
   out.payFull = plan.full; out.basicPaid = cfg_('마지막일급') === 'D' + day_();
