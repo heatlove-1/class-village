@@ -35,6 +35,12 @@
     put(7, '예금', [[5, '맡김', 60], [4, '이자', 1, '한 주 2%'], [3, '맡김', 40], [3, '이자', 1, '한 주 2%'], [2, '이자', 2, '한 주 2%'], [1, '이자', 2, '한 주 2%']]); put(7, '적금', [5, 4, 3, 2, 1].map(function (w, i) { return [w, '적금', 10, (i + 1) + '번째']; }), { '회차': 5, '주금액': 10, '마지막': '' });
     put(3, '예금', [[2, '맡김', 90]]); put(12, '적금', [[3, '적금', 20, '1번째'], [2, '적금', 20, '2번째']], { '회차': 2, '주금액': 20 }); put(1, '예금', [[1, '맡김', 45]]);
   })();
+  /* 체험용 은행원과 소득세 */
+  (function () {
+    T('job', { name: '은행원', desc: '은행 창구에서 신청 처리하기', pay: 50, seats: 2, perm: 'bank' }); T('student', { no: 11, name: N[10], job: T('state').state.jobs.filter(function (j) { return j.perm === 'bank'; })[0].id });
+    T('taxSet', { rate: 10, free: 20 }); cfgCache_ = null; move_(withTax_([{ no: 7, amt: 40, type: '주급', memo: '환경 지킴이', ref: 'Pdemo' }, { no: 11, amt: 50, type: '주급', memo: '은행원', ref: 'Pdemo2' }]), '자동');
+    as('kid3', 'bankIn', { amount: 25 }); as('kid12', 'bankIn', { amount: 40 }); as('kid11', 'bankNews', { k: 0 });
+  })();
   FAKE.user = 'kid7';
   var chain = function (o) { return { withSuccessHandler: function (f) { return chain({ s: f, f: o.f }); }, withFailureHandler: function (f) { return chain({ s: o.s, f: f }); }, api: function (a, d, t, p, r) { var u = FAKE.user; setTimeout(function () { var v; try { FAKE.user = u; v = JSON.parse(JSON.stringify(api(a, JSON.parse(JSON.stringify(d)), t, p, r))); } catch (e) { return o.f(e); } o.s(v); }, 180); } }; };
   setInterval(function () { var u = FAKE.user; for (var k in FAKE.cache) { var m = /^KN(\d+)\.(\d+)$/.exec(k); if (m && 'kid' + m[1] !== u && Date.now() - parseInt(FAKE.cache[k]) > 2500) { FAKE.user = 'kid' + m[1]; api('answer', { no: Number(m[2]), ok: true }, '', false, ''); FAKE.user = u; FAKE.cache['ON' + m[1]] = String(Date.now() + 1e9); } } }, 1000);
