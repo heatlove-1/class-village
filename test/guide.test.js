@@ -11,6 +11,9 @@ for (const built of [[], ['fountain', 'track'], P.map(p => p.id)]) for (const ta
     if (s.act) { assert(new RegExp(`[ {,]${s.act[1]}: `).test(app), '없는 단추 ' + s.act[1]); }
   }
 }
+/* 선생님: 켜면 한 명 늘고, 한마디와 대답이 나옴. 없는 시설을 고르면 분수 광장 */
+{ const T = { on: true, name: '사과쌤', look: { z: 6 }, say: '', place: 'library' }, S = { ...base, built: ['fountain'], target: 'track', rules: [], teacher: T }, L = G.list(S), t = L.find(x => x.id === 'teacher'); assert.equal(t.place, 'fountain'); assert(t.big > 1.3); assert.equal(G.list({ ...S, teacher: { ...T, on: false } }).length, L.length - 1); assert.equal(G.list({ ...S, teacher: null }).length, L.length - 1);
+  assert.equal(G.say({ ...S, teacher: { ...T, say: '내일은 체육복!' } }, 'teacher').text, '내일은 체육복!'); for (let i = -1; i < 3; i++) { const s = G.say(S, 'teacher', i); assert(s.text && !/undefined|null/.test(s.text)); if (s.act) assert(new RegExp(`[ {,]${s.act[1]}: `).test(app)); } }
 assert.equal(new Set(Object.values(G.WHO).map(w => w.look.z)).size, 12, '십이지가 모두 있음');
 const S = { ...base, built: ['fountain'], target: 'track' };
 for (const id of ['build']) for (const i of [-1, 1]) console.log(G.say(S, id, i).text);

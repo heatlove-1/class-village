@@ -61,11 +61,15 @@ const Guide = (() => {
   function list(S) {
     const g = goal(S), out = [];
     for (const id in WHO) { const w = WHO[id]; if (id === 'chief') out.push({ id, place: 'fountain', dx: -2.7 }); else if (id === 'build') out.push(g ? { id, place: g.id, dx: 2.5 } : { id, place: 'fountain', dx: 2.7 }); else if (['vault', 'shop', 'gift'].includes(w.at) || on(S, w.at)) out.push({ id, place: w.at, dx: w.at === 'track' ? -4.4 : -2.5 }); }
-    return out.map(o => ({ ...o, look: WHO[o.id].look, label: `${WHO[o.id].job} ${WHO[o.id].name}` }));
+    const L = out.map(o => ({ ...o, look: WHO[o.id].look, label: `${WHO[o.id].job} ${WHO[o.id].name}` })), t = S.teacher;
+    if (t && t.on) { const p = ['vault', 'shop', 'gift'].includes(t.place) || on(S, t.place) ? t.place : 'fountain'; L.push({ id: 'teacher', place: p, dx: p === 'fountain' || p === 'track' ? 4.3 : 3, look: t.look, label: t.name, big: 1.9, walk: 1 }); }
+    return L;
   }
+  /* 선생님: 담임 화면에서 정한 모습과 한마디로 말함 */
+  const who = (S, id) => { if (id !== 'teacher') return WHO[id]; const t = S.teacher || { name: '선생님', look: {}, say: '' }, same = q => WHO.chief.ask.find(a => a[0].includes(q)); return { name: t.name, job: '담임', look: t.look, hi: () => t.say || `안녕, ${S.me.name}! 오늘도 즐겁게 지내요.`, ask: [['저 이제 뭐 하면 좋아요?', S => next(S)[0], S => next(S)[1]], same('규칙'), same('벌어요')] }; };
   const at = (S, p) => list(S).filter(o => o.place === p).map(o => o.id);
   /* 말풍선 내용: i 가 없으면 첫인사 */
-  function say(S, id, i) { const w = WHO[id], q = w.ask[i]; return { name: w.name, job: w.job, look: w.look, text: q ? q[1](S) : w.hi(S), act: q ? typeof q[2] === 'function' ? q[2](S) : q[2] || null : null, asks: w.ask.map(a => a[0]) }; }
-  return { WHO, list, at, say };
+  function say(S, id, i) { const w = who(S, id), q = w.ask[i]; return { name: w.name, job: w.job, look: w.look, text: q ? q[1](S) : w.hi(S), act: q ? typeof q[2] === 'function' ? q[2](S) : q[2] || null : null, asks: w.ask.map(a => a[0]) }; }
+  return { WHO, who, list, at, say };
 })();
 if (typeof module !== 'undefined') module.exports = Guide;

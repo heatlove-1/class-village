@@ -6,7 +6,7 @@
  * 학생 실명과 이메일은 저장하지 않습니다. (자리 번호 + 별명 + 암호화한 계정 표시만 저장, 화면에는 번호 대신 두 글자 이름표를 보임)
  */
 
-var VERSION = '1.15';
+var VERSION = '1.16';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
@@ -25,7 +25,8 @@ var NUMERIC = { '받는이': 1, '보낸이': 1, '말': 1, '번호': 1, '지갑':
 
 var DEFAULTS = {
   '마을이름': '무지개 마을', '금고': 0, '시작금고': 5000, '기본소득': 20, '확인횟수': 3,
-  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '기본방법': '주', '마지막일급': '', '주급요일': '금', '도장보너스': 0, '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10
+  '건설비': 1, '건물': '[]', '다음목표': 'track', '학년도': 0, '마지막주급': '', '기본방법': '주', '마지막일급': '', '주급요일': '금', '도장보너스': 0, '자동실행': 'X', '알림': '', '표정': 'O', '펫쉼': '', '펫쉰날': 0, '선물한도': 30, '생일축하금': 10,
+  '선생님등장': 'O', '선생님모습': '', '선생님이름': '선생님', '선생님말': '', '선생님자리': 'fountain'
 };
 
 /** 꾸미기 가게 값표. 윷놀이 게임의 십이지 캐릭터와 순서가 같음. 0은 처음부터 가지고 있는 것 */
@@ -937,6 +938,17 @@ var TEACHER_ = {
     if (read_('학생').some(function (s) { return s['직업'] === j.id; })) fail_('이 직업을 맡은 학생이 있어요. 먼저 다른 직업으로 바꿔 주세요.');
     remove_('직업', j); return { msg: '지웠어요.' };
   },
+  /** 선생님 캐릭터: 모습은 모두 무료. 보낸 것만 바꿈 */
+  teach: function (d) {
+    var v = {};
+    if (d.z !== undefined) { var look = {}; SLOTS.forEach(function (k) { var n = Number(d[k] || 0); if (WEAR[k][n] === undefined) fail_('고를 수 없는 모습이에요.'); look[k] = n; }); v['선생님모습'] = JSON.stringify(look); }
+    if (d.on !== undefined) v['선생님등장'] = d.on === 'O' ? 'O' : 'X';
+    if (d.name !== undefined) v['선생님이름'] = text_(d.name, 8, '부를 이름');
+    if (d.say !== undefined) v['선생님말'] = String(d.say).trim() ? text_(d.say, 60, '한마디') : '';
+    if (d.place !== undefined) { if (!stand_(d.place)) fail_('설 수 없는 곳이에요.'); v['선생님자리'] = d.place; }
+    Object.keys(v).forEach(function (k) { setCfg_(k, v[k]); });
+    return { msg: d.on === undefined ? '저장했어요.' : d.on === 'O' ? '선생님이 마을에 나타났어요!' : '선생님이 마을에서 쉬러 갔어요.' };
+  },
   /** 우리 반 규칙: 벌금과 보너스 */
   rule: function (d) { need_('규칙'); return save_('규칙', 'R', d.id, { '이름': text_(d.name, 20, '규칙 이름'), '종류': d.kind === '벌금' ? '벌금' : '보너스', '금액': int_(d.n, 1, 1000, '코인') }); },
   ruleDel: function (d) { var r = find_(read_('규칙'), 'id', d.id); if (r) remove_('규칙', r); return { msg: '지웠어요.' }; },
@@ -1189,6 +1201,12 @@ function autoDaily(e) { auto_(e, function () { if (Number(cfg_('학년도')) < s
 
 /* ───────── 화면에 보낼 내용 ───────── */
 
+/** 선생님이 설 수 있는 곳: 처음부터 있는 곳과 다 지은 시설 */
+function stand_(id) { return ['fountain', 'vault', 'shop', 'gift'].indexOf(id) >= 0 || built_().indexOf(id) >= 0; }
+function teacher_() {
+  var a = json_(cfg_('선생님모습'), { z: 6, c: 4, o: 10, r: 1, e: 1, f: 7, n: 8 }), o = {}; SLOTS.forEach(function (k) { o[k] = WEAR[k][a[k]] === undefined ? 0 : a[k]; });
+  return { on: cfg_('선생님등장') === 'O', look: o, name: cfg_('선생님이름') || '선생님', say: cfg_('선생님말'), place: stand_(cfg_('선생님자리')) ? cfg_('선생님자리') : 'fountain' };
+}
 function avatar_(s) { var a = json_(s['캐릭터'], {}), o = {}; SLOTS.forEach(function (k) { o[k] = WEAR[k][a[k]] === undefined ? 0 : a[k]; }); return o; }
 /** 집 안: 처음에는 무료 가구 네 개가 놓여 있음 */
 function room_(s) { var r = json_(s['방'], {}); return { A: r.A || 0, B: r.B || 0, C: r.C || 0, i: Array.isArray(r.i) ? r.i : [[0, -5, -3, 0], [1, 4, -5, 0], [2, 4, -3, 2], [3, 0, 1, 0]] }; }
@@ -1237,7 +1255,7 @@ function state_(who) {
     out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
     out.mine = mine_(s, j, tx, out.need);
-    out.tasks = tasks_(who.no); out.rules = rules_(); out.payDay = payDay_(); out.stamp = j ? Number(cfg_('도장보너스')) : 0;
+    out.tasks = tasks_(who.no); out.rules = rules_(); out.payDay = payDay_(); var tc = teacher_(); out.teacher = tc.on ? tc : null; out.stamp = j ? Number(cfg_('도장보너스')) : 0;
     out.items = items.map(itemOut_);
     out.orders = orders.filter(function (o) { return o['번호'] === who.no && o['상태'] === '대기'; }).map(function (o) { return orderOut_(o, names); });
     out.tx = tx.filter(function (t) { return t['번호'] === who.no; }).slice(-30).reverse().map(function (t) { return txOut_(t); });
@@ -1267,7 +1285,7 @@ function state_(who) {
   out.payFull = plan.full; out.basicPaid = cfg_('마지막일급') === 'D' + day_();
   out.weekCost = plan.full + students.reduce(function (a, s) { var j = find_(jobs, 'id', s['직업']); return a + (j ? j['방법'] === '일' ? j['주급'] * 5 : 0 : cfg_('기본방법') === '일' ? Number(cfg_('기본소득')) * 5 : 0); }, 0);
   out.auto = cfg_('자동실행') === 'O';
-  out.notice = cfg_('알림');
+  out.teacher = teacher_(); out.notice = cfg_('알림');
   out.daysLeft = daysToReset_();
   try { out.url = ScriptApp.getService().getUrl(); } catch (e) { out.url = ''; }
   return out;
