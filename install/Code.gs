@@ -9,13 +9,13 @@
  * @OnlyCurrentDoc
  */
 
-var VERSION = '1.21';
+var VERSION = '1.22';
 var TZ = 'Asia/Seoul';
 
 var SCHEMA = {
   '설정': ['항목', '값'],
   '학생': ['번호', '별명', '지갑', '직업', '캐릭터', '보유', 'PIN', '계정', '실패', '잠금', '집', '방', '응원', '새별명', '생일', '펫'],
-  '직업': ['id', '이름', '하는일', '권한', '주급', '정원', '방법'],  // 방법: 비어 있으면 주급, '일'이면 일급 ('주급' 칸이 하루치)
+  '직업': ['id', '이름', '하는일', '권한', '주급', '정원', '방법', '옷'],  // 방법: 비어 있으면 주급, '일'이면 일급 ('주급' 칸이 하루치)
   '미션': ['id', '이름', '보상', '주기'],
   '규칙': ['id', '이름', '종류', '금액'],  // 종류: 벌금, 보너스
   '확인': ['id', '날짜', '번호', '종류', '대상', '이름', '보상', '기간', '상태', '지급'],
@@ -52,6 +52,26 @@ var WEAR = {
   n: [0, 25, 40, 50, 40, 45, 60, 80, 30, 20]                                                // 장신구
 };
 var SLOTS = ['z', 'c', 'o', 'h', 'f', 'l', 'b', 'p', 'k', 'a', 'r', 'e', 'n'];
+
+/** 직업 세트. extra.js 의 JOBS 와 같아야 함 (검사로 확인). 맡은 동안 무료로 빌려 입음 */
+var SUITS = {
+  '경찰관': ['o20', 'h28', 'n9'], '소방관': ['o21', 'h29', 'l15'], '은행원': ['o22', 'l14'], '의사': ['o23', 'l20'], '요리사': ['o24', 'h14', 'l16'], '매점 주인': ['o25', 'h33'],
+  '환경 지킴이': ['o26', 'h10', 'l17'], '집배원': ['o27', 'h32', 'l18'], '건설 기술자': ['o28', 'h30'], '비행기 조종사': ['o29', 'h31'], '사서': ['o14', 'f1', 'l19'], '가수': ['o17', 'l4']
+};
+var SUIT_WORD = [[/환경|청소|분리|재활용|식물|칠판/, '환경 지킴이'], [/사서|도서|책/, '사서'], [/급식|요리|배식/, '요리사'], [/우편|우유|배달|안내장|나눔|심부름/, '집배원'], [/보건|건강/, '의사'], [/안전|소방/, '소방관'], [/음악|노래|방송/, '가수'], [/정비|수리|시설/, '건설 기술자']];
+/** 직업에 맞는 옷. 선생님이 고른 것이 먼저이고, 없으면 쓰는 화면과 이름으로 찾음 */
+function suit_(j) {
+  if (!j || j['옷'] === 'X') return ''; if (SUITS[j['옷']]) return j['옷'];
+  var p = { guard: '경찰관', bank: '은행원', shop: '매점 주인' }[j['권한']]; if (p) return p; if (SUITS[j['이름']]) return j['이름'];
+  for (var i = 0; i < SUIT_WORD.length; i++) if (SUIT_WORD[i][0].test(j['이름'])) return SUIT_WORD[i][1]; return '';
+}
+function free_(j) { return SUITS[suit_(j)] || []; }
+/** 직업이 바뀌면 빌려 입은 옷을 돌려줌. 산 것과 새 직업 옷은 그대로 */
+function returnSuit_(s, j) {
+  var a = avatar_(s), own = json_(s['보유'], []), free = free_(j), out = 0;
+  SLOTS.forEach(function (k) { var id = k + a[k]; if (WEAR[k][a[k]] > 0 && own.indexOf(id) < 0 && free.indexOf(id) < 0) { a[k] = 0; out++; } });
+  if (out) s['캐릭터'] = JSON.stringify(a); return out;
+}
 
 /** 집 꾸미기 값표 */
 var HOUSE = {
@@ -477,7 +497,7 @@ var STUDENT_ = {
     return { msg: '고마워요! 건설 기금에 ' + n + ' 코인이 더해졌어요.' };
   },
 
-  dress: function (d, who) { var b = avatar_(find_(read_('학생'), '번호', who.no)).p; wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기'); var s = find_(read_('학생'), '번호', who.no), a = avatar_(s).p; if (a !== b) { petSwap_(s, b, a); write_('학생', s); } return { msg: '멋지게 갈아입었어요!' }; },
+  dress: function (d, who) { var me = find_(read_('학생'), '번호', who.no), b = avatar_(me).p; wear_(d, who, WEAR, SLOTS, '캐릭터', '꾸미기', free_(find_(read_('직업'), 'id', me['직업']))); var s = find_(read_('학생'), '번호', who.no), a = avatar_(s).p; if (a !== b) { petSwap_(s, b, a); write_('학생', s); } return { msg: '멋지게 갈아입었어요!' }; },
   house: function (d, who) { wear_(d, who, HOUSE, ROOMS, '집', '집 꾸미기'); return { msg: '우리 집이 새로워졌어요!' }; },
 
   /** 펫 돌보기: 먹이, 놀기, 씻기는 무료. 간식과 병원은 코인이 듦 */
@@ -837,13 +857,13 @@ function bell_(d, token, preview) {
 }
 
 /** 고른 모습 가운데 아직 없는 것만 사고, 모습을 저장 */
-function wear_(d, who, table, slots, col, type) {
+function wear_(d, who, table, slots, col, type, free) {
   var s = find_(read_('학생'), '번호', who.no), own = json_(s['보유'], []), now = json_(s[col], {}), list = [], look = {}; // 보내지 않은 칸은 입던 그대로
   slots.forEach(function (slot) {
     var n = Number(d[slot] === undefined && 'ren'.indexOf(slot) >= 0 ? now[slot] || 0 : d[slot]), price = table[slot][n], id = slot + n;
     if (Math.floor(n) !== n || price === undefined) fail_('고를 수 없는 모습이에요.');
     look[slot] = n;
-    if (price > 0 && own.indexOf(id) < 0) {
+    if (price > 0 && own.indexOf(id) < 0 && (free || []).indexOf(id) < 0) {
       list.push({ no: who.no, amt: -price, type: type, memo: String((d.names || {})[slot] || '아이템').replace(/[<>=]/g, '').slice(0, 12), ref: id });
       own.push(id);
     }
@@ -1012,6 +1032,7 @@ var TEACHER_ = {
       if (n >= j['정원']) fail_(j['이름'] + ' 자리가 다 찼어요. 직업에서 인원을 늘려 주세요.');
     }
     s['직업'] = d.job || '';
+    returnSuit_(s, d.job ? j : null);
     write_('학생', s);
     return { msg: '저장했어요.' };
   },
@@ -1113,8 +1134,11 @@ var TEACHER_ = {
   job: function (d) {
     var o = { '이름': text_(d.name, 10, '직업 이름'), '하는일': text_(d.desc, 24, '하는 일'), '권한': ['shop', 'bank', 'guard'].indexOf(d.perm) >= 0 ? d.perm : '', '주급': int_(d.pay, 0, 10000, '주급'), '정원': int_(d.seats, 1, 30, '인원') };
     o['방법'] = d.how === '일' ? '일' : '';
-    var old = d.id && find_(read_('직업'), 'id', d.id); if (old && old['방법'] !== '일' && o['방법'] === '일') settle_([old]);
-    return save_('직업', 'J', d.id, o);
+    var old = d.id && find_(read_('직업'), 'id', d.id), was = old ? suit_(old) : ''; if (old && old['방법'] !== '일' && o['방법'] === '일') settle_([old]);
+    if (d.suit !== undefined) o['옷'] = d.suit === 'X' || SUITS[d.suit] ? d.suit : ''; else if (old) o['옷'] = old['옷'];
+    var r = save_('직업', 'J', d.id, o);
+    if (old) { var now = find_(read_('직업'), 'id', d.id); if (suit_(now) !== was) read_('학생').forEach(function (s) { if (s['직업'] === d.id && returnSuit_(s, now)) write_('학생', s); }); }
+    return r;
   },
   /** 모든 직업을 한꺼번에 주급이나 일급으로. 한 주를 5일로 보고 금액을 맞춤 */
   jobsPay: function (d) {
@@ -1450,7 +1474,7 @@ function state_(who) {
 
   if (who.role === 'student') {
     var s = find_(students, '번호', who.no), j = find_(read_('직업'), 'id', s['직업']);
-    out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop', daily: j['방법'] === '일' } : null, basic: Number(cfg_('기본소득')), basicDaily: cfg_('기본방법') === '일' };
+    out.me = { no: s['번호'], name: s['별명'], wait: s['새별명'], room: room_(s), cheers: json_(s['응원'], []).slice().reverse().map(function (c) { return { name: names[c[0]] || tag_(c[0]), k: c[1], day: c[2] }; }), wallet: s['지갑'], avatar: avatar_(s), house: house_(s), own: json_(s['보유'], []), suit: suit_(j), free: free_(j), job: j ? { name: j['이름'], pay: j['주급'], shop: j['권한'] === 'shop', daily: j['방법'] === '일' } : null, basic: Number(cfg_('기본소득')), basicDaily: cfg_('기본방법') === '일' };
     out.need = j && j['방법'] === '일' ? 5 : Number(cfg_('확인횟수'));
     out.me.bday = !!bday_(s); out.me.pet = petView_(s, names);
     out.me.gifts = gifts_().filter(function (g) { return g['받는이'] === who.no; }).slice(-30).reverse().map(function (g) { return g['상태'] === '새것' ? { id: g.id, open: false } : { id: g.id, open: true, item: g['아이템'], name: g['이름'], card: CARDS[g['말']] || '', from: g['보낸이'] ? names[g['보낸이']] || tag_(g['보낸이']) : '우리 반' }; });
@@ -1474,7 +1498,7 @@ function state_(who) {
   tx.forEach(function (t) { if (t['시각'].slice(0, 10) >= week && t['종류'] !== '발행') out.week[t['금고'] > 0 ? 'in' : 'out'] += Math.abs(t['금고']); });
   var got = {}; gifts_().forEach(function (g) { if (g['보낸이']) got[g['받는이']] = (got[g['받는이']] || 0) + 1; });
   out.students = students.map(function (s) { return { no: s['번호'], name: s['별명'], wait: s['새별명'], bday: bday_(s) ? bday_(s).u : '', petWait: petWaits_(s), pet: petCard_(s), gifts: bday_(s) ? got[s['번호']] || 0 : 0, here: !!(s['별명'] || s['새별명']), wallet: s['지갑'], job: s['직업'], avatar: avatar_(s), house: house_(s), linked: !!s['계정'], locked: s['잠금'] > now_().getTime() }; });
-  out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], pay: j['주급'], daily: j['방법'] === '일', seats: j['정원'], used: count[j.id] || 0 }; });
+  out.jobs = jobs.map(function (j) { return { id: j.id, name: j['이름'], desc: j['하는일'], perm: j['권한'], suit: j['옷'] || '', wears: suit_(j), pay: j['주급'], daily: j['방법'] === '일', seats: j['정원'], used: count[j.id] || 0 }; });
   out.rules = rules_(); out.ruleNow = ruleNow_(); out.guardSet = { good: Number(cfg_('칭찬수')), bad: Number(cfg_('벌금수')) };
   out.missions = read_('미션').map(function (m) { return { id: m.id, name: m['이름'], pay: m['보상'], cycle: m['주기'] }; });
   out.items = items.map(itemOut_);

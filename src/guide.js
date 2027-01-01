@@ -15,6 +15,7 @@ const Guide = (() => {
     if (S.tasks.some(t => t.state === '다시')) return ['선생님이 다시 해 보자고 한 일이 있어요. 할 일을 확인해 봐요.', ['할 일 보기', 'go', { v: 'tasks' }]];
     if (k) return [`아직 안 한 일이 ${k}개 있어요. 다 했으면 할 일에서 눌러 선생님께 알려요.`, ['할 일 보기', 'go', { v: 'tasks' }]];
     if (S.orders.length) return ['주문한 물건이 있어요. 매점 주인 친구에게 가서 받으세요.', ['주문 보기', 'go', { v: 'store' }]];
+    if (S.me && S.me.suit && (S.me.free || []).some(id => !(S.me.own || []).includes(id)) && !(S.me.free || []).some(id => id[0] === 'o' && S.me.avatar.o === Number(id.slice(1)))) return ['맡은 직업의 옷을 무료로 빌려 입을 수 있어요. 한번 입어 볼까요?', ['직업 옷 보기', 'suit', {}]];
     if (p) return [`할 일을 다 했네요! 지금은 ${josa(p.name, '을', '를')} 지으려고 모으는 중이에요. 마을을 둘러보며 쉬어도 좋아요.`, ['마을 지도 보기', 'go', { v: 'town' }]];
     return ['할 일을 다 했네요! 친구 집에 놀러 가 볼까요?', ['마을 지도 보기', 'go', { v: 'town' }]];
   };

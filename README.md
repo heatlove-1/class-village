@@ -2,7 +2,7 @@
 
 학급 코인으로 움직이는 교실 운영 프로그램입니다. 학생은 직업과 미션으로 코인을 벌고, 매점과 꾸미기에 쓰고, 그 코인이 학급금고로 돌아와 우리 반 섬에 새 시설이 지어집니다.
 
-만든 이: SmartVibe · 현재 버전 1.21
+만든 이: SmartVibe · 현재 버전 1.22
 
 - **[설치하기](https://heatlove-1.github.io/class-village/setup/)**: 내려받을 파일 없이 코드를 복사해 구글 시트에 붙여 넣습니다.
 - **[체험판](https://heatlove-1.github.io/class-village/)**: 설치하지 않고 눌러 볼 수 있습니다.
